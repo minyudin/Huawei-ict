@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import clsx from 'clsx'
-import { Menu, MessageSquare, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Menu, MessageSquare, X } from 'lucide-react'
 import { gsap } from 'gsap'
 import { useAuth } from '@/context/AuthContext'
 import { SessionProvider, useLive } from '@/context/SessionContext'
@@ -22,6 +22,30 @@ import { RouteSpinner, useNavPending } from './NavPending'
 
 const XL = '(min-width: 1280px)'
 const ASSIST_KEY = 'myoguard.assistant'
+
+type NavHistory = { canGoBack: boolean; canGoForward: boolean }
+
+/** back / forward arrows at the top left of the centre column; uses the Navigation API to grey out a dead end */
+function HistoryArrows({ pathname }: { pathname: string }) {
+  const router = useRouter()
+  const [can, setCan] = useState<NavHistory>({ canGoBack: true, canGoForward: true })
+  useEffect(() => {
+    const nav = (window as unknown as { navigation?: NavHistory }).navigation
+    setCan(nav ? { canGoBack: nav.canGoBack, canGoForward: nav.canGoForward } : { canGoBack: history.length > 1, canGoForward: true })
+  }, [pathname])
+  const btn =
+    'flex h-7 w-7 items-center justify-center rounded-full text-ink/55 transition-colors hover:bg-ink/[0.05] hover:text-ink disabled:pointer-events-none disabled:text-ink/20'
+  return (
+    <div className="absolute left-4 top-2.5 z-20 flex items-center gap-0.5 md:left-6 lg:top-4 print:hidden">
+      <button type="button" onClick={() => router.back()} disabled={!can.canGoBack} aria-label="后退" title="后退" className={btn}>
+        <ChevronLeft className="h-[18px] w-[18px]" />
+      </button>
+      <button type="button" onClick={() => router.forward()} disabled={!can.canGoForward} aria-label="前进" title="前进" className={btn}>
+        <ChevronRight className="h-[18px] w-[18px]" />
+      </button>
+    </div>
+  )
+}
 
 /** live alerts — quiet notes at the bottom left of the centre column, gone after 8 s */
 function LiveAlertNotes() {
@@ -161,7 +185,8 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               </button>
             </div>
 
-            <main ref={contentRef} className="px-6 py-10 md:px-12 lg:py-14 print:p-0">
+            <main ref={contentRef} className="relative px-6 py-10 md:px-12 lg:py-14 print:p-0">
+              <HistoryArrows pathname={pathname} />
               <div className="mx-auto max-w-[880px]">
                 {navPending && <RouteSpinner />}
                 <div className={clsx(navPending && 'hidden')}>{children}</div>
