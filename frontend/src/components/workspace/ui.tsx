@@ -247,3 +247,20 @@ export function Field({ label, children, className }: { label: string; children:
     </label>
   )
 }
+
+// ---------------------------------------------------------------- data provenance (dot + text)
+export function DataSourceText({ source }: { source?: string | null }) {
+  const s = (source || 'UNKNOWN').toUpperCase()
+  const [dot, text, label] =
+    s === 'REAL'
+      ? ['bg-teal', 'text-teal', '真实受试者数据']
+      : s === 'SIMULATED'
+        ? ['bg-ink/35', 'text-ink/55', '仿真数据 · 非论文复现精度']
+        : ['bg-ink/20', 'text-ink/40', '数据来源未标注']
+  return (
+    <span className={clsx('inline-flex items-center gap-1.5 text-[12px]', text)}>
+      <span className={clsx('h-1.5 w-1.5 rounded-full', dot)} />
+      {label}
+    </span>
+  )
+}
