@@ -8,12 +8,12 @@
 import Link from 'next/link'
 import clsx from 'clsx'
 import { api, asList } from '@/lib/api'
-import type { Baseline, ChannelType, Device, FeatureSet, RiskLevel, SessionDetail, SignalQuality } from '@/lib/types'
+import type { Baseline, ChannelType, Device, FatigueStage, FeatureSet, RiskLevel, SessionDetail, SignalQuality } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession, useLive } from '@/context/SessionContext'
 import { useRouteReady } from '@/context/RouteTransitionContext'
-import { pct } from '@/lib/format'
+import { STAGE_META, pct } from '@/lib/format'
 import {
   ArrowLink,
   Bar,
@@ -28,18 +28,12 @@ import {
   riskLevelOf
 } from '@/components/workspace/ui'
 import BodyFigure from '@/components/workspace/BodyFigure'
-import { clock, greeting, protocolLabel, sessionHref, shortId, timeOf } from '@/components/workspace/context'
+import { clock, protocolLabel, sessionHref, shortId, timeOf } from '@/components/workspace/context'
 
 const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined || s.error !== null
 const LEFT_CH: ChannelType[] = ['CH1', 'CH2', 'CH3', 'CH4', 'CH5', 'CH6']
 const RIGHT_CH: ChannelType[] = ['CH7', 'CH8', 'CH9', 'CH10', 'CH11', 'CH12']
 const SOURCE_LABEL: Record<string, string> = { SIMULATION: '仿真', DEVICE: '设备', FILE_IMPORT: 'CSV', REPLAY: '回放' }
-const SERVICES: [string, string][] = [
-  ['mysql', '数据库'],
-  ['redis', '缓存'],
-  ['pythonAi', 'AI 推理'],
-  ['knowledge', '知识库']
-]
 
 const num = (v: number | null | undefined, d = 1) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—')
 const uv = (mv: number | null | undefined) => (typeof mv === 'number' ? num(mv * 1000) : '—')
@@ -49,57 +43,62 @@ function sideSqi(q: SignalQuality | null | undefined, chs: ChannelType[]) {
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null
 }
 
-// ------------------------------------------------------------------ status strip
-function StatusDot({ ok, label, value }: { ok: boolean | null; label: string; value?: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={clsx('h-1.5 w-1.5 rounded-full', ok === null ? 'bg-ink/20' : ok ? 'bg-teal' : 'bg-[#B8625C]')} />
-      <span className="text-ink/50">{label}</span>
-      {value && <span className={clsx(ok === false ? 'text-[#9E4A44]' : 'text-ink/75')}>{value}</span>}
-    </span>
-  )
+// ------------------------------------------------------------------ hero: body + callouts
+// Layout units: an 880 × 520 canvas (scales with the column). The front-view body (viewBox 40 90 650 1265) is
+// drawn at 0.4× in the middle; callouts sit in 250-unit columns on either side with elbow leader lines, like the
+// landing figure. Anatomical convention: the subject's right is on the viewer's left.
+const W = 880
+const H = 520
+const BODY = { x: 310, y: 7, s: 0.4 }
+const at = (x: number, y: number): [number, number] => [BODY.x + (x - 40) * BODY.s, BODY.y + (y - 90) * BODY.s]
+const COL = 250
+
+interface Callout {
+  key: string
+  side: 'left' | 'right'
+  anchor: [number, number]
+  y: number
+  title: string
+  sub?: string
+  hero?: React.ReactNode
+  rows: [string, React.ReactNode][]
+  foot?: React.ReactNode
 }
 
-// ------------------------------------------------------------------ hero
-function SideFigures({
-  title,
-  channels,
-  rms,
-  mdf,
-  sqi,
-  align
-}: {
-  title: string
-  channels: string
-  rms?: number | null
-  mdf?: number | null
-  sqi: number | null
-  align: 'start' | 'end'
-}) {
-  const rows: [string, string, string][] = [
-    ['RMS', uv(rms), 'µV'],
-    ['MDF', num(mdf), 'Hz'],
-    ['信号质量', num(sqi, 0), '']
-  ]
+function linePoints(c: Callout) {
+  const [ax, ay] = c.anchor
+  const dir = c.side === 'left' ? -1 : 1
+  const edge = c.side === 'left' ? COL : W - COL
+  return `${ax},${ay} ${ax + dir * 18},${ay} ${edge - dir * 14},${c.y} ${edge},${c.y}`
+}
+
+function CalloutBody({ c }: { c: Callout }) {
   return (
-    <div className={clsx('flex flex-col justify-center', align === 'end' ? 'md:items-end md:text-right' : 'md:items-start')}>
-      <p className="text-[14px] font-medium text-ink">{title}</p>
-      <p className="mt-0.5 text-[12px] text-ink/40">{channels}</p>
-      <dl className="mt-5 w-full max-w-[220px] space-y-4">
-        {rows.map(([k, v, unit]) => (
-          <div key={k} className={clsx('flex items-baseline justify-between gap-4 border-b border-[#EAE7DF] pb-2', align === 'end' && 'md:flex-row-reverse')}>
-            <dt className="text-[12px] text-ink/50">{k}</dt>
-            <dd className="tabular-nums">
-              <span className="text-[20px] leading-none text-ink">{v}</span>
-              {unit && v !== '—' && <span className="ml-1 text-[12px] text-ink/40">{unit}</span>}
-            </dd>
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[13px] font-medium text-ink">{c.title}</p>
+        {c.sub && <p className="text-[11px] text-ink/40">{c.sub}</p>}
+      </div>
+      {c.hero}
+      <dl className="mt-1.5">
+        {c.rows.map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-3 border-b border-[#EAE7DF] py-1.5 text-[12px]">
+            <dt className="text-ink/50">{k}</dt>
+            <dd className="tabular-nums text-[13px] text-ink">{v}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-3 w-full max-w-[220px]">
-        <Bar value={sqi} ticks={[40, 70]} />
-      </div>
+      {c.foot && <div className="mt-2">{c.foot}</div>}
     </div>
+  )
+}
+
+function Unit({ v, u }: { v: string; u: string }) {
+  return (
+    <>
+      {v}
+      {v !== '—' && <span className="ml-0.5 text-[11px] text-ink/40">{u}</span>}
+    </>
   )
 }
 
@@ -110,6 +109,9 @@ function MuscleHero({
   riskScore,
   riskLevel,
   fatigue,
+  stage,
+  confidence,
+  modelVersion,
   live
 }: {
   session: SessionDetail | null
@@ -118,70 +120,157 @@ function MuscleHero({
   riskScore: number | null | undefined
   riskLevel: RiskLevel | null
   fatigue: number | null | undefined
+  stage?: FatigueStage | null
+  confidence?: number | null
+  modelVersion?: string | null
   live: boolean
 }) {
-  return (
-    <Section
-      title="肌肉状态"
-      meta={
-        session ? (
-          <span className="inline-flex items-center gap-3">
-            <span>
-              {protocolLabel(session.protocol)} {shortId(session.sessionId)} · {SOURCE_LABEL[session.sourceType ?? ''] ?? '—'}
-            </span>
-            <StatusText status={session.status} />
-          </span>
-        ) : (
-          '还没有监测会话'
-        )
-      }
-      actions={session ? <ArrowLink href={sessionHref(session)}>{live ? '实时视图' : '查看报告'}</ArrowLink> : undefined}
-    >
-      <div className="grid items-center gap-10 border-y border-[#EAE7DF] py-10 md:grid-cols-[1fr_220px_1fr] md:gap-8">
-        <SideFigures
-          title="右侧竖脊肌"
-          channels="CH7–CH12 · 背侧 L4–L5"
-          rms={features?.rmsRight}
-          mdf={features?.mdfRight}
-          sqi={sideSqi(quality, RIGHT_CH)}
-          align="end"
-        />
-        <div className="order-first md:order-none">
-          <div className="relative mx-auto w-[200px]">
-            <span className="absolute left-0 top-0 text-[11px] text-ink/35">右 R</span>
-            <span className="absolute right-0 top-0 text-[11px] text-ink/35">左 L</span>
-            <BodyFigure level={riskLevel} live={live} />
-          </div>
-          <div className="mt-6 text-center">
-            <p className="text-[44px] leading-none tabular-nums text-ink">{typeof riskScore === 'number' ? Math.round(riskScore) : '—'}</p>
-            <div className="mt-2 flex items-center justify-center gap-3 text-[12px]">
-              <span className="text-ink/45">风险评分</span>
-              <RiskText level={riskLevel} score={null} />
-            </div>
-            <p className="mt-1.5 text-[12px] text-ink/45">
-              疲劳概率 <span className="tabular-nums text-ink/75">{pct(fatigue)}</span>
-              {typeof features?.symmetryIndex === 'number' && (
-                <>
-                  {' '}
-                  · 对称性 <span className="tabular-nums text-ink/75">{num(features.symmetryIndex, 2)}</span>
-                </>
-              )}
-            </p>
-          </div>
+  const rSqi = sideSqi(quality, RIGHT_CH)
+  const lSqi = sideSqi(quality, LEFT_CH)
+  const callouts: Callout[] = [
+    {
+      key: 'ai',
+      side: 'left',
+      anchor: at(318, 200),
+      y: 24,
+      title: 'AI 判断',
+      sub: modelVersion ?? undefined,
+      rows: [
+        ['疲劳阶段', stage ? STAGE_META[stage]?.text ?? stage : '—'],
+        ['置信度', pct(confidence)],
+        ['疲劳概率', pct(fatigue)]
+      ]
+    },
+    {
+      key: 'right',
+      side: 'left',
+      anchor: at(300, 614),
+      y: 196,
+      title: '右侧竖脊肌',
+      sub: 'CH7–CH12',
+      rows: [
+        ['RMS', <Unit key="r" v={uv(features?.rmsRight)} u="µV" />],
+        ['MDF', <Unit key="m" v={num(features?.mdfRight)} u="Hz" />],
+        ['信号质量', num(rSqi, 0)]
+      ],
+      foot: <Bar value={rSqi} ticks={[40, 70]} />
+    },
+    {
+      key: 'signal',
+      side: 'left',
+      anchor: at(296, 1005),
+      y: 376,
+      title: '信号质量',
+      sub: quality?.level ?? undefined,
+      rows: [
+        ['整体 SQI', num(quality?.sqi, 0)],
+        ['良好电极', typeof quality?.goodChannels === 'number' ? `${quality.goodChannels} / ${quality.totalChannels ?? 12}` : '—'],
+        ['工频噪声', num(quality?.powerlineNoise, 3)],
+        ['运动伪迹', quality ? (quality.motionArtifact ? '有' : '无') : '—']
+      ]
+    },
+    {
+      key: 'risk',
+      side: 'right',
+      anchor: at(490, 345),
+      y: 24,
+      title: '疲劳风险',
+      sub: live ? '实时' : '最近一次',
+      hero: (
+        <div className="mt-1.5 flex items-baseline gap-3">
+          <span className="text-[34px] leading-none tabular-nums text-ink">{typeof riskScore === 'number' ? Math.round(riskScore) : '—'}</span>
+          <RiskText level={riskLevel} score={null} />
         </div>
-        <SideFigures
-          title="左侧竖脊肌"
-          channels="CH1–CH6 · 背侧 L4–L5"
-          rms={features?.rmsLeft}
-          mdf={features?.mdfLeft}
-          sqi={sideSqi(quality, LEFT_CH)}
-          align="start"
-        />
+      ),
+      rows: [['左右对称性', num(features?.symmetryIndex, 2)]]
+    },
+    {
+      key: 'left',
+      side: 'right',
+      anchor: at(428, 614),
+      y: 196,
+      title: '左侧竖脊肌',
+      sub: 'CH1–CH6',
+      rows: [
+        ['RMS', <Unit key="r" v={uv(features?.rmsLeft)} u="µV" />],
+        ['MDF', <Unit key="m" v={num(features?.mdfLeft)} u="Hz" />],
+        ['信号质量', num(lSqi, 0)]
+      ],
+      foot: <Bar value={lSqi} ticks={[40, 70]} />
+    },
+    {
+      key: 'session',
+      side: 'right',
+      anchor: at(432, 1005),
+      y: 376,
+      title: '会话',
+      sub: session ? shortId(session.sessionId) : undefined,
+      rows: [
+        ['状态', session ? <StatusText key="st" status={session.status} /> : '—'],
+        ['时长', clock(session?.durationSeconds)],
+        ['来源', SOURCE_LABEL[session?.sourceType ?? ''] ?? '—']
+      ],
+      foot: session ? <ArrowLink href={sessionHref(session)}>{live ? '实时视图' : '查看报告'}</ArrowLink> : undefined
+    }
+  ]
+
+  const figure = (
+    <>
+      <span className="absolute left-0 top-0 text-[11px] text-ink/35">右 R</span>
+      <span className="absolute right-0 top-0 text-[11px] text-ink/35">左 L</span>
+      <BodyFigure level={riskLevel} live={live} />
+    </>
+  )
+
+  return (
+    <div data-reveal>
+      {/* md+: body with leader-line callouts */}
+      <div className="relative hidden aspect-[880/520] md:block">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
+          {callouts.map((c) => (
+            <polyline key={c.key} points={linePoints(c)} fill="none" stroke="#94D4C6" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+        <div className="absolute" style={{ left: `${(BODY.x / W) * 100}%`, top: `${(BODY.y / H) * 100}%`, width: `${((650 * BODY.s) / W) * 100}%` }}>
+          {figure}
+        </div>
+        {callouts.map((c) => (
+          <span
+            key={`dot-${c.key}`}
+            aria-hidden
+            className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal ring-4 ring-[#FBFAF7]"
+            style={{ left: `${(c.anchor[0] / W) * 100}%`, top: `${(c.anchor[1] / H) * 100}%` }}
+          />
+        ))}
+        {callouts.map((c) => (
+          <div
+            key={c.key}
+            className="absolute"
+            style={{
+              top: `${((c.y - 12) / H) * 100}%`,
+              width: `${(COL / W) * 100}%`,
+              ...(c.side === 'left' ? { left: 0 } : { right: 0 })
+            }}
+          >
+            <CalloutBody c={c} />
+          </div>
+        ))}
       </div>
-      <p className="mt-3 text-[12px] text-ink/40">
+
+      {/* small screens: figure then the same callouts stacked */}
+      <div className="md:hidden">
+        <div className="relative mx-auto w-[180px]">{figure}</div>
+        <div className="mt-8 grid gap-8 sm:grid-cols-2">
+          {callouts.map((c) => (
+            <CalloutBody key={c.key} c={c} />
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-4 text-[12px] text-ink/40">
         腰部环带表示贴在背侧 L4–L5 的 12 通道贴片，颜色随风险等级变化；人体按解剖方位显示，受试者右侧在画面左边。
       </p>
-    </Section>
+    </div>
   )
 }
 
@@ -387,6 +476,7 @@ export default function HomePage() {
   const sqi = (onSocket && live.signalQuality) || quality.data
   const riskScore = (onSocket ? live.risk?.riskScore : undefined) ?? target?.latestRiskScore ?? null
   const riskLevel = riskLevelOf((onSocket && live.risk?.riskLevel) || target?.latestRiskLevel, riskScore)
+  const aiNow = ((onSocket && live.ai) || analysis.data || null) as { stage?: FatigueStage; confidence?: number; modelVersion?: string } | null
   const fatigue = (onSocket ? live.ai?.fatigueProbability : undefined) ?? analysis.data?.fatigueProbability ?? target?.latestFatigueProbability ?? null
 
   const deviceList = asList<Device>(devices.data)
@@ -399,38 +489,21 @@ export default function HomePage() {
   if (s && !s.todaySessions) todos.push({ text: '完成今天的第一次监测', href: '/start', tone: 'todo' })
   if (s?.todayHighRiskEvents) todos.push({ text: `今天有 ${s.todayHighRiskEvents} 次高风险提醒，查看会话`, href: '/history', tone: 'alert' })
 
-  const name = user?.nickname || user?.username || ''
-  const now = new Date()
-
   return (
     <>
-      <header data-reveal className="mb-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0">
-          <p className="text-[12px] text-ink/40">
-            总览 · {now.getMonth() + 1} 月 {now.getDate()} 日
-          </p>
-          <h1 className="mt-1 text-[26px] font-medium leading-snug text-ink">
-            {greeting()}，{name}
-          </h1>
+      <div data-reveal className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="text-[22px] font-medium text-ink">肌肉状态</h1>
+          <span className="text-[12px] text-ink/45">
+            {target ? `${protocolLabel(target.protocol)} ${shortId(target.sessionId)} · ${timeOf(target.startTime || target.createdAt)}` : '还没有监测会话'}
+          </span>
         </div>
         <div className="flex shrink-0 items-center gap-3">
+          <ButtonLink href="/start">开始监测</ButtonLink>
           <ButtonLink href="/history" variant="secondary">
             会话记录
           </ButtonLink>
-          <ButtonLink href="/start">开始监测</ButtonLink>
         </div>
-      </header>
-
-      <div data-reveal className="mb-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#EAE7DF] py-3 text-[12px]">
-        <StatusDot ok={s ? true : summary.error ? false : null} label="网关" value={s ? '正常' : summary.error ? '不可用' : undefined} />
-        {SERVICES.map(([k, label]) => {
-          const v = s?.services?.[k]
-          return <StatusDot key={k} ok={v ? v === 'UP' : null} label={label} value={v ? (v === 'UP' ? '正常' : v === 'DEGRADED' ? '降级' : '异常') : undefined} />
-        })}
-        <StatusDot ok={s ? (s.onlineDevices ?? 0) > 0 : null} label="设备在线" value={s ? String(s.onlineDevices ?? 0) : undefined} />
-        <span className="ml-auto text-ink/40">
-          模型 <span className="text-ink/70">{s?.productionModel ?? '—'}</span>
-        </span>
       </div>
 
       {summary.error && !s && (
@@ -447,6 +520,9 @@ export default function HomePage() {
           riskScore={riskScore}
           riskLevel={riskLevel}
           fatigue={fatigue}
+          stage={aiNow?.stage ?? null}
+          confidence={aiNow?.confidence ?? null}
+          modelVersion={aiNow?.modelVersion ?? s?.productionModel ?? null}
           live={isLive}
         />
 
