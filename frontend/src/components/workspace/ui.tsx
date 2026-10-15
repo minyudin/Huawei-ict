@@ -264,3 +264,41 @@ export function DataSourceText({ source }: { source?: string | null }) {
     </span>
   )
 }
+
+// ---------------------------------------------------------------- text tabs / pager
+export function TextTabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange: (k: T) => void }) {
+  return (
+    <div data-reveal role="tablist" className="mb-10 flex gap-7 border-b border-[#EAE7DF] text-[14px]">
+      {tabs.map((t) => (
+        <button
+          key={t.key}
+          type="button"
+          role="tab"
+          aria-selected={value === t.key}
+          onClick={() => onChange(t.key)}
+          className={clsx('relative -mb-px pb-3 transition-colors', value === t.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+        >
+          {t.label}
+          {value === t.key && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (p: number) => void }) {
+  if (pages <= 1) return null
+  return (
+    <div className="mt-6 flex items-center justify-between text-[13px]">
+      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="text-ink/55 transition-colors hover:text-ink disabled:text-ink/20">
+        ← 上一页
+      </button>
+      <span className="tabular-nums text-ink/45">
+        第 {page} 页，共 {pages} 页
+      </span>
+      <button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)} className="text-ink/55 transition-colors hover:text-ink disabled:text-ink/20">
+        下一页 →
+      </button>
+    </div>
+  )
+}

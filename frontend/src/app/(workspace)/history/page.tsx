@@ -18,7 +18,7 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { duration, pct, today } from '@/lib/format'
-import { EmptyState, ErrorState, LoadingState, PageHeading, RiskText, Section, Stat, Stats, StatusText } from '@/components/workspace/ui'
+import { EmptyState, ErrorState, LoadingState, PageHeading, RiskText, Section, Stat, Stats, StatusText, TextTabs } from '@/components/workspace/ui'
 import { protocolLabel, sessionHref, shortId, spoken, timeOf, useWorkspace } from '@/components/workspace/context'
 
 type View = 'sessions' | 'daily' | 'trend'
@@ -38,26 +38,6 @@ function dateTimeShort(v?: string | null) {
   const d = new Date(v)
   if (Number.isNaN(d.getTime())) return '—'
   return `${d.getMonth() + 1}月${d.getDate()}日 ${timeOf(v)}`
-}
-
-function TextTabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange: (k: T) => void }) {
-  return (
-    <div data-reveal role="tablist" className="mb-10 flex gap-7 border-b border-[#EAE7DF] text-[14px]">
-      {tabs.map((t) => (
-        <button
-          key={t.key}
-          type="button"
-          role="tab"
-          aria-selected={value === t.key}
-          onClick={() => onChange(t.key)}
-          className={clsx('relative -mb-px pb-3 transition-colors', value === t.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
-        >
-          {t.label}
-          {value === t.key && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
-        </button>
-      ))}
-    </div>
-  )
 }
 
 // ---------------------------------------------------------------- 全部会话
