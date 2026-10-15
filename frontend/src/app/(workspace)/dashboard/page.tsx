@@ -27,7 +27,7 @@ import {
   StatusText,
   riskLevelOf
 } from '@/components/workspace/ui'
-import BodyFigure from '@/components/workspace/BodyFigure'
+import BodyFigure, { RING, ringPoint } from '@/components/workspace/BodyFigure'
 import { clock, sessionHref, sessionName, shortId, timeOf } from '@/components/workspace/context'
 
 const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined || s.error !== null
@@ -52,6 +52,8 @@ const H = 520
 const BODY = { x: 310, y: 7, s: 0.4 }
 const at = (x: number, y: number): [number, number] => [BODY.x + (x - 40) * BODY.s, BODY.y + (y - 90) * BODY.s]
 const COL = 250
+// leader lines end on the patch, the waist ring or the tinted obliques, converging like the landing figure's callouts
+const ringAt = (x: number, back = false) => at(...ringPoint(x, back))
 
 interface Callout {
   key: string
@@ -131,7 +133,7 @@ function MuscleHero({
     {
       key: 'ai',
       side: 'left',
-      anchor: at(318, 200),
+      anchor: ringAt(RING.cx - 36, true),
       y: 24,
       title: 'AI 判断',
       sub: modelVersion ?? undefined,
@@ -144,7 +146,7 @@ function MuscleHero({
     {
       key: 'right',
       side: 'left',
-      anchor: at(300, 614),
+      anchor: at(284, 525),
       y: 196,
       title: '右侧竖脊肌',
       sub: 'CH7–CH12',
@@ -158,7 +160,7 @@ function MuscleHero({
     {
       key: 'signal',
       side: 'left',
-      anchor: at(296, 1005),
+      anchor: ringAt(RING.cx - 70),
       y: 376,
       title: '信号质量',
       sub: quality?.level ?? undefined,
@@ -172,7 +174,7 @@ function MuscleHero({
     {
       key: 'risk',
       side: 'right',
-      anchor: at(490, 345),
+      anchor: ringAt(RING.cx + 36, true),
       y: 24,
       title: '疲劳风险',
       sub: live ? '实时' : '最近一次',
@@ -187,7 +189,7 @@ function MuscleHero({
     {
       key: 'left',
       side: 'right',
-      anchor: at(428, 614),
+      anchor: at(444, 525),
       y: 196,
       title: '左侧竖脊肌',
       sub: 'CH1–CH6',
@@ -201,7 +203,7 @@ function MuscleHero({
     {
       key: 'session',
       side: 'right',
-      anchor: at(432, 1005),
+      anchor: ringAt(RING.cx + 70),
       y: 376,
       title: '会话',
       sub: session ? shortId(session.sessionId) : undefined,
@@ -268,7 +270,7 @@ function MuscleHero({
       </div>
 
       <p className="mt-4 text-[12px] text-ink/40">
-        腰部环带表示贴在背侧 L4–L5 的 12 通道贴片，颜色随风险等级变化；人体按解剖方位显示，受试者右侧在画面左边。
+        腰部环线表示贴在背侧 L4–L5 的 12 通道贴片（虚线为背侧），腹斜肌颜色随风险等级变化；人体按解剖方位显示，受试者右侧在画面左边。
       </p>
     </div>
   )
