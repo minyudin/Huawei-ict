@@ -1,0 +1,236 @@
+'use client'
+// =============================================================================
+// Workspace UI kit — no cards. One warm-white surface; hierarchy comes from type (HarmonyOS Sans SC), spacing
+// and hairlines, the way Devin / DS Harness are built. Teal is reserved for actions, the current item and live
+// state; risk keeps the teal family, only HIGH uses a muted red.
+// =============================================================================
+import Link from 'next/link'
+import clsx from 'clsx'
+import type { RiskLevel, SessionStatus } from '@/lib/types'
+
+export const LINE = 'border-[#EAE7DF]'
+
+// ---------------------------------------------------------------- page heading
+export function PageHeading({ title, subtitle, actions }: { title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <header data-reveal className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-[26px] font-medium leading-snug text-ink">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-[14px] leading-relaxed text-ink/55">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+    </header>
+  )
+}
+
+// ---------------------------------------------------------------- section (no box)
+export function Section({
+  title,
+  meta,
+  actions,
+  children,
+  className
+}: {
+  title?: React.ReactNode
+  meta?: React.ReactNode
+  actions?: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <section data-reveal className={className}>
+      {(title || actions) && (
+        <div className="mb-4 flex items-baseline justify-between gap-4">
+          <div className="flex items-baseline gap-3">
+            {title && <h2 className="text-[15px] font-medium text-ink">{title}</h2>}
+            {meta && <span className="text-[12px] text-ink/45">{meta}</span>}
+          </div>
+          {actions}
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------- inline stats
+const STAT_COLS = { 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5' } as const
+
+export function Stats({ children, cols = 4 }: { children: React.ReactNode; cols?: keyof typeof STAT_COLS }) {
+  return (
+    <dl data-reveal className={clsx('grid grid-cols-2 gap-y-6', STAT_COLS[cols])}>
+      {children}
+    </dl>
+  )
+}
+
+export function Stat({
+  label,
+  value,
+  unit,
+  foot,
+  tone = 'default'
+}: {
+  label: string
+  value: React.ReactNode
+  unit?: string
+  foot?: React.ReactNode
+  tone?: 'default' | 'live' | 'alert'
+}) {
+  const wordy = typeof value === 'string' && /[^\d.%—\-\s]/.test(value) && value.length > 3
+  return (
+    <div className={clsx('min-w-0 border-[#EAE7DF] md:border-l md:pl-6 md:first:border-l-0 md:first:pl-0')}>
+      <dt className="text-[12px] text-ink/50">{label}</dt>
+      <dd className="mt-2 flex items-baseline gap-1">
+        <span
+          className={clsx(
+            'leading-none tabular-nums',
+            wordy ? 'text-[20px] font-medium' : 'text-[30px]',
+            tone === 'live' ? 'text-teal' : tone === 'alert' ? 'text-[#9E4A44]' : 'text-ink'
+          )}
+        >
+          {value}
+        </span>
+        {unit && <span className="text-[13px] text-ink/45">{unit}</span>}
+      </dd>
+      {foot && <dd className="mt-2 text-[12px] text-ink/50">{foot}</dd>}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- buttons & links
+const BTN_BASE =
+  'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50'
+const BTN_VARIANT = {
+  primary: 'bg-teal text-white hover:bg-[#3E9E96]',
+  secondary: 'border border-[#DEDAD0] bg-transparent text-ink hover:border-ink/40',
+  ghost: 'bg-transparent text-ink/60 hover:text-ink'
+}
+const BTN_SIZE = { md: 'h-9 px-4 text-[14px]', sm: 'h-8 px-3.5 text-[13px]' }
+type BtnStyle = { variant?: keyof typeof BTN_VARIANT; size?: keyof typeof BTN_SIZE }
+
+export function Button({ variant = 'primary', size = 'md', className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & BtnStyle) {
+  return <button type="button" className={clsx(BTN_BASE, BTN_VARIANT[variant], BTN_SIZE[size], className)} {...props} />
+}
+
+export function ButtonLink({
+  href,
+  variant = 'primary',
+  size = 'md',
+  className,
+  children
+}: { href: string; className?: string; children: React.ReactNode } & BtnStyle) {
+  return (
+    <Link href={href} className={clsx(BTN_BASE, BTN_VARIANT[variant], BTN_SIZE[size], className)}>
+      {children}
+    </Link>
+  )
+}
+
+export function ArrowLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link href={href} className={clsx('group inline-flex items-center gap-1 text-[13px] text-ink/55 transition-colors hover:text-ink', className)}>
+      {children}
+      <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+    </Link>
+  )
+}
+
+export function Spinner({ className }: { className?: string }) {
+  return <span aria-hidden className={clsx('inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent', className)} />
+}
+
+// ---------------------------------------------------------------- status (dot + text, no pills)
+export function riskLevelOf(level?: RiskLevel | null, score?: number | null): RiskLevel | null {
+  if (level) return level
+  if (typeof score !== 'number' || Number.isNaN(score)) return null
+  return score >= 60 ? 'HIGH' : score >= 30 ? 'MEDIUM' : 'LOW'
+}
+
+export const RISK_DOT: Record<RiskLevel, string> = { LOW: 'bg-[#94D4C6]', MEDIUM: 'bg-teal', HIGH: 'bg-[#B8625C]' }
+const RISK_TEXT: Record<RiskLevel, { label: string; cls: string }> = {
+  LOW: { label: '低风险', cls: 'text-ink/60' },
+  MEDIUM: { label: '中风险', cls: 'text-ink/75' },
+  HIGH: { label: '高风险', cls: 'text-[#9E4A44]' }
+}
+
+export function RiskText({ level, score }: { level?: RiskLevel | null; score?: number | null }) {
+  const lv = riskLevelOf(level, score)
+  if (!lv) return <span className="text-ink/35">—</span>
+  return (
+    <span className={clsx('inline-flex items-center gap-1.5', RISK_TEXT[lv].cls)}>
+      <span className={clsx('h-1.5 w-1.5 rounded-full', RISK_DOT[lv])} />
+      {RISK_TEXT[lv].label}
+      {typeof score === 'number' && <span className="tabular-nums">{Math.round(score)}</span>}
+    </span>
+  )
+}
+
+const STATUS: Record<SessionStatus, { label: string; cls: string; live?: boolean }> = {
+  RUNNING: { label: '监测中', cls: 'text-teal', live: true },
+  PAUSED: { label: '已暂停', cls: 'text-ink/55' },
+  CREATED: { label: '待开始', cls: 'text-ink/55' },
+  FINISHED: { label: '已结束', cls: 'text-ink/45' },
+  CANCELLED: { label: '已取消', cls: 'text-ink/45' },
+  ERROR: { label: '异常', cls: 'text-[#9E4A44]' }
+}
+
+export function StatusText({ status }: { status?: SessionStatus | null }) {
+  if (!status) return <span className="text-ink/35">—</span>
+  const s = STATUS[status] ?? { label: status, cls: 'text-ink/55' }
+  return (
+    <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', s.cls)}>
+      <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', s.live && 'animate-pulse-dot')} />
+      {s.label}
+    </span>
+  )
+}
+
+// ---------------------------------------------------------------- bar
+export function Bar({ value, ticks, tone = 'teal' }: { value: number | null | undefined; ticks?: number[]; tone?: 'teal' | 'risk' }) {
+  const v = typeof value === 'number' ? Math.max(0, Math.min(100, value)) : 0
+  return (
+    <div className="relative h-1 w-full bg-[#ECE9E1]">
+      <div
+        className={clsx('h-full transition-[width] duration-700 ease-out', tone === 'risk' && v >= 60 ? 'bg-[#B8625C]' : 'bg-teal')}
+        style={{ width: `${v}%` }}
+      />
+      {ticks?.map((t) => (
+        <span key={t} className="absolute -top-1 h-3 w-px bg-ink/20" style={{ left: `${t}%` }} />
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- states
+export function EmptyState({ title, hint, action }: { title: string; hint?: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="py-10">
+      <p className="text-[15px] text-ink">{title}</p>
+      {hint && <p className="mt-1.5 max-w-[460px] text-[13px] leading-relaxed text-ink/50">{hint}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  )
+}
+
+export function LoadingState({ text = '加载中…' }: { text?: string }) {
+  return (
+    <p className="flex items-center gap-2.5 py-6 text-[13px] text-ink/45">
+      <Spinner className="h-3.5 w-3.5 text-teal" />
+      {text}
+    </p>
+  )
+}
+
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <p role="alert" className="flex flex-wrap items-center gap-3 py-2 text-[13px] text-[#9E4A44]">
+      <span>{message}</span>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="text-ink/55 underline-offset-4 hover:text-ink hover:underline">
+          重试
+        </button>
+      )}
+    </p>
+  )
+}

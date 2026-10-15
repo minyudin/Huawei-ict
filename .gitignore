@@ -31,6 +31,8 @@ Thumbs.db
 # See frontend/public/fonts/README.md for the expected file names; the site falls back to system fonts.
 frontend/public/fonts/*
 !frontend/public/fonts/README.md
+# HarmonyOS Sans SC (workspace typeface) may be distributed with apps / websites — published, see its LICENSE.md
+!frontend/public/fonts/harmonyos/
 
 # reference Bio site assets: only the three files the pages use are published (see frontend/site_ASSETS.md).
 frontend/public/site/*

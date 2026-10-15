@@ -1,0 +1,61 @@
+{
+  "sessionId" : "2110780880192524289",
+  "samplingRate" : 1000,
+  "channels" : [ "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12" ],
+  "sampleCount" : 19750,
+  "dataDurationSeconds" : 19.75,
+  "virtualDurationSeconds" : 393.868,
+  "sourceType" : "SIMULATION",
+  "status" : "FINISHED",
+  "finalizedAt" : "2026-10-16T01:12:52.798605600",
+  "storageType" : "LOCAL_FILE",
+  "files" : [ {
+    "channel" : "CH1",
+    "path" : "data/sessions/2110780880192524289/raw_CH1.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH10",
+    "path" : "data/sessions/2110780880192524289/raw_CH10.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH11",
+    "path" : "data/sessions/2110780880192524289/raw_CH11.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH12",
+    "path" : "data/sessions/2110780880192524289/raw_CH12.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH2",
+    "path" : "data/sessions/2110780880192524289/raw_CH2.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH3",
+    "path" : "data/sessions/2110780880192524289/raw_CH3.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH4",
+    "path" : "data/sessions/2110780880192524289/raw_CH4.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH5",
+    "path" : "data/sessions/2110780880192524289/raw_CH5.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH6",
+    "path" : "data/sessions/2110780880192524289/raw_CH6.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH7",
+    "path" : "data/sessions/2110780880192524289/raw_CH7.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH8",
+    "path" : "data/sessions/2110780880192524289/raw_CH8.npy",
+    "sampleCount" : 19750
+  }, {
+    "channel" : "CH9",
+    "path" : "data/sessions/2110780880192524289/raw_CH9.npy",
+    "sampleCount" : 19750
+  } ]
+}

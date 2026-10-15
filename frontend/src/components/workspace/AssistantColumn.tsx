@@ -1,0 +1,174 @@
+'use client'
+// =============================================================================
+// Right column — the AI assistant, fixed. Lives in the shell, so the conversation survives page changes.
+// On a session page (/s/[id]) every question carries that session as context; elsewhere it is a general
+// knowledge question. Assistant answers are plain text (no bubbles), user messages a light bubble.
+// =============================================================================
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import clsx from 'clsx'
+import { ArrowUp, SquarePen, X } from 'lucide-react'
+import { api, errMsg } from '@/lib/api'
+import { Spinner } from './ui'
+import { shortId } from './context'
+
+interface Msg {
+  role: 'user' | 'assistant'
+  text: string
+  sources?: number
+}
+
+const SESSION_QUICK = ['这次会话的风险为什么升高？', '我现在应该做什么？', '左右两侧有差异吗？']
+const GENERAL_QUICK = ['久坐多久需要起身活动？', '多峰弱肌电是什么意思？', '怎样贴好 12 通道贴片？']
+
+export default function AssistantColumn({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const pathname = usePathname() || ''
+  const m = pathname.match(/^\/s\/([^/]+)/)
+  const sessionId = m ? decodeURIComponent(m[1]) : null
+
+  const [msgs, setMsgs] = useState<Msg[]>([])
+  const [q, setQ] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const conv = useRef<string | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
+  }, [msgs, busy])
+
+  const ask = async (question: string) => {
+    const text = question.trim()
+    if (!text || busy) return
+    setQ('')
+    setErr(null)
+    setMsgs((x) => [...x, { role: 'user', text }])
+    setBusy(true)
+    try {
+      const r = await api.knowledge.chat({ conversationId: conv.current, question: text, sessionId, includeSessionContext: !!sessionId })
+      conv.current = r.conversationId
+      setMsgs((x) => [...x, { role: 'assistant', text: r.answer, sources: r.sources?.length }])
+    } catch (e) {
+      setErr(errMsg(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reset = () => {
+    conv.current = null
+    setMsgs([])
+    setErr(null)
+  }
+
+  return (
+    <aside
+      className={clsx(
+        'fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[92vw] flex-col border-l border-[#EAE7DF] bg-[#FBFAF7] transition-transform duration-300 ease-out print:hidden',
+        'xl:z-20 xl:translate-x-0',
+        open ? 'translate-x-0 shadow-[0_0_40px_rgba(20,20,20,0.10)] xl:shadow-none' : 'translate-x-full'
+      )}
+    >
+      {/* header */}
+      <div className="flex h-14 shrink-0 items-center gap-3 px-6">
+        <span className="text-[15px] font-medium text-ink">助手</span>
+        {sessionId && <span className="truncate text-[12px] text-ink/45">关联 会话 {shortId(sessionId)}</span>}
+        <div className="ml-auto flex items-center gap-1">
+          <button type="button" onClick={reset} title="新对话" aria-label="新对话" className="flex h-8 w-8 items-center justify-center text-ink/45 transition-colors hover:text-ink">
+            <SquarePen className="h-4 w-4" />
+          </button>
+          <Link href="/knowledge" className="px-2 text-[12px] text-ink/45 transition-colors hover:text-ink">
+            全部对话
+          </Link>
+          <button type="button" onClick={onClose} aria-label="关闭" className="flex h-8 w-8 items-center justify-center text-ink/45 hover:text-ink xl:hidden">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* thread */}
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
+        {msgs.length === 0 ? (
+          <div className="pt-10">
+            <p className="text-[18px] font-medium text-ink">有什么想了解的？</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink/50">
+              {sessionId ? '提问会自动附带这次会话的监测数据。' : '关于久坐、腰部肌肉疲劳和 MyoGuard 的使用，都可以问。'}
+            </p>
+            <div className="mt-6 space-y-1">
+              {(sessionId ? SESSION_QUICK : GENERAL_QUICK).map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  onClick={() => void ask(x)}
+                  className="group flex w-full items-center justify-between py-2 text-left text-[14px] text-ink/70 transition-colors hover:text-ink"
+                >
+                  {x}
+                  <span className="text-ink/30 transition-transform group-hover:translate-x-0.5 group-hover:text-teal">→</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-5 pt-2">
+            {msgs.map((msg, i) =>
+              msg.role === 'user' ? (
+                <div key={i} className="flex justify-end">
+                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[#F0EEE7] px-3.5 py-2 text-[14px] leading-relaxed text-ink">{msg.text}</p>
+                </div>
+              ) : (
+                <div key={i}>
+                  <p className="whitespace-pre-wrap text-[14px] leading-[1.75] text-ink/85">{msg.text}</p>
+                  {!!msg.sources && <p className="mt-1.5 text-[12px] text-ink/40">参考 {msg.sources} 条资料</p>}
+                </div>
+              )
+            )}
+            {busy && (
+              <p className="flex items-center gap-2 text-[13px] text-ink/45">
+                <Spinner className="h-3 w-3 text-teal" /> 正在思考…
+              </p>
+            )}
+            {err && <p className="text-[13px] text-[#9E4A44]">{err}</p>}
+          </div>
+        )}
+      </div>
+
+      {/* composer */}
+      <div className="shrink-0 px-5 pb-5">
+        <form
+          className="rounded-2xl border border-[#E2DED4] bg-white px-3 pb-2 pt-2.5 transition-colors focus-within:border-ink/30"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void ask(q)
+          }}
+        >
+          <textarea
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                void ask(q)
+              }
+            }}
+            rows={2}
+            placeholder={sessionId ? '问问这次会话…' : '输入问题…'}
+            className="block max-h-36 min-h-[44px] w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink/35"
+          />
+          <div className="mt-1 flex items-center justify-between">
+            <span className="px-1 text-[11px] text-ink/35">Enter 发送 · Shift + Enter 换行</span>
+            <button
+              type="submit"
+              disabled={!q.trim() || busy}
+              aria-label="发送"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-[#3E9E96] disabled:bg-ink/15"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </button>
+          </div>
+        </form>
+        <p className="mt-2 px-1 text-[11px] leading-relaxed text-ink/35">回答仅供健康管理参考，不作为诊断依据。</p>
+      </div>
+    </aside>
+  )
+}

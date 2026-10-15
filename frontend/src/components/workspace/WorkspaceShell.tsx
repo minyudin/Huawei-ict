@@ -1,0 +1,140 @@
+'use client'
+// =============================================================================
+// Workspace shell — left rail | centre | fixed AI assistant. One warm-white surface, HarmonyOS Sans SC, columns
+// divided by hairlines only. From 1280px both side columns are fixed and there is no top bar at all; below that
+// the assistant (and below 1024px the rail) become drawers opened from a thin bar.
+// Keeps the old shell's behaviour: auth guard with ?next=, profile refresh, shared session context, live alerts.
+// =============================================================================
+import { useEffect, useRef, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import clsx from 'clsx'
+import { Menu, MessageSquare, X } from 'lucide-react'
+import { gsap } from 'gsap'
+import { useAuth } from '@/context/AuthContext'
+import { SessionProvider, useLive } from '@/context/SessionContext'
+import type { LiveAlert } from '@/hooks/useSessionSocket'
+import '@/styles/harmonyos.css'
+import { WorkspaceProvider } from './context'
+import LeftRail from './LeftRail'
+import AssistantColumn from './AssistantColumn'
+
+/** live alerts — quiet notes at the bottom left of the centre column, gone after 8 s */
+function LiveAlertNotes() {
+  const live = useLive()
+  const seen = useRef<Set<string>>(new Set())
+  const [items, setItems] = useState<LiveAlert[]>([])
+
+  useEffect(() => {
+    const fresh = live.alerts.filter((a) => !seen.current.has(a.id))
+    if (!fresh.length) return
+    fresh.forEach((a) => seen.current.add(a.id))
+    setItems((x) => [...fresh, ...x].slice(0, 3))
+    fresh.forEach((a) => window.setTimeout(() => setItems((x) => x.filter((i) => i.id !== a.id)), 8000))
+  }, [live.alerts])
+
+  if (!items.length) return null
+  return (
+    <div className="pointer-events-none fixed bottom-6 left-5 z-[60] flex w-[340px] max-w-[calc(100vw-2.5rem)] flex-col gap-2 lg:left-[284px] print:hidden">
+      {items.map((a) => {
+        const high = a.level === 'HIGH'
+        return (
+          <div
+            key={a.id}
+            role="alert"
+            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#EAE7DF] bg-white px-4 py-3 shadow-[0_8px_24px_rgba(20,20,20,0.08)]"
+          >
+            <span className={clsx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', high ? 'bg-[#B8625C]' : 'bg-teal')} />
+            <div className="min-w-0 flex-1">
+              <p className={clsx('text-[14px] font-medium', high ? 'text-[#9E4A44]' : 'text-ink')}>{a.title}</p>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-ink/55">{a.message}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="关闭"
+              onClick={() => setItems((x) => x.filter((i) => i.id !== a.id))}
+              className="shrink-0 text-ink/30 transition-colors hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export default function WorkspaceShell({ children }: { children: React.ReactNode }) {
+  const { token, ready, refresh } = useAuth()
+  const router = useRouter()
+  const pathname = usePathname() || ''
+  const [navOpen, setNavOpen] = useState(false)
+  const [assistOpen, setAssistOpen] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (ready && !token) router.replace(`/login?next=${encodeURIComponent(pathname)}`)
+  }, [ready, token, router, pathname])
+
+  useEffect(() => {
+    if (ready && token) void refresh()
+  }, [ready, token, refresh])
+
+  // drawers close on navigation
+  useEffect(() => {
+    setNavOpen(false)
+    setAssistOpen(false)
+  }, [pathname])
+
+  // calm entrance: blocks marked data-reveal rise in one after another
+  useEffect(() => {
+    const el = contentRef.current
+    if (!el || !token || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      gsap.from('[data-reveal]', { opacity: 0, y: 10, duration: 0.4, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' })
+    }, el)
+    return () => ctx.revert()
+  }, [pathname, token])
+
+  if (!ready || !token) {
+    return <div className="font-hmos flex min-h-screen items-center justify-center bg-[#FBFAF7] text-[13px] text-ink/45">正在验证登录状态…</div>
+  }
+
+  return (
+    <SessionProvider>
+      <WorkspaceProvider>
+        <div className="font-hmos min-h-screen bg-[#FBFAF7] text-ink antialiased">
+          <LeftRail open={navOpen} onClose={() => setNavOpen(false)} />
+          {navOpen && <div className="fixed inset-0 z-40 bg-ink/15 lg:hidden" onClick={() => setNavOpen(false)} />}
+
+          <AssistantColumn open={assistOpen} onClose={() => setAssistOpen(false)} />
+          {assistOpen && <div className="fixed inset-0 z-40 bg-ink/15 xl:hidden" onClick={() => setAssistOpen(false)} />}
+
+          <div className="lg:pl-[260px] xl:pr-[380px] print:!p-0">
+            {/* thin bar only where a side column is a drawer */}
+            <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#EAE7DF] bg-[#FBFAF7]/90 px-5 backdrop-blur xl:hidden print:hidden">
+              <button type="button" onClick={() => setNavOpen(true)} aria-label="打开导航" className="text-ink/55 hover:text-ink lg:hidden">
+                <Menu className="h-5 w-5" />
+              </button>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/myoguard-logo-color.svg" alt="MyoGuard" width={100} height={42} className="h-auto w-[100px] lg:hidden" />
+              <button
+                type="button"
+                onClick={() => setAssistOpen(true)}
+                className="ml-auto flex items-center gap-1.5 rounded-full border border-[#DEDAD0] px-3 py-1.5 text-[13px] text-ink/70 transition-colors hover:border-ink/40 hover:text-ink"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                助手
+              </button>
+            </div>
+
+            <main ref={contentRef} className="px-6 py-10 md:px-12 lg:py-14 print:p-0">
+              <div className="mx-auto max-w-[880px]">{children}</div>
+            </main>
+          </div>
+
+          <LiveAlertNotes />
+        </div>
+      </WorkspaceProvider>
+    </SessionProvider>
+  )
+}
