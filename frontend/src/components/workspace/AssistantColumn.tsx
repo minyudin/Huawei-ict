@@ -1,6 +1,6 @@
 'use client'
 // =============================================================================
-// Right column — the AI assistant, fixed. Lives in the shell, so the conversation survives page changes.
+// Right column — the AI assistant, a drawer (docked beside the content from 1280px). Lives in the shell, so the conversation survives page changes.
 // On a session page (/s/[id]) every question carries that session as context; elsewhere it is a general
 // knowledge question. Assistant answers are plain text (no bubbles), user messages a light bubble.
 // =============================================================================
@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
-import { ArrowUp, SquarePen, X } from 'lucide-react'
+import { ArrowUp, PanelRightClose, SquarePen } from 'lucide-react'
 import { api, errMsg } from '@/lib/api'
 import { Spinner } from './ui'
 import { shortId } from './context'
@@ -64,9 +64,10 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
 
   return (
     <aside
+      aria-hidden={!open}
       className={clsx(
         'fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[92vw] flex-col border-l border-[#EAE7DF] bg-[#FBFAF7] transition-transform duration-300 ease-out print:hidden',
-        'xl:z-20 xl:translate-x-0',
+        'xl:z-20',
         open ? 'translate-x-0 shadow-[0_0_40px_rgba(20,20,20,0.10)] xl:shadow-none' : 'translate-x-full'
       )}
     >
@@ -81,8 +82,8 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
           <Link href="/knowledge" className="px-2 text-[12px] text-ink/45 transition-colors hover:text-ink">
             全部对话
           </Link>
-          <button type="button" onClick={onClose} aria-label="关闭" className="flex h-8 w-8 items-center justify-center text-ink/45 hover:text-ink xl:hidden">
-            <X className="h-4 w-4" />
+          <button type="button" onClick={onClose} title="收起助手" aria-label="收起助手" className="flex h-8 w-8 items-center justify-center text-ink/45 transition-colors hover:text-ink">
+            <PanelRightClose className="h-4 w-4" />
           </button>
         </div>
       </div>

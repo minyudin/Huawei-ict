@@ -2,7 +2,8 @@
 // =============================================================================
 // Workspace shell — left rail | centre | fixed AI assistant. One warm-white surface, HarmonyOS Sans SC, columns
 // divided by hairlines only. From 1280px both side columns are fixed and there is no top bar at all; below that
-// the assistant (and below 1024px the rail) become drawers opened from a thin bar.
+// the rail becomes a drawer opened from a thin bar. The assistant is always a drawer: docked beside the content from
+// 1280px (opened from a small floating icon, choice remembered), an overlay below that.
 // Keeps the old shell's behaviour: auth guard with ?next=, profile refresh, shared session context, live alerts.
 // =============================================================================
 import { useEffect, useRef, useState } from 'react'
@@ -17,6 +18,9 @@ import '@/styles/harmonyos.css'
 import { WorkspaceProvider } from './context'
 import LeftRail from './LeftRail'
 import AssistantColumn from './AssistantColumn'
+
+const XL = '(min-width: 1280px)'
+const ASSIST_KEY = 'myoguard.assistant'
 
 /** live alerts — quiet notes at the bottom left of the centre column, gone after 8 s */
 function LiveAlertNotes() {
@@ -79,11 +83,28 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
     if (ready && token) void refresh()
   }, [ready, token, refresh])
 
-  // drawers close on navigation
+  useEffect(() => {
+    if (window.matchMedia(XL).matches && localStorage.getItem(ASSIST_KEY) === 'open') setAssistOpen(true)
+  }, [])
+
+  const toggleAssist = (next: boolean) => {
+    setAssistOpen(next)
+    if (window.matchMedia(XL).matches) localStorage.setItem(ASSIST_KEY, next ? 'open' : 'closed')
+  }
+
+  // overlay drawers close on navigation; the docked assistant stays as the user left it
   useEffect(() => {
     setNavOpen(false)
-    setAssistOpen(false)
+    if (!window.matchMedia(XL).matches) setAssistOpen(false)
   }, [pathname])
+
+  useEffect(() => {
+    if (!assistOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && toggleAssist(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assistOpen])
 
   // calm entrance: blocks marked data-reveal rise in one after another
   useEffect(() => {
@@ -106,10 +127,21 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           <LeftRail open={navOpen} onClose={() => setNavOpen(false)} />
           {navOpen && <div className="fixed inset-0 z-40 bg-ink/15 lg:hidden" onClick={() => setNavOpen(false)} />}
 
-          <AssistantColumn open={assistOpen} onClose={() => setAssistOpen(false)} />
+          <AssistantColumn open={assistOpen} onClose={() => toggleAssist(false)} />
+          {!assistOpen && (
+            <button
+              type="button"
+              onClick={() => toggleAssist(true)}
+              title="打开助手"
+              aria-label="打开助手"
+              className="fixed right-5 top-4 z-30 hidden h-10 w-10 items-center justify-center rounded-full border border-[#E2DED4] bg-white text-ink/60 shadow-[0_4px_14px_rgba(20,20,20,0.06)] transition-colors hover:border-teal hover:text-teal xl:flex print:hidden"
+            >
+              <MessageSquare className="h-[18px] w-[18px]" />
+            </button>
+          )}
           {assistOpen && <div className="fixed inset-0 z-40 bg-ink/15 xl:hidden" onClick={() => setAssistOpen(false)} />}
 
-          <div className="lg:pl-[260px] xl:pr-[380px] print:!p-0">
+          <div className={clsx('transition-[padding] duration-300 ease-out lg:pl-[260px] print:!p-0', assistOpen && 'xl:pr-[380px]')}>
             {/* thin bar only where a side column is a drawer */}
             <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#EAE7DF] bg-[#FBFAF7]/90 px-5 backdrop-blur xl:hidden print:hidden">
               <button type="button" onClick={() => setNavOpen(true)} aria-label="打开导航" className="text-ink/55 hover:text-ink lg:hidden">
@@ -119,7 +151,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               <img src="/brand/myoguard-logo-color.svg" alt="MyoGuard" width={100} height={42} className="h-auto w-[100px] lg:hidden" />
               <button
                 type="button"
-                onClick={() => setAssistOpen(true)}
+                onClick={() => toggleAssist(true)}
                 className="ml-auto flex items-center gap-1.5 rounded-full border border-[#DEDAD0] px-3 py-1.5 text-[13px] text-ink/70 transition-colors hover:border-ink/40 hover:text-ink"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
