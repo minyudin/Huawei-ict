@@ -58,7 +58,7 @@ const ROW = 'px-3 py-3 transition-colors hover:bg-[#F5F3EE]'
 const LIST = 'divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]'
 const TH = 'px-3 pb-2.5 text-left text-[12px] font-normal text-ink/45'
 const TD = 'px-3 py-3'
-const SMALL_INPUT = clsx(INPUT_CLS, 'h-8 text-[13px]')
+const SMALL_INPUT = clsx(INPUT_CLS.replace('w-full ', ''), 'h-8 text-[13px]')
 
 function NoteText({ note }: { note: Note }) {
   if (!note) return null
@@ -577,11 +577,11 @@ function EvaluationTab() {
     <div className="space-y-14">
       <div className="flex flex-wrap items-center gap-4 border-b border-[#EAE7DF] pb-5">
         {picker}
-        <label className="flex items-center gap-2 text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
           折数
           <input className={clsx(SMALL_INPUT, 'w-16 tabular-nums')} type="number" min={2} max={10} value={folds} onChange={(x) => setFolds(Number(x.target.value))} />
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
           <input type="checkbox" className="h-3.5 w-3.5 accent-[#50B9AF]" checked={smote} onChange={(x) => setSmote(x.target.checked)} />
           SMOTE
         </label>
@@ -930,11 +930,11 @@ function FeaturesTab() {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
           起点（秒）
           <input className={clsx(SMALL_INPUT, 'w-20 tabular-nums')} value={ws} onChange={(e) => setWs(e.target.value.replace(/[^\d.]/g, ''))} />
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
           终点（秒）
           <input className={clsx(SMALL_INPUT, 'w-20 tabular-nums')} value={we} onChange={(e) => setWe(e.target.value.replace(/[^\d.]/g, ''))} />
         </label>

@@ -15,6 +15,7 @@
 
 html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 body { background: #05090a; color: #e6eef0; letter-spacing: 0.02em; }
+body:has([data-workspace]) { background: #FBFAF7; }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

@@ -144,19 +144,18 @@ frontend/src/
 │  ├─ (workspace)/                 新工作台（三栏外壳）
 │  │  ├─ dashboard/                首页
 │  │  ├─ history/                  会话记录（全部会话 / 日报 / 趋势）
-│  │  └─ s/[sessionId]/            会话：layout（共享标题与标签）+ 实时 / analysis / report / replay
-│  └─ (console)/                   旧控制台（深色），尚未迁移的页面
+│  │  ├─ s/[sessionId]/            会话：layout（共享标题与标签）+ 实时 / analysis / report / replay
+│  │  └─ devices · baseline · profile · knowledge · research · models · cloud
 ├─ components/
 │  ├─ site/                       导引页与登录页组件（样式限定在 .site）
-│  ├─ workspace/                   新工作台组件（外壳、左栏、助手、ui、图表）
-│  ├─ shell/ · ui.tsx · charts/    旧控制台组件（迁移完成后可删除）
-├─ context/                        登录、当前会话（共享 WebSocket）、提示、路由转场
+│  ├─ workspace/                   工作台组件（外壳、左栏、助手、ui、图表）
+├─ context/                        登录、当前会话（共享 WebSocket）、路由转场
 ├─ hooks/                          useApi、useSessionSocket（12 通道环形缓冲）
 ├─ lib/                            api.ts（全部接口）、types.ts、channels.ts、format.ts
 └─ styles/                         site.src.css → site.css；harmonyos.css（字体切片）
 ```
 
-路由组不影响网址：页面从 `(console)` 移到 `(workspace)` 后网址不变，但同一网址不能在两个组里同时存在。
+旧的深色控制台 `(console)`、`components/shell/`、`components/ui.tsx`、`components/charts/` 和提示组件 `ToastContext` 已全部删除，工作台页面的操作反馈一律用行内文字。
 
 ---
 
@@ -183,26 +182,14 @@ frontend/src/
   - 报告：一句话总结、关键数字、疲劳三阶段条、带标记的风险曲线、关键发现、基线对比、干预效果、AI 解读、打印 / 导出 PDF
   - 回放：倍速（1 / 5 / 20 / 50×，后端只支持这四档）、风险热度进度条、读数、波形、回放轨迹；离开页面自动停止
 - 会话记录 `/history`：全部会话（筛选、翻页、删除）、日报、趋势；旧 `/history/<id>` 自动跳转到报告
+- 设备 `/devices`、个人基线 `/baseline`、健康档案 `/profile`、完整助手页 `/knowledge`、科研实验 `/research`、模型管理 `/models`、云架构与运维 `/cloud`：均已迁到工作台（细线列表、行内表单、自绘 SVG 图表）
+- 旧的信号质量 / 疲劳演化 / 风险预警 / 干预反馈 / AI 分析 / 实时监测 / 回放页面已删除（功能在会话视图里）
 
 **其他**
 - 8 份项目设计文档在 `docs/`
 - 代码已推送到 https://github.com/minyudin/Huawei-ict
 
 ### 5.2 未完成
-**工作台待迁移的页面**（仍是旧深色样式，可正常访问）
-| 页面 | 网址 | 备注 |
-|---|---|---|
-| 设备 | `/devices` | 左栏固定入口，建议优先 |
-| 个人基线 | `/baseline` | 左栏固定入口，建议优先 |
-| 健康档案 | `/profile` | 左栏底部用户入口 |
-| 完整助手页 | `/knowledge` | 历史对话、知识文档管理 |
-| 科研实验 | `/research` | 科研人员 / 管理员 |
-| 模型管理 | `/models` | 科研人员 / 管理员 |
-| 云架构与运维 | `/cloud` | 管理员；系统服务状态应放在这里 |
-| 旧的信号质量 / 疲劳演化 / 风险预警 / 干预反馈 / AI 分析 / 实时监测 / 回放 | `/signal-quality` 等 | 功能已并入会话视图，确认无人使用后可删除 |
-
-迁移完成后可删除 `app/(console)/`、`components/shell/`、`components/ui.tsx`、`components/charts/`，以及 `globals.css` 里旧的深色样式。
-
 **模型与验证**
 - 生产模型 `rf-baseline-v1` 只用仿真数据训练。
 - 论文多视图网络（MindSpore）代码已实现，**尚未训练出模型**（12 通道、严格模式）。
@@ -213,10 +200,9 @@ frontend/src/
 - 风险颜色"低 / 中青绿、高柔和红"的方案一直沿用，但需求方未明确确认。
 
 ### 5.4 建议的下一步
-1. 跑一次 `npm run typecheck`，修掉未测试代码可能存在的编译错误。
-2. 迁移"设备"和"个人基线"，再迁移健康档案、完整助手页、科研、模型、运维。
-3. 删除旧控制台代码。
-4. 训练论文的 12 通道多视图模型，完成端到端验证。
+1. 连上真实后端，把迁移后的页面逐个走一遍（目前只用 mock 数据检查过）。
+2. 训练论文的 12 通道多视图模型，完成端到端验证。
+3. `package.json` 里的 `echarts`、`framer-motion` 已无代码使用，确认后可移除。
 
 ---
 
