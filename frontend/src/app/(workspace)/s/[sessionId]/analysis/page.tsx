@@ -141,7 +141,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
       </Stats>
 
       {/* 2 fatigue probability */}
-      <Section title="疲劳概率" meta="每个分析窗口一个点 · 多视图 CNN">
+      <Section title="疲劳概率" meta={`每个分析窗口一个点${ws[0]?.modelVersion ? ` · ${ws[0].modelVersion}` : ''}`}>
         <TrendChart
           points={ws.map((w) => ({ x: sec(w), y: (w.fatigueProbability ?? 0) * 100 }))}
           thresholds={[50]}

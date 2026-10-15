@@ -33,6 +33,20 @@ cd backend-java;      java -jar target\myoguard-backend.jar --spring.profiles.ac
 cd frontend;          npm run dev                                             # :3000（开发模式 + 热更新）
 ```
 
+### 启动方式（Linux / 公网预览）
+```bash
+docker compose -f deploy/docker/docker-compose.yml up -d mysql redis   # 3307 / 6379
+cd backend-ai && .venv/bin/python main.py                               # :8000
+cd knowledge-service && ../backend-ai/.venv/bin/python main.py          # :8001
+cd backend-java && java -jar target/myoguard-backend.jar --spring.profiles.active=local \
+  --myoguard.cors.allowed-origins=http://localhost:3000,https://<公网域名>          # :8080
+cd frontend && npm run dev                                               # :3000
+```
+- 走 Nginx 同源代理时，`frontend/.env.local` 设为 `NEXT_PUBLIC_API_BASE=/api/v1`、`NEXT_PUBLIC_WS_BASE=/ws`；WebSocket 会按页面协议自动用 `ws://` 或 `wss://`。
+- 浏览器访问的域名必须在 `myoguard.cors.allowed-origins` 里，否则登录返回 `Invalid CORS request`，WebSocket 握手失败。
+- `/ws/` 代理必须转发 `Host`（`deploy/nginx/myoguard.conf` 已改）：upstream 名 `myoguard_java` 含下划线，Tomcat 会直接回 400。
+- `model_registry.json` 里存的是 Windows 绝对路径；AI 服务找不到时会回退到 `data/models/<文件名>`。
+
 ### 演示账号
 | 账号 | 密码 | 角色 |
 |---|---|---|
@@ -193,7 +207,8 @@ frontend/src/
 **模型与验证**
 - 生产模型 `rf-baseline-v1` 只用仿真数据训练。
 - 论文多视图网络（MindSpore）代码已实现，**尚未训练出模型**（12 通道、严格模式）。
-- 完整端到端验证未做（可参考 `deploy/scripts/e2e_smoke.py`）。
+- `deploy/scripts/e2e_smoke.py` 在 Linux 上对真实服务跑过：66/68 通过。日报一项因 VM 是 UTC、后端是北京时间而查空，用北京日期查正确；知识库文档一项修复路径后为 5 篇（论文 md 不在仓库，脚本期望 ≥5）。
+- 前端工作台有 SWR 内存缓存（`hooks/useApi.ts`，登录 / 登出清空）和路由级居中 loading（`app/(workspace)/loading.tsx`）。
 
 ### 5.3 待需求方确认
 - 会话运行数据 `data/sessions/` 会随每次监测增长。当前按需求方选择全部入库，建议改为不入库，只保留模型与数据集。
