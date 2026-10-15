@@ -11,7 +11,7 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { dateTime } from '@/lib/format'
 import type { Device, DeviceRealtimeStatus, DeviceRegisterRequest, DeviceRegisterResult, DeviceStatus } from '@/lib/types'
-import { Button, EmptyState, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
+import { Button, EmptyState, Field, INPUT_CLS as INPUT, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
 
 const EMPTY: DeviceRegisterRequest = {
@@ -46,18 +46,6 @@ function DeviceStatusText({ status }: { status?: DeviceStatus | null }) {
       <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', s.live && 'animate-pulse-dot')} />
       {s.label}
     </span>
-  )
-}
-
-const INPUT =
-  'h-9 w-full rounded-lg border border-[#E2DED4] bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-ink/30'
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-[12px] text-ink/50">{label}</span>
-      {children}
-    </label>
   )
 }
 

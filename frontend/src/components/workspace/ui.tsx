@@ -234,3 +234,16 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
     </p>
   )
 }
+
+// ---------------------------------------------------------------- form fields (inputs may have a border)
+export const INPUT_CLS =
+  'h-9 w-full rounded-lg border border-[#E2DED4] bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-ink/30 disabled:bg-[#F5F3EE] disabled:text-ink/45'
+
+export function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <label className={clsx('block', className)}>
+      <span className="mb-1.5 block text-[12px] text-ink/50">{label}</span>
+      {children}
+    </label>
+  )
+}
