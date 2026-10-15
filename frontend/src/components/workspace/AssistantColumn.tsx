@@ -156,8 +156,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
             placeholder={sessionId ? '问问这次会话…' : '输入问题…'}
             className="block max-h-36 min-h-[44px] w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink/35"
           />
-          <div className="mt-1 flex items-center justify-between">
-            <span className="px-1 text-[11px] text-ink/35">Enter 发送 · Shift + Enter 换行</span>
+          <div className="mt-1 flex items-center justify-end">
             <button
               type="submit"
               disabled={!q.trim() || busy}
@@ -168,7 +167,6 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
             </button>
           </div>
         </form>
-        <p className="mt-2 px-1 text-[11px] leading-relaxed text-ink/35">回答仅供健康管理参考，不作为诊断依据。</p>
       </div>
     </aside>
   )
