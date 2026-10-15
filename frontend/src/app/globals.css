@@ -35,42 +35,7 @@ html.lenis, html.lenis body { height: auto; }
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  .card {
-    @apply relative rounded-2xl border border-line bg-panel/90 shadow-panel;
-  }
-  .card-pad { @apply p-5; }
-  .card-title {
-    @apply flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.12em] text-dim;
-  }
-  .eyebrow {
-    @apply text-[11px] font-medium uppercase tracking-[0.2em] text-teal;
-  }
-  .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-panel-2 px-4 py-2 text-sm font-medium text-white transition hover:border-white/25 hover:bg-panel-3 disabled:cursor-not-allowed disabled:opacity-40;
-  }
-  .btn-primary {
-    @apply border-transparent bg-lime text-ink hover:bg-[#b8e86a] hover:border-transparent;
-  }
-  .btn-teal { @apply border-transparent bg-teal text-ink hover:bg-teal-soft; }
-  .btn-danger { @apply border-danger/40 bg-danger/10 text-danger hover:bg-danger/20; }
-  .btn-ghost { @apply border-transparent bg-transparent hover:bg-white/5; }
-  .btn-sm { @apply px-3 py-1 text-xs; }
-  .input {
-    @apply w-full rounded-xl border border-line bg-void/60 px-3 py-2 text-sm text-white outline-none transition placeholder:text-dim/70 focus:border-lime/60 focus:ring-2 focus:ring-lime/15;
-  }
-  .label { @apply mb-1 block text-xs text-dim; }
-  .badge {
-    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4;
-  }
-  .table-x { @apply w-full border-collapse text-left text-sm; }
-  .table-x th { @apply border-b border-line px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-dim; }
-  .table-x td { @apply border-b border-white/[0.04] px-3 py-2 text-soft; }
-  .table-x tbody tr { @apply transition hover:bg-white/[0.025]; }
   .num { font-variant-numeric: tabular-nums; }
-  .chip {
-    @apply cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-soft transition hover:border-white/25;
-  }
-  .chip-on { @apply border-lime/60 bg-lime/10 text-lime; }
 }
 
 /* Print: session report export */
@@ -78,7 +43,6 @@ html.lenis, html.lenis body { height: auto; }
   @page { size: A4; margin: 14mm; }
   html, body { background: #fff !important; color: #111 !important; }
   .print\:hidden, aside, header, nav { display: none !important; }
-  .card { background: #fff !important; border-color: #ddd !important; box-shadow: none !important; break-inside: avoid; }
   .print-area { padding: 0 !important; margin: 0 !important; }
   .print-area * { color: #111 !important; }
   main { margin: 0 !important; padding: 0 !important; }
