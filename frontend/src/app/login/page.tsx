@@ -1,0 +1,12 @@
+'use client'
+import { Suspense } from 'react'
+import LoginScreen from '@/components/site/LoginScreen'
+
+// Sign-in / register page — implemented in components/site/LoginScreen.tsx (landing page styles, scoped .site).
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginScreen />
+    </Suspense>
+  )
+}

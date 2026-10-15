@@ -1,0 +1,21 @@
+{
+  "sessionId" : "2109928750124126209",
+  "samplingRate" : 1000,
+  "channels" : [ "LEFT", "RIGHT" ],
+  "sampleCount" : 14000,
+  "dataDurationSeconds" : 14.0,
+  "virtualDurationSeconds" : 14.01,
+  "sourceType" : "SIMULATION",
+  "status" : "FINISHED",
+  "finalizedAt" : "2026-10-13T16:46:43.302164",
+  "storageType" : "LOCAL_FILE",
+  "files" : [ {
+    "channel" : "LEFT",
+    "path" : "data/sessions/2109928750124126209/raw_LEFT.npy",
+    "sampleCount" : 14000
+  }, {
+    "channel" : "RIGHT",
+    "path" : "data/sessions/2109928750124126209/raw_RIGHT.npy",
+    "sampleCount" : 14000
+  } ]
+}

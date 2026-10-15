@@ -1,0 +1,117 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: myoguard-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 210MB
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      continue-on-error: false
+      encoding: UTF-8
+      separator: ;
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+myoguard:
+  app-version: 1.1.0
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://127.0.0.1:3000
+  jwt:
+    secret: ${MYOGUARD_JWT_SECRET:myoguard-local-dev-jwt-secret-please-change-0123456789abcdef}
+    expires-in-seconds: 86400
+    issuer: myoguard
+  ai:
+    base-url: http://127.0.0.1:8000/internal/v1
+    connect-timeout-ms: 2000
+    read-timeout-ms: 15000
+    long-read-timeout-ms: 300000
+    health-timeout-ms: 2000
+    model-version: production
+  knowledge:
+    provider: local            # local | maxkb
+    base-url: http://127.0.0.1:8001/internal/v1
+    connect-timeout-ms: 2000
+    read-timeout-ms: 90000
+    top-k: 4
+    history-size: 10
+    maxkb:
+      base-url: http://127.0.0.1:8081/api   # MaxKB must not share Java's 8080; map its container to 8081
+      api-key: ""
+  storage:
+    type: LOCAL_FILE           # LOCAL_FILE | OBS
+    root: ../data/sessions
+    obs:
+      endpoint: ""
+      bucket: ""
+      access-key: ""
+      secret-key: ""
+  realtime:
+    window-seconds: 2.0
+    step-seconds: 1.0
+    max-pending-windows: 3
+    predict-threads: 4
+    ws-max-sampling-rate: 250
+    redis-state-ttl-hours: 24
+    device-online-ttl-seconds: 30
+  risk:
+    high-consecutive-windows: 3
+    event-dedupe-virtual-seconds: 120
+    open-intervention-window-virtual-seconds: 600
+    sqi-low-confidence-threshold: 40
+  simulation:
+    tick-ms: 250
+    threads: 4
+    switch-to-recovery-on-intervention: true
+  replay:
+    frame-interval-ms: 200
+    points-per-channel: 50
+  seed:
+    enabled: true
+    demo-device-secret: demo-device-secret
+
+logging:
+  level:
+    root: INFO
+    com.myoguard: INFO

@@ -1,0 +1,30 @@
+[
+  {
+    "version": "rf-baseline-v1",
+    "name": "手工特征 + 随机森林基线",
+    "framework": "SKLEARN",
+    "architecture": "RANDOM_FOREST",
+    "kind": "rf-baseline",
+    "task": "FATIGUE_BINARY_CLASSIFICATION",
+    "classes": [
+      "NORMAL",
+      "FATIGUE"
+    ],
+    "datasetVersion": "sim-sitting-v1",
+    "dataSource": "SIMULATED",
+    "fusion": null,
+    "windowSeconds": 2.0,
+    "epochs": 20,
+    "modelPath": "C:\\Users\\lenovo\\Desktop\\华为cit建设\\myoguard\\data\\models\\rf-baseline-v1.pkl",
+    "scalerPath": "C:\\Users\\lenovo\\Desktop\\华为cit建设\\myoguard\\data\\models\\rf-baseline-v1.scaler.npz",
+    "metrics": {
+      "accuracy": 0.7828552630632704,
+      "precision": 0.8197455518208999,
+      "recall": 0.8539557650622485,
+      "f1": 0.8228167980415468,
+      "auc": 0.8844453638051468
+    },
+    "trainedAt": "2026-10-13T15:40:27+08:00",
+    "production": true
+  }
+]

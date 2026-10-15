@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:3306}/${MYSQL_DB:myoguard}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&rewriteBatchedStatements=true}
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${MYSQL_POOL_SIZE:30}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DB:0}
+      timeout: 3000ms
+
+myoguard:
+  cors:
+    allowed-origins: ${MYOGUARD_CORS_ORIGINS:https://myoguard.example.com}
+  jwt:
+    secret: ${MYOGUARD_JWT_SECRET}
+  ai:
+    base-url: ${MYOGUARD_AI_BASE_URL:http://127.0.0.1:8000/internal/v1}
+  knowledge:
+    provider: ${MYOGUARD_KNOWLEDGE_PROVIDER:local}
+    base-url: ${MYOGUARD_KNOWLEDGE_BASE_URL:http://127.0.0.1:8001/internal/v1}
+    maxkb:
+      base-url: ${MAXKB_BASE_URL:}
+      api-key: ${MAXKB_API_KEY:}
+  storage:
+    type: ${MYOGUARD_STORAGE_TYPE:LOCAL_FILE}
+    root: ${MYOGUARD_STORAGE_ROOT:/opt/myoguard/data/sessions}
+    obs:
+      endpoint: ${OBS_ENDPOINT:}
+      bucket: ${OBS_BUCKET:}
+      access-key: ${OBS_ACCESS_KEY:}
+      secret-key: ${OBS_SECRET_KEY:}
+  seed:
+    enabled: ${MYOGUARD_SEED_ENABLED:true}
+    demo-device-secret: ${MYOGUARD_DEMO_DEVICE_SECRET:demo-device-secret}
+
+logging:
+  level:
+    com.myoguard: INFO

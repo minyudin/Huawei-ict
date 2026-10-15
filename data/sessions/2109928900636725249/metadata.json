@@ -1,0 +1,19 @@
+{
+  "sessionId" : "2109928900636725249",
+  "samplingRate" : 1000,
+  "channels" : [ "LEFT", "RIGHT" ],
+  "sampleCount" : 20000,
+  "dataDurationSeconds" : 20.0,
+  "sourceType" : "FILE_IMPORT",
+  "imported" : true,
+  "storageType" : "LOCAL_FILE",
+  "files" : [ {
+    "channel" : "LEFT",
+    "path" : "data/sessions/2109928900636725249/raw_LEFT.npy",
+    "sampleCount" : 20000
+  }, {
+    "channel" : "RIGHT",
+    "path" : "data/sessions/2109928900636725249/raw_RIGHT.npy",
+    "sampleCount" : 20000
+  } ]
+}

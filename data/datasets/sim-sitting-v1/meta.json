@@ -1,0 +1,137 @@
+{
+  "datasetVersion": "sim-sitting-v1",
+  "dataSource": "SIMULATED",
+  "path": "C:\\Users\\lenovo\\Desktop\\华为cit建设\\myoguard\\data\\datasets\\sim-sitting-v1",
+  "subjects": 16,
+  "windows": 8008,
+  "labelDistribution": {
+    "NORMAL": 3221,
+    "FATIGUE": 4787
+  },
+  "samplingRate": 1000,
+  "windowSeconds": 2.0,
+  "durationSecondsPerSubject": 4000,
+  "protocol": "PROLONGED_SITTING",
+  "labelRule": "FATIGUE if window centre >= subject fatigue-accumulation onset (1400-1800 s)",
+  "subjectsDetail": [
+    {
+      "index": 0,
+      "seed": 101,
+      "onset": 1782.9,
+      "threshold": 3105.7
+    },
+    {
+      "index": 1,
+      "seed": 102,
+      "onset": 1737.1,
+      "threshold": 3367.7
+    },
+    {
+      "index": 2,
+      "seed": 103,
+      "onset": 1634.6,
+      "threshold": 3200.6
+    },
+    {
+      "index": 3,
+      "seed": 104,
+      "onset": 1486.0,
+      "threshold": 2816.0
+    },
+    {
+      "index": 4,
+      "seed": 105,
+      "onset": 1426.9,
+      "threshold": 3053.5
+    },
+    {
+      "index": 5,
+      "seed": 106,
+      "onset": 1601.8,
+      "threshold": 3229.7
+    },
+    {
+      "index": 6,
+      "seed": 107,
+      "onset": 1665.6,
+      "threshold": 3088.0
+    },
+    {
+      "index": 7,
+      "seed": 108,
+      "onset": 1770.8,
+      "threshold": 3237.4
+    },
+    {
+      "index": 8,
+      "seed": 109,
+      "onset": 1793.3,
+      "threshold": 3360.3
+    },
+    {
+      "index": 9,
+      "seed": 110,
+      "onset": 1642.3,
+      "threshold": 3331.1
+    },
+    {
+      "index": 10,
+      "seed": 111,
+      "onset": 1571.4,
+      "threshold": 3117.9
+    },
+    {
+      "index": 11,
+      "seed": 112,
+      "onset": 1541.0,
+      "threshold": 3192.3
+    },
+    {
+      "index": 12,
+      "seed": 113,
+      "onset": 1542.9,
+      "threshold": 3129.3
+    },
+    {
+      "index": 13,
+      "seed": 114,
+      "onset": 1474.4,
+      "threshold": 3040.2
+    },
+    {
+      "index": 14,
+      "seed": 115,
+      "onset": 1611.3,
+      "threshold": 3055.7
+    },
+    {
+      "index": 15,
+      "seed": 116,
+      "onset": 1498.6,
+      "threshold": 2969.9
+    }
+  ],
+  "views": {
+    "v1": [
+      2,
+      6,
+      1
+    ],
+    "v2": [
+      2,
+      10,
+      10
+    ],
+    "v3": [
+      2,
+      4,
+      1
+    ],
+    "raw": [
+      2,
+      500
+    ]
+  },
+  "buildSeconds": 78.7,
+  "createdAt": "2026-10-13T15:39:35+0800"
+}

@@ -1,0 +1,37 @@
+{
+  "name": "myoguard-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "css:site": "tailwindcss -c tailwind.site.config.ts -i src/styles/site.src.css -o src/styles/site.css --minify",
+    "dev": "node scripts/dev.mjs",
+    "prebuild": "npm run css:site",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "echarts": "^5.5.1",
+    "framer-motion": "^11.11.17",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.23",
+    "lucide-react": "^0.460.0",
+    "next": "14.2.18",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "swiper": "^11.2.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "14.2.18",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* HarmonyOS Sans SC — identical files and weight mapping to reference site (site/src/app/globals.css):
+   thin 200 · light 300 · regular 400 · medium 500 · bold 700 · black 900 */
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-thin.otf') format('opentype'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-light.otf') format('opentype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-regular.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-medium.otf') format('opentype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-bold.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-black.otf') format('opentype'); font-weight: 900; font-style: normal; font-display: swap; }
+
+:root { color-scheme: dark; }
+
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { background: #05090a; color: #e6eef0; letter-spacing: 0.02em; }
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+::selection { background: rgba(166, 219, 80, 0.35); }
+
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.15) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
+
+@layer components {
+  /* Landing typography = reference site body: HarmonyOS Sans SC, tracking 0.05em, antialiased, optimizeLegibility.
+     HarmonyOS Sans SC has no CJK glyphs, so Chinese characters fall back to PingFang SC / Microsoft YaHei. */
+  .site-type {
+    font-family: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.05em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .card {
+    @apply relative rounded-2xl border border-line bg-panel/90 shadow-panel;
+  }
+  .card-pad { @apply p-5; }
+  .card-title {
+    @apply flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.12em] text-dim;
+  }
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.2em] text-teal;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-panel-2 px-4 py-2 text-sm font-medium text-white transition hover:border-white/25 hover:bg-panel-3 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply border-transparent bg-lime text-ink hover:bg-[#b8e86a] hover:border-transparent;
+  }
+  .btn-teal { @apply border-transparent bg-teal text-ink hover:bg-teal-soft; }
+  .btn-danger { @apply border-danger/40 bg-danger/10 text-danger hover:bg-danger/20; }
+  .btn-ghost { @apply border-transparent bg-transparent hover:bg-white/5; }
+  .btn-sm { @apply px-3 py-1 text-xs; }
+  .input {
+    @apply w-full rounded-xl border border-line bg-void/60 px-3 py-2 text-sm text-white outline-none transition placeholder:text-dim/70 focus:border-lime/60 focus:ring-2 focus:ring-lime/15;
+  }
+  .label { @apply mb-1 block text-xs text-dim; }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4;
+  }
+  .table-x { @apply w-full border-collapse text-left text-sm; }
+  .table-x th { @apply border-b border-line px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-dim; }
+  .table-x td { @apply border-b border-white/[0.04] px-3 py-2 text-soft; }
+  .table-x tbody tr { @apply transition hover:bg-white/[0.025]; }
+  .num { font-variant-numeric: tabular-nums; }
+  .chip {
+    @apply cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-soft transition hover:border-white/25;
+  }
+  .chip-on { @apply border-lime/60 bg-lime/10 text-lime; }
+}
+
+/* Print: session report export */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .print\:hidden, aside, header, nav { display: none !important; }
+  .card { background: #fff !important; border-color: #ddd !important; box-shadow: none !important; break-inside: avoid; }
+  .print-area { padding: 0 !important; margin: 0 !important; }
+  .print-area * { color: #111 !important; }
+  main { margin: 0 !important; padding: 0 !important; }
+}
