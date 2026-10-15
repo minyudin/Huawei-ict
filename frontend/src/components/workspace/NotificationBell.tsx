@@ -135,7 +135,7 @@ export default function NotificationBell() {
                 全部已读
               </button>
             </div>
-            <div className="px-4">
+            <div className="px-4 [&>div]:mb-0">
               <TextTabs
                 tabs={[
                   { key: "all", label: "全部" },
