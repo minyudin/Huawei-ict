@@ -32,6 +32,7 @@ public class SessionEntity {
     private String storageKey;
     private String analysisStatus;
     private String summaryJson;
+    private String title;
     private Boolean pinned;
     private Boolean archived;
     @TableLogic

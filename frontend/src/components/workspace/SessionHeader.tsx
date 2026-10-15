@@ -9,7 +9,7 @@ import { api, errMsg } from '@/lib/api'
 import { useCurrentSession } from '@/context/SessionContext'
 import { duration } from '@/lib/format'
 import { Button, ErrorState, PageHeading, StatusText } from './ui'
-import { protocolLabel, shortId, timeOf, useWorkspace } from './context'
+import { sessionName, shortId, timeOf, useWorkspace } from './context'
 
 const SOURCE_LABEL: Record<string, string> = { SIMULATION: '仿真', DEVICE: '设备采集', FILE_IMPORT: '文件导入', REPLAY: '回放' }
 
@@ -74,7 +74,7 @@ export default function SessionHeader({ id }: { id: string }) {
       <PageHeading
         title={
           <>
-            {session ? protocolLabel(session.protocol) : '监测会话'}
+            {session ? sessionName(session) : '监测会话'}
             <span className="ml-3 text-[18px] font-normal tabular-nums text-ink/35">{shortId(id)}</span>
           </>
         }

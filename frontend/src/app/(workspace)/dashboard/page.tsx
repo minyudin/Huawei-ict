@@ -28,7 +28,7 @@ import {
   riskLevelOf
 } from '@/components/workspace/ui'
 import BodyFigure from '@/components/workspace/BodyFigure'
-import { clock, protocolLabel, sessionHref, shortId, timeOf } from '@/components/workspace/context'
+import { clock, sessionHref, sessionName, shortId, timeOf } from '@/components/workspace/context'
 
 const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined || s.error !== null
 const LEFT_CH: ChannelType[] = ['CH1', 'CH2', 'CH3', 'CH4', 'CH5', 'CH6']
@@ -297,7 +297,7 @@ function RecentSessions({ sessions }: { sessions: SessionDetail[] }) {
               <tr key={s.sessionId} className="border-b border-[#EAE7DF] transition-colors hover:bg-[#F5F3EE]">
                 <td className="py-2.5">
                   <Link href={sessionHref(s)} className="text-ink hover:text-teal">
-                    {protocolLabel(s.protocol)} <span className="text-ink/40">{shortId(s.sessionId)}</span>
+                    {sessionName(s)} <span className="text-ink/40">{shortId(s.sessionId)}</span>
                   </Link>
                 </td>
                 <td className="py-2.5 tabular-nums text-ink/60">{timeOf(s.startTime || s.createdAt)}</td>
@@ -375,7 +375,7 @@ function TodayTimeline({ sessions }: { sessions: SessionDetail[] }) {
             <Link
               key={s.sessionId}
               href={sessionHref(s)}
-              title={`${protocolLabel(s.protocol)} ${shortId(s.sessionId)} · ${timeOf(start)}${typeof s.latestRiskScore === 'number' ? ` · 风险 ${Math.round(s.latestRiskScore)}` : ''}`}
+              title={`${sessionName(s)} ${shortId(s.sessionId)} · ${timeOf(start)}${typeof s.latestRiskScore === 'number' ? ` · 风险 ${Math.round(s.latestRiskScore)}` : ''}`}
               className={clsx(
                 'absolute top-1/2 h-3 min-w-[6px] -translate-y-1/2 rounded-full transition-opacity hover:opacity-75',
                 lv ? RISK_DOT[lv] : 'bg-ink/25',
@@ -495,7 +495,7 @@ export default function HomePage() {
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="text-[22px] font-medium text-ink">肌肉状态</h1>
           <span className="text-[12px] text-ink/45">
-            {target ? `${protocolLabel(target.protocol)} ${shortId(target.sessionId)} · ${timeOf(target.startTime || target.createdAt)}` : '还没有监测会话'}
+            {target ? `${sessionName(target)} ${shortId(target.sessionId)} · ${timeOf(target.startTime || target.createdAt)}` : '还没有监测会话'}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-3">

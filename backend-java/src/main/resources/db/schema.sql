@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS emg_session (
     storage_key                  VARCHAR(256),
     analysis_status              VARCHAR(16),
     summary_json                 MEDIUMTEXT,
+    title                        VARCHAR(64),
     pinned                       TINYINT(1) NOT NULL DEFAULT 0,
     archived                     TINYINT(1) NOT NULL DEFAULT 0,
     deleted                      TINYINT(1) NOT NULL DEFAULT 0,

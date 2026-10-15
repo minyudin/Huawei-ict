@@ -215,7 +215,7 @@ export const api = {
     get: (id: string) => get<T.SessionDetail>(`/sessions/${s(id)}`),
     list: (q: { page?: number; pageSize?: number; status?: string; userId?: string; pinned?: boolean; archived?: boolean } = {}) =>
       get<T.Page<T.SessionDetail>>('/sessions', { page: 1, pageSize: 20, ...q }),
-    update: (id: string, body: { pinned?: boolean; archived?: boolean }) => patch<T.SessionDetail>(`/sessions/${s(id)}`, body),
+    update: (id: string, body: { title?: string; pinned?: boolean; archived?: boolean }) => patch<T.SessionDetail>(`/sessions/${s(id)}`, body),
     startSimulation: (id: string, body: T.SimulationRequest) =>
       post<T.SimulationResult>(`/sessions/${s(id)}/simulation`, body),
     stopSimulation: (id: string) => del<T.SimulationResult>(`/sessions/${s(id)}/simulation`),

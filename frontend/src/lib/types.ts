@@ -214,6 +214,7 @@ export interface SessionDetail {
   analysisStatus?: string | null
   timeScale?: number | null
   experimentId?: ID | null
+  title?: string | null
   pinned?: boolean
   archived?: boolean
 }

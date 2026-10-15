@@ -36,6 +36,7 @@ public class SessionVO {
     private String storageType;
     private String analysisStatus;
     private Boolean simulationRunning;
+    private String title;
     private Boolean pinned;
     private Boolean archived;
     private LocalDateTime createdAt;

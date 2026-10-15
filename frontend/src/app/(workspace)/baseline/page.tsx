@@ -14,7 +14,7 @@ import { useCurrentSession } from '@/context/SessionContext'
 import { DISCLAIMER, dateTime, duration, fmt, isNum, pct } from '@/lib/format'
 import type { BaselineComparison } from '@/lib/types'
 import { Button, EmptyState, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
-import { protocolLabel, sessionHref, shortId } from '@/components/workspace/context'
+import { sessionHref, sessionName, shortId } from '@/components/workspace/context'
 
 const ROWS: { key: string; label: string; cmp: keyof BaselineComparison & string; fmt: (v: unknown) => string; unit?: string }[] = [
   { key: 'rms', label: 'RMS 幅值', cmp: 'rmsChangePercent', fmt: (v) => fmt(v, 3), unit: 'mV' },
@@ -206,7 +206,7 @@ export default function BaselinePage() {
                       onChange={() => setPicked((p) => (on ? p.filter((x) => x !== id) : [...p, id]))}
                     />
                     <span className="flex-1 text-[14px] text-ink">
-                      {protocolLabel(s.protocol)}
+                      {sessionName(s)}
                       <span className="ml-2 text-[13px] tabular-nums text-ink/40">{shortId(id)}</span>
                     </span>
                     <span className="tabular-nums text-ink/45">{dateTime(s.startTime).slice(5, 16)}</span>

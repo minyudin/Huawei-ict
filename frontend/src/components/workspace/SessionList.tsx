@@ -3,13 +3,13 @@
 // Left-rail session list — like the conversation list of a chat client: running sessions pinned on top, the
 // marked (标记) sessions next, the rest grouped by day (today / yesterday / date). Archived sessions are hidden
 // here and listed under 会话记录 → 已归档. Each row: protocol, short id, start time, duration, risk, and a
-// hover "…" menu to mark / archive.
+// hover "…" menu to rename / mark / archive.
 // =============================================================================
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
-import { Archive, Flag, MoreHorizontal } from 'lucide-react'
+import { Archive, Flag, MoreHorizontal, Pencil } from 'lucide-react'
 import { api, asList, errMsg } from '@/lib/api'
 import type { SessionDetail } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
@@ -17,7 +17,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { duration } from '@/lib/format'
 import { riskLevelOf } from './ui'
-import { protocolLabel, sessionHref, shortId, timeOf, useWorkspace } from './context'
+import { sessionHref, sessionName, shortId, timeOf, useWorkspace } from './context'
 
 const RISK_DOT = { LOW: 'bg-[#94D4C6]', MEDIUM: 'bg-teal', HIGH: 'bg-[#B8625C]' } as const
 
@@ -33,12 +33,57 @@ function dayKey(s: SessionDetail) {
   return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
-function RowMenu({
+type Flags = { title?: string; pinned?: boolean; archived?: boolean }
+
+/** Inline name editor: Enter / blur saves, Esc cancels, an empty value resets to the default name. */
+export function RenameInput({
   s,
-  onAction
+  onDone,
+  className
 }: {
   s: SessionDetail
-  onAction: (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => void
+  onDone: (title: string | null) => void
+  className?: string
+}) {
+  const [v, setV] = useState(s.title ?? '')
+  const done = useRef(false)
+  const finish = (title: string | null) => {
+    if (done.current) return
+    done.current = true
+    onDone(title)
+  }
+  const save = () => finish(v.trim() === (s.title ?? '') ? null : v.trim())
+  return (
+    <input
+      autoFocus
+      value={v}
+      maxLength={64}
+      placeholder={sessionName({ protocol: s.protocol })}
+      aria-label="会话名称"
+      onChange={(e) => setV(e.target.value)}
+      onFocus={(e) => e.target.select()}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') save()
+        if (e.key === 'Escape') finish(null)
+      }}
+      onBlur={save}
+      className={clsx(
+        'w-full rounded-md border border-teal/60 bg-white px-2 py-1 text-[13px] text-ink outline-none ring-2 ring-teal/15',
+        className
+      )}
+    />
+  )
+}
+
+function RowMenu({
+  s,
+  onAction,
+  onRename
+}: {
+  s: SessionDetail
+  onAction: (s: SessionDetail, body: Flags) => void
+  onRename: () => void
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -81,6 +126,18 @@ function RowMenu({
             className={item}
             onClick={() => {
               setOpen(false)
+              onRename()
+            }}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            重命名
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false)
               onAction(s, { pinned: !s.pinned })
             }}
           >
@@ -116,10 +173,23 @@ function Row({
   s: SessionDetail
   active: boolean
   onPick: () => void
-  onAction: (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => void
+  onAction: (s: SessionDetail, body: Flags) => void
 }) {
   const running = s.status === 'RUNNING'
   const lv = riskLevelOf(null, s.latestRiskScore)
+  const [editing, setEditing] = useState(false)
+  if (editing)
+    return (
+      <li className="px-1.5 py-1">
+        <RenameInput
+          s={s}
+          onDone={(title) => {
+            setEditing(false)
+            if (title !== null) onAction(s, { title })
+          }}
+        />
+      </li>
+    )
   return (
     <li className="group relative">
       <Link
@@ -142,7 +212,7 @@ function Row({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className={clsx('flex min-w-0 items-baseline truncate text-[13px]', active ? 'font-medium text-ink' : 'text-ink/75')}>
-              {protocolLabel(s.protocol)}
+              {sessionName(s)}
               <span className="ml-1.5 text-[12px] tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
               {s.pinned && <Flag aria-label="已标记" className="ml-1.5 h-3 w-3 shrink-0 self-center fill-teal text-teal" />}
             </span>
@@ -162,7 +232,7 @@ function Row({
           </span>
         </span>
       </Link>
-      <RowMenu s={s} onAction={onAction} />
+      <RowMenu s={s} onAction={onAction} onRename={() => setEditing(true)} />
     </li>
   )
 }
@@ -190,7 +260,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
   const running = sessions.filter((s) => s.status === 'RUNNING')
   const rest = sessions.filter((s) => s.status !== 'RUNNING' && !pinnedIds.has(s.sessionId))
 
-  const act = async (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => {
+  const act = async (s: SessionDetail, body: Flags) => {
     setErr(null)
     try {
       await api.sessions.update(s.sessionId, body)

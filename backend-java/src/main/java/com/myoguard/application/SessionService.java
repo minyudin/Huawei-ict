@@ -152,7 +152,7 @@ public class SessionService {
         return PageResult.of(p, this::toVO);
     }
 
-    /** Pin ("标记") / archive flags. Live sessions cannot be archived. */
+    /** Rename, pin ("标记") and archive. Live sessions cannot be archived. */
     public SessionVO updateFlags(Long sessionId, UpdateSessionFlagsRequest req) {
         SessionEntity s = guard.session(sessionId);
         if (Boolean.TRUE.equals(req.getArchived())) {
@@ -161,8 +161,13 @@ public class SessionService {
                 throw new BizException(ErrorCode.INVALID_SESSION_STATUS, "finish the session before archiving it");
             }
         }
-        if (req.getPinned() == null && req.getArchived() == null) return toVO(s);
+        String title = req.getTitle() == null ? null : req.getTitle().strip();
+        if (title != null && title.length() > 64) {
+            throw new BizException(ErrorCode.INVALID_PARAM, "title must be at most 64 characters");
+        }
+        if (title == null && req.getPinned() == null && req.getArchived() == null) return toVO(s);
         sessionRepository.lambdaUpdate()
+                .set(title != null, SessionEntity::getTitle, title == null || title.isEmpty() ? null : title)
                 .set(req.getPinned() != null, SessionEntity::getPinned, req.getPinned())
                 .set(req.getArchived() != null, SessionEntity::getArchived, req.getArchived())
                 .eq(SessionEntity::getId, sessionId)
@@ -205,6 +210,7 @@ public class SessionService {
                 .storageType(s.getStorageType())
                 .analysisStatus(s.getAnalysisStatus())
                 .simulationRunning(simulationService.isRunning(s.getId()))
+                .title(s.getTitle())
                 .pinned(Boolean.TRUE.equals(s.getPinned()))
                 .archived(Boolean.TRUE.equals(s.getArchived()))
                 .createdAt(s.getCreatedAt())
