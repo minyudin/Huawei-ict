@@ -11,6 +11,7 @@ import { useAuth } from '@/context/AuthContext'
 import type { Role } from '@/lib/types'
 import SessionList from './SessionList'
 import { Spinner } from './ui'
+import { startNav } from './NavPending'
 import { QUICK_STEPS, useWorkspace } from './context'
 
 interface Entry {
@@ -97,6 +98,7 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
           type="button"
           onClick={() => {
             onClose()
+            startNav('/start')
             router.push('/start')
           }}
           disabled={busy}

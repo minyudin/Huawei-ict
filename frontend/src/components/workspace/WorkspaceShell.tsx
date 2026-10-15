@@ -18,6 +18,7 @@ import '@/styles/harmonyos.css'
 import { WorkspaceProvider } from './context'
 import LeftRail from './LeftRail'
 import AssistantColumn from './AssistantColumn'
+import { RouteSpinner, useNavPending } from './NavPending'
 
 const XL = '(min-width: 1280px)'
 const ASSIST_KEY = 'myoguard.assistant'
@@ -72,6 +73,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   const router = useRouter()
   const pathname = usePathname() || ''
   const [navOpen, setNavOpen] = useState(false)
+  const navPending = useNavPending()
   const [assistOpen, setAssistOpen] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
 
@@ -160,7 +162,10 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
             </div>
 
             <main ref={contentRef} className="px-6 py-10 md:px-12 lg:py-14 print:p-0">
-              <div className="mx-auto max-w-[880px]">{children}</div>
+              <div className="mx-auto max-w-[880px]">
+                {navPending && <RouteSpinner />}
+                <div className={clsx(navPending && 'hidden')}>{children}</div>
+              </div>
             </main>
           </div>
 
