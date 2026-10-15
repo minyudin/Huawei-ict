@@ -102,7 +102,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   return (
     <SessionProvider>
       <WorkspaceProvider>
-        <div className="font-hmos min-h-screen bg-[#FBFAF7] text-ink antialiased">
+        <div className="font-hmos min-h-screen bg-[#FBFAF7] text-ink antialiased [color-scheme:light]">
           <LeftRail open={navOpen} onClose={() => setNavOpen(false)} />
           {navOpen && <div className="fixed inset-0 z-40 bg-ink/15 lg:hidden" onClick={() => setNavOpen(false)} />}
 
