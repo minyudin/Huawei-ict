@@ -214,6 +214,8 @@ export interface SessionDetail {
   analysisStatus?: string | null
   timeScale?: number | null
   experimentId?: ID | null
+  pinned?: boolean
+  archived?: boolean
 }
 
 export interface SimulationRequest {

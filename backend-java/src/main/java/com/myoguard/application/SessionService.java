@@ -16,6 +16,7 @@ import com.myoguard.domain.enums.SessionStatus;
 import com.myoguard.domain.enums.SimulationProfile;
 import com.myoguard.domain.enums.SourceType;
 import com.myoguard.dto.CreateSessionRequest;
+import com.myoguard.dto.UpdateSessionFlagsRequest;
 import com.myoguard.dto.SimulationRequest;
 import com.myoguard.entity.DeviceEntity;
 import com.myoguard.entity.SessionEntity;
@@ -137,15 +138,36 @@ public class SessionService {
         return toVO(guard.session(sessionId));
     }
 
-    public PageResult<SessionVO> list(long page, long pageSize, String status, Long userId, String sourceType) {
+    public PageResult<SessionVO> list(long page, long pageSize, String status, Long userId, String sourceType,
+                                      Boolean pinned, Boolean archived) {
         Long scoped = guard.scopeUser(userId);
         Page<SessionEntity> p = sessionRepository.lambdaQuery()
                 .eq(scoped != null, SessionEntity::getUserId, scoped)
                 .eq(status != null && !status.isBlank(), SessionEntity::getStatus, status)
                 .eq(sourceType != null && !sourceType.isBlank(), SessionEntity::getSourceType, sourceType)
+                .eq(pinned != null, SessionEntity::getPinned, pinned)
+                .eq(archived != null, SessionEntity::getArchived, archived)
                 .orderByDesc(SessionEntity::getCreatedAt)
                 .page(new Page<>(Math.max(1, page), Math.min(200, Math.max(1, pageSize))));
         return PageResult.of(p, this::toVO);
+    }
+
+    /** Pin ("标记") / archive flags. Live sessions cannot be archived. */
+    public SessionVO updateFlags(Long sessionId, UpdateSessionFlagsRequest req) {
+        SessionEntity s = guard.session(sessionId);
+        if (Boolean.TRUE.equals(req.getArchived())) {
+            SessionStatus st = SessionStatus.valueOf(s.getStatus());
+            if (st == SessionStatus.RUNNING || st == SessionStatus.PAUSED) {
+                throw new BizException(ErrorCode.INVALID_SESSION_STATUS, "finish the session before archiving it");
+            }
+        }
+        if (req.getPinned() == null && req.getArchived() == null) return toVO(s);
+        sessionRepository.lambdaUpdate()
+                .set(req.getPinned() != null, SessionEntity::getPinned, req.getPinned())
+                .set(req.getArchived() != null, SessionEntity::getArchived, req.getArchived())
+                .eq(SessionEntity::getId, sessionId)
+                .update();
+        return toVO(guard.session(sessionId));
     }
 
     public void delete(Long sessionId) {
@@ -183,6 +205,8 @@ public class SessionService {
                 .storageType(s.getStorageType())
                 .analysisStatus(s.getAnalysisStatus())
                 .simulationRunning(simulationService.isRunning(s.getId()))
+                .pinned(Boolean.TRUE.equals(s.getPinned()))
+                .archived(Boolean.TRUE.equals(s.getArchived()))
                 .createdAt(s.getCreatedAt())
                 .build();
     }

@@ -5,6 +5,7 @@ import com.myoguard.common.ApiResponse;
 import com.myoguard.common.PageResult;
 import com.myoguard.dto.CreateSessionRequest;
 import com.myoguard.dto.SimulationRequest;
+import com.myoguard.dto.UpdateSessionFlagsRequest;
 import com.myoguard.vo.SessionStateVO;
 import com.myoguard.vo.SessionVO;
 import jakarta.validation.Valid;
@@ -30,8 +31,15 @@ public class SessionController {
                                                    @RequestParam(defaultValue = "20") long pageSize,
                                                    @RequestParam(required = false) String status,
                                                    @RequestParam(required = false) Long userId,
-                                                   @RequestParam(required = false) String sourceType) {
-        return ApiResponse.ok(sessionService.list(page, pageSize, status, userId, sourceType));
+                                                   @RequestParam(required = false) String sourceType,
+                                                   @RequestParam(required = false) Boolean pinned,
+                                                   @RequestParam(required = false) Boolean archived) {
+        return ApiResponse.ok(sessionService.list(page, pageSize, status, userId, sourceType, pinned, archived));
+    }
+
+    @PatchMapping("/{sessionId}")
+    public ApiResponse<SessionVO> updateFlags(@PathVariable Long sessionId, @RequestBody UpdateSessionFlagsRequest req) {
+        return ApiResponse.ok(sessionService.updateFlags(sessionId, req));
     }
 
     @GetMapping("/{sessionId}")

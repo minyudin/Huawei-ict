@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Flag } from 'lucide-react'
 import { api, asList, errMsg } from '@/lib/api'
 import type { SessionDetail, SessionStatus, TrendPoint } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
@@ -33,6 +33,13 @@ const STATUS_FILTER: { key: SessionStatus | ''; label: string }[] = [
   { key: 'ERROR', label: '异常' }
 ]
 
+type Scope = 'active' | 'pinned' | 'archived'
+const SCOPES: { key: Scope; label: string }[] = [
+  { key: 'active', label: '未归档' },
+  { key: 'pinned', label: '已标记' },
+  { key: 'archived', label: '已归档' }
+]
+
 function dateTimeShort(v?: string | null) {
   if (!v) return '—'
   const d = new Date(v)
@@ -49,8 +56,14 @@ function SessionsView() {
   const [status, setStatus] = useState<SessionStatus | ''>('')
   const [page, setPage] = useState(1)
   const [onlyMine, setOnlyMine] = useState(true)
+  const [scope, setScope] = useState<Scope>('active')
   const [err, setErr] = useState<string | null>(null)
   const userOnly = user?.role === 'USER'
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('scope')
+    if (q === 'archived' || q === 'pinned') setScope(q)
+  }, [])
 
   const list = useApi(
     () =>
@@ -58,13 +71,26 @@ function SessionsView() {
         page,
         pageSize: 20,
         status: status || undefined,
-        userId: userOnly || onlyMine ? user?.userId : undefined
+        userId: userOnly || onlyMine ? user?.userId : undefined,
+        pinned: scope === 'pinned' ? true : undefined,
+        archived: scope === 'archived'
       }),
-    [page, status, onlyMine, user?.userId]
+    [page, status, onlyMine, scope, user?.userId]
   )
   const recs = asList<SessionDetail>(list.data)
   const pages = (list.data as { pages?: number } | undefined)?.pages || 1
   const total = (list.data as { total?: number } | undefined)?.total
+
+  const flag = async (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => {
+    setErr(null)
+    try {
+      await api.sessions.update(s.sessionId, body)
+      bumpSessions()
+      void list.reload()
+    } catch (e) {
+      setErr(errMsg(e))
+    }
+  }
 
   const remove = async (s: SessionDetail) => {
     if (!window.confirm(`确定删除会话 ${shortId(s.sessionId)}？`)) return
@@ -98,6 +124,21 @@ function SessionsView() {
           ))}
         </div>
         <div className="flex items-center gap-5 text-[13px] text-ink/50">
+          <span className="flex gap-4">
+            {SCOPES.map((x) => (
+              <button
+                key={x.key}
+                type="button"
+                onClick={() => {
+                  setPage(1)
+                  setScope(x.key)
+                }}
+                className={clsx('transition-colors', scope === x.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+              >
+                {x.label}
+              </button>
+            ))}
+          </span>
           {!userOnly && (
             <label className="flex cursor-pointer items-center gap-2">
               <input
@@ -132,7 +173,7 @@ function SessionsView() {
                 <th className="py-2.5 pr-4 text-right font-normal">时长</th>
                 <th className="py-2.5 pr-4 text-right font-normal">疲劳概率</th>
                 <th className="py-2.5 pr-4 font-normal">风险</th>
-                <th className="w-28 py-2.5" />
+                <th className="w-48 py-2.5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EAE7DF]">
@@ -145,6 +186,7 @@ function SessionsView() {
                   <td className="py-3 pr-4">
                     <span className="text-[14px] text-ink">{protocolLabel(s.protocol)}</span>
                     <span className="ml-2 tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
+                    {s.pinned && <Flag aria-label="已标记" className="ml-2 inline h-3 w-3 fill-teal align-[-1px] text-teal" />}
                     {s.sourceType === 'SIMULATION' && <span className="ml-2 text-[11px] text-ink/35">仿真</span>}
                   </td>
                   <td className="py-3 pr-4">
@@ -166,6 +208,28 @@ function SessionsView() {
                         >
                           回放
                         </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          void flag(s, { pinned: !s.pinned })
+                        }}
+                        className="text-ink/55 transition-colors hover:text-ink"
+                      >
+                        {s.pinned ? '取消标记' : '标记'}
+                      </button>
+                      {(s.archived || (s.status !== 'RUNNING' && s.status !== 'PAUSED')) && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            void flag(s, { archived: !s.archived })
+                          }}
+                          className="text-ink/55 transition-colors hover:text-ink"
+                        >
+                          {s.archived ? '恢复' : '归档'}
+                        </button>
                       )}
                       <button
                         type="button"

@@ -143,6 +143,7 @@ const get = <R>(p: string, query?: Query, auth = true) => request<R>('GET', p, {
 const post = <R>(p: string, body?: unknown, auth = true) => request<R>('POST', p, { body: body ?? {}, auth })
 const put = <R>(p: string, body?: unknown) => request<R>('PUT', p, { body: body ?? {} })
 const del = <R>(p: string) => request<R>('DELETE', p)
+const patch = <R>(p: string, body?: unknown) => request<R>('PATCH', p, { body: body ?? {} })
 
 /** Accepts either a bare array, a Page, or an object wrapping a list. */
 export function asList<X>(data: unknown, ...keys: string[]): X[] {
@@ -212,8 +213,9 @@ export const api = {
     cancel: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/cancel`),
     remove: (id: string) => del<unknown>(`/sessions/${s(id)}`),
     get: (id: string) => get<T.SessionDetail>(`/sessions/${s(id)}`),
-    list: (q: { page?: number; pageSize?: number; status?: string; userId?: string } = {}) =>
+    list: (q: { page?: number; pageSize?: number; status?: string; userId?: string; pinned?: boolean; archived?: boolean } = {}) =>
       get<T.Page<T.SessionDetail>>('/sessions', { page: 1, pageSize: 20, ...q }),
+    update: (id: string, body: { pinned?: boolean; archived?: boolean }) => patch<T.SessionDetail>(`/sessions/${s(id)}`, body),
     startSimulation: (id: string, body: T.SimulationRequest) =>
       post<T.SimulationResult>(`/sessions/${s(id)}/simulation`, body),
     stopSimulation: (id: string) => del<T.SimulationResult>(`/sessions/${s(id)}/simulation`),

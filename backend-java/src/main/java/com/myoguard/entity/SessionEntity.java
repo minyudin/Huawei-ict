@@ -32,6 +32,8 @@ public class SessionEntity {
     private String storageKey;
     private String analysisStatus;
     private String summaryJson;
+    private Boolean pinned;
+    private Boolean archived;
     @TableLogic
     private Integer deleted;
     @TableField(fill = FieldFill.INSERT)

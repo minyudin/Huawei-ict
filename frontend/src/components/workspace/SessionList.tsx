@@ -1,12 +1,16 @@
 'use client'
 // =============================================================================
 // Left-rail session list — like the conversation list of a chat client: running sessions pinned on top, the
-// rest grouped by day (today / yesterday / date). Each row: protocol, short id, start time, duration, risk.
+// marked (标记) sessions next, the rest grouped by day (today / yesterday / date). Archived sessions are hidden
+// here and listed under 会话记录 → 已归档. Each row: protocol, short id, start time, duration, risk, and a
+// hover "…" menu to mark / archive.
 // =============================================================================
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
-import { api, asList } from '@/lib/api'
+import { Archive, Flag, MoreHorizontal } from 'lucide-react'
+import { api, asList, errMsg } from '@/lib/api'
 import type { SessionDetail } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
@@ -29,17 +33,101 @@ function dayKey(s: SessionDetail) {
   return `${d.getMonth() + 1}月${d.getDate()}日`
 }
 
-function Row({ s, active, onPick }: { s: SessionDetail; active: boolean; onPick: () => void }) {
+function RowMenu({
+  s,
+  onAction
+}: {
+  s: SessionDetail
+  onAction: (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const live = s.status === 'RUNNING' || s.status === 'PAUSED'
+
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+
+  const item = 'flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-ink/75 transition-colors hover:bg-[#F5F3EE] disabled:text-ink/25 disabled:hover:bg-transparent'
+  return (
+    <div ref={ref} className="absolute right-1.5 top-1.5">
+      <button
+        type="button"
+        aria-label="更多操作"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={clsx(
+          'flex h-6 w-6 items-center justify-center rounded-md text-ink/45 transition hover:bg-[#E4E0D6] hover:text-ink',
+          open ? 'bg-[#E4E0D6] opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+        )}
+      >
+        <MoreHorizontal className="h-3.5 w-3.5" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-7 z-30 w-32 overflow-hidden rounded-lg border border-[#EAE7DF] bg-white py-1 shadow-[0_4px_16px_rgba(20,20,20,0.06)]">
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false)
+              onAction(s, { pinned: !s.pinned })
+            }}
+          >
+            <Flag className="h-3.5 w-3.5" />
+            {s.pinned ? '取消标记' : '标记'}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            disabled={live}
+            title={live ? '结束会话后才能归档' : undefined}
+            className={item}
+            onClick={() => {
+              setOpen(false)
+              onAction(s, { archived: true })
+            }}
+          >
+            <Archive className="h-3.5 w-3.5" />
+            归档
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Row({
+  s,
+  active,
+  onPick,
+  onAction
+}: {
+  s: SessionDetail
+  active: boolean
+  onPick: () => void
+  onAction: (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => void
+}) {
   const running = s.status === 'RUNNING'
   const lv = riskLevelOf(null, s.latestRiskScore)
   return (
-    <li>
+    <li className="group relative">
       <Link
         href={sessionHref(s)}
         onClick={onPick}
         title={`会话 ${s.sessionId}`}
         className={clsx(
-          'group relative flex items-start gap-2.5 rounded-md px-3 py-2 transition-colors',
+          'relative flex items-start gap-2.5 rounded-md px-3 py-2 transition-colors',
           active ? 'bg-[#ECE9E2]' : 'hover:bg-[#EFECE6]'
         )}
       >
@@ -53,11 +141,14 @@ function Row({ s, active, onPick }: { s: SessionDetail; active: boolean; onPick:
         />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className={clsx('truncate text-[13px]', active ? 'font-medium text-ink' : 'text-ink/75')}>
+            <span className={clsx('flex min-w-0 items-baseline truncate text-[13px]', active ? 'font-medium text-ink' : 'text-ink/75')}>
               {protocolLabel(s.protocol)}
               <span className="ml-1.5 text-[12px] tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
+              {s.pinned && <Flag aria-label="已标记" className="ml-1.5 h-3 w-3 shrink-0 self-center fill-teal text-teal" />}
             </span>
-            <span className="shrink-0 text-[11px] tabular-nums text-ink/40">{timeOf(s.startTime || s.createdAt)}</span>
+            <span className="shrink-0 text-[11px] tabular-nums text-ink/40 transition-opacity group-hover:opacity-0">
+              {timeOf(s.startTime || s.createdAt)}
+            </span>
           </span>
           <span className="mt-0.5 flex items-center gap-2 text-[11px] text-ink/45">
             {running ? <span className="text-teal">监测中</span> : <span className="tabular-nums">{duration(s.durationSeconds)}</span>}
@@ -71,6 +162,7 @@ function Row({ s, active, onPick }: { s: SessionDetail; active: boolean; onPick:
           </span>
         </span>
       </Link>
+      <RowMenu s={s} onAction={onAction} />
     </li>
   )
 }
@@ -79,15 +171,34 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
   const pathname = usePathname() || ''
   const { user } = useAuth()
   const { setSessionId } = useCurrentSession()
-  const { sessionsVersion } = useWorkspace()
+  const { sessionsVersion, bumpSessions } = useWorkspace()
+  const [err, setErr] = useState<string | null>(null)
+  const userId = user?.role === 'USER' ? user.userId : undefined
   const list = useApi(
-    () => api.sessions.list({ page: 1, pageSize: 30, userId: user?.role === 'USER' ? user.userId : undefined }),
+    () => api.sessions.list({ page: 1, pageSize: 30, userId, archived: false }),
+    [user?.userId, sessionsVersion],
+    { interval: 15000, keepPrevious: true }
+  )
+  const marked = useApi(
+    () => api.sessions.list({ page: 1, pageSize: 50, userId, pinned: true, archived: false }),
     [user?.userId, sessionsVersion],
     { interval: 15000, keepPrevious: true }
   )
   const sessions = asList<SessionDetail>(list.data)
+  const pinnedList = asList<SessionDetail>(marked.data).filter((s) => s.status !== 'RUNNING')
+  const pinnedIds = new Set(pinnedList.map((s) => s.sessionId))
   const running = sessions.filter((s) => s.status === 'RUNNING')
-  const rest = sessions.filter((s) => s.status !== 'RUNNING')
+  const rest = sessions.filter((s) => s.status !== 'RUNNING' && !pinnedIds.has(s.sessionId))
+
+  const act = async (s: SessionDetail, body: { pinned?: boolean; archived?: boolean }) => {
+    setErr(null)
+    try {
+      await api.sessions.update(s.sessionId, body)
+      bumpSessions()
+    } catch (e) {
+      setErr(errMsg(e))
+    }
+  }
   const groups: { key: string; items: SessionDetail[] }[] = []
   for (const s of rest) {
     const k = dayKey(s)
@@ -108,12 +219,23 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
 
   return (
     <div className="space-y-3">
+      {err && <p className="px-3 text-[12px] text-[#9E4A44]">{err}</p>}
       {running.length > 0 && (
         <div>
           <p className="px-3 pb-1 text-[11px] text-ink/40">进行中</p>
           <ul className="space-y-0.5">
             {running.map((s) => (
-              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} />
+              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} />
+            ))}
+          </ul>
+        </div>
+      )}
+      {pinnedList.length > 0 && (
+        <div>
+          <p className="px-3 pb-1 text-[11px] text-ink/40">已标记</p>
+          <ul className="space-y-0.5">
+            {pinnedList.map((s) => (
+              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} />
             ))}
           </ul>
         </div>
@@ -123,11 +245,19 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
           <p className="px-3 pb-1 text-[11px] text-ink/40">{g.key}</p>
           <ul className="space-y-0.5">
             {g.items.map((s) => (
-              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} />
+              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} />
             ))}
           </ul>
         </div>
       ))}
+      <Link
+        href="/history?scope=archived"
+        onClick={onNavigate}
+        className="flex items-center gap-2 px-3 py-1.5 text-[12px] text-ink/40 transition-colors hover:text-ink"
+      >
+        <Archive className="h-3.5 w-3.5" />
+        已归档
+      </Link>
     </div>
   )
 }
