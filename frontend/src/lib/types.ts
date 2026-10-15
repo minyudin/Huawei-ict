@@ -177,6 +177,13 @@ export interface CreateSessionRequest {
   remarks?: string
 }
 
+export interface EmgImportResult {
+  sessionId: ID
+  sampleCount?: number
+  durationSeconds?: number
+  analysisStatus?: string
+}
+
 export interface SessionStatusResult {
   sessionId: ID
   status: SessionStatus
@@ -204,6 +211,7 @@ export interface SessionDetail {
   createdAt?: string
   latestRiskLevel?: RiskLevel | null
   simulationRunning?: boolean | null
+  analysisStatus?: string | null
   timeScale?: number | null
   experimentId?: ID | null
 }

@@ -198,6 +198,10 @@ frontend/src/
 - 会话记录 `/history`：全部会话（筛选、翻页、删除）、日报、趋势；旧 `/history/<id>` 自动跳转到报告
 - 设备 `/devices`、个人基线 `/baseline`、健康档案 `/profile`、完整助手页 `/knowledge`、科研实验 `/research`、模型管理 `/models`、云架构与运维 `/cloud`：均已迁到工作台（细线列表、行内表单、自绘 SVG 图表）
 - 旧的信号质量 / 疲劳演化 / 风险预警 / 干预反馈 / AI 分析 / 实时监测 / 回放页面已删除（功能在会话视图里）
+- 开始监测 `/start`（左栏"开始监测"进入）：三种数据源
+  - 连接设备：选 Wi-Fi 贴片 → 建 `DEVICE` 会话；设备心跳返回 `currentSessionId`，据此自动上传 12 通道数据
+  - 上传 CSV：读表头判断 CH1–CH12 或 LEFT,RIGHT → 建 `FILE_IMPORT` 会话 → `/emg/import` → 等分析完成跳到分析页；示例文件 `public/samples/myoguard-12ch-sample.csv`
+  - 仿真：原"一键仿真监测"（首页快捷入口仍直接走仿真）
 
 **其他**
 - 8 份项目设计文档在 `docs/`
@@ -209,6 +213,10 @@ frontend/src/
 - 论文多视图网络（MindSpore）代码已实现，**尚未训练出模型**（12 通道、严格模式）。
 - `deploy/scripts/e2e_smoke.py` 在 Linux 上对真实服务跑过：66/68 通过。日报一项因 VM 是 UTC、后端是北京时间而查空，用北京日期查正确；知识库文档一项修复路径后为 5 篇（论文 md 不在仓库，脚本期望 ≥5）。
 - 前端工作台有 SWR 内存缓存（`hooks/useApi.ts`，登录 / 登出清空）和路由级居中 loading（`app/(workspace)/loading.tsx`）。
+
+**真实传感器**
+- 方案：ESP32 + 2 片 ADS1298（菊花链）经 Wi-Fi 直连 Java 网关，参考固件在 `firmware/esp32-wifi/`，**未在真实硬件上验证**。
+- 没有板子时：`simulator.py --device <id> --secret <secret> --follow` 行为与固件一致（心跳拿会话、自动上传）。
 
 ### 5.3 待需求方确认
 - 会话运行数据 `data/sessions/` 会随每次监测增长。当前按需求方选择全部入库，建议改为不入库，只保留模型与数据集。

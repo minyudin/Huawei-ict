@@ -13,6 +13,7 @@ Examples
   python simulator.py --create-session --channels LEFT,RIGHT --time-scale 20   # legacy 2-channel session
   python simulator.py --session 300001 --device 200001 --secret demo-device-secret --channels CH1,...,CH12
   python simulator.py --session 300001 --device 200001 --source csv --file data.csv
+  python simulator.py --device 200001 --secret <secret> --follow --time-scale 20     # act like the Wi-Fi firmware
 """
 from __future__ import annotations
 
@@ -63,6 +64,8 @@ def main() -> None:
     ap.add_argument("--secret", default="demo-device-secret")
     ap.add_argument("--login", help="user:password, used with --create-session")
     ap.add_argument("--create-session", action="store_true")
+    ap.add_argument("--follow", action="store_true",
+                    help="behave like the Wi-Fi firmware: heartbeat, pick up currentSessionId, stream while it is set")
     ap.add_argument("--channels", default=DEFAULT_CHANNELS,
                     help="comma separated session channels (default: the 12-electrode patch CH1..CH12)")
     ap.add_argument("--source", choices=["synthetic", "csv"], default="synthetic")
@@ -89,8 +92,10 @@ def main() -> None:
         api(client, "POST", f"{a.base}/sessions/{s['sessionId']}/start", headers=h)
         a.session, a.device = s["sessionId"], dev
         print(f"created and started session {a.session} on device {a.device} with {len(channels)} channels")
-    if not (a.session and a.device):
-        ap.error("--session and --device are required (or use --create-session)")
+    if a.follow and not a.device:
+        ap.error("--follow requires --device and --secret")
+    if not a.follow and not (a.session and a.device):
+        ap.error("--session and --device are required (or use --create-session / --follow)")
 
     dh = {"X-Device-Secret": a.secret}
     n = int(a.fs * a.chunk_ms / 1000)
@@ -103,14 +108,23 @@ def main() -> None:
     else:
         st = new_stream(a.seed, a.profile, a.fs, a.start_second)
     seq, t_start, last_hb = 0, time.time(), 0.0
-    print(f"streaming to session {a.session}: {len(channels)} ch, {a.fs} Hz, {a.chunk_ms} ms chunks, timeScale={a.time_scale}")
+    if a.follow:
+        print(f"device {a.device} online, waiting for a session (start one in 开始监测 → 连接设备)")
+    else:
+        print(f"streaming to session {a.session}: {len(channels)} ch, {a.fs} Hz, {a.chunk_ms} ms chunks, timeScale={a.time_scale}")
     try:
         while True:
             t_chunk = time.time()
-            if t_chunk - last_hb > 5:
-                api(client, "POST", f"{a.base}/devices/{a.device}/heartbeat", headers=dh,
-                    json={"timestamp": int(t_chunk * 1000), "battery": 90, "signal": -50, "firmwareVersion": "sim-1.2"})
+            if t_chunk - last_hb > (2 if a.follow and not a.session else 5):
+                hb = api(client, "POST", f"{a.base}/devices/{a.device}/heartbeat", headers=dh,
+                         json={"timestamp": int(t_chunk * 1000), "battery": 90, "signal": -50, "firmwareVersion": "sim-1.2"})
                 last_hb = t_chunk
+                if a.follow and hb.get("currentSessionId") != a.session:
+                    a.session, seq = hb.get("currentSessionId"), 0
+                    print(f"session -> {a.session}" if a.session else "session ended, waiting")
+            if a.follow and not a.session:
+                time.sleep(0.5)
+                continue
             if a.source == "csv":
                 if pos >= total:
                     break
@@ -118,9 +132,16 @@ def main() -> None:
                 pos += n
             else:
                 ch, _ = generate(st, n, a.time_scale, channels)
-            res = api(client, "POST", f"{a.base}/emg/chunks", headers=dh, json={
-                "sessionId": a.session, "deviceId": a.device, "samplingRate": a.fs, "timestamp": int(t_chunk * 1000),
-                "sequence": seq, "channels": {k: [round(float(x), 6) for x in v] for k, v in ch.items()}})
+            try:
+                res = api(client, "POST", f"{a.base}/emg/chunks", headers=dh, json={
+                    "sessionId": a.session, "deviceId": a.device, "samplingRate": a.fs, "timestamp": int(t_chunk * 1000),
+                    "sequence": seq, "channels": {k: [round(float(x), 6) for x in v] for k, v in ch.items()}})
+            except (RuntimeError, httpx.HTTPStatusError) as e:
+                if not a.follow:
+                    raise
+                print(f"chunk rejected ({e}), re-checking session")
+                a.session, last_hb = None, 0.0
+                continue
             seq += 1
             if seq % 40 == 0:
                 vt = st.next_virtual if a.source == "synthetic" else pos / a.fs

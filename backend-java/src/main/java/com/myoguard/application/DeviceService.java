@@ -171,7 +171,7 @@ public class DeviceService {
                 .set(r.getFirmwareVersion() != null, DeviceEntity::getFirmwareVersion, r.getFirmwareVersion())
                 .set(DeviceEntity::getStatus, DeviceStatus.ONLINE.name())
                 .eq(DeviceEntity::getId, id).update();
-        return new HeartbeatVO(System.currentTimeMillis(), DeviceStatus.ONLINE.name());
+        return new HeartbeatVO(System.currentTimeMillis(), DeviceStatus.ONLINE.name(), online.get(id).currentSessionId());
     }
 
     public DeviceStatusVO status(Long id) {

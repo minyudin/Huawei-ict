@@ -95,7 +95,10 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
       <div className="px-4">
         <button
           type="button"
-          onClick={() => void startQuick()}
+          onClick={() => {
+            onClose()
+            router.push('/start')
+          }}
           disabled={busy}
           className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-teal text-[14px] font-medium text-white transition-colors hover:bg-[#3E9E96] disabled:cursor-wait"
         >

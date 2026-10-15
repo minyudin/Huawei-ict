@@ -217,6 +217,13 @@ export const api = {
     startSimulation: (id: string, body: T.SimulationRequest) =>
       post<T.SimulationResult>(`/sessions/${s(id)}/simulation`, body),
     stopSimulation: (id: string) => del<T.SimulationResult>(`/sessions/${s(id)}/simulation`),
+    importEmg: (id: string, file: File, samplingRate: number) => {
+      const form = new FormData()
+      form.append('file', file)
+      form.append('sessionId', id)
+      form.append('samplingRate', String(samplingRate))
+      return request<T.EmgImportResult>('POST', '/emg/import', { form })
+    },
     emgMetadata: (id: string) => get<T.EmgMetadata>(`/sessions/${s(id)}/emg/metadata`),
     emgSegment: (id: string, startMs: number, durationMs: number, downsample = 4) =>
       get<T.EmgSegment>(`/sessions/${s(id)}/emg/segment`, { startMs, durationMs, downsample }),

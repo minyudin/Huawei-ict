@@ -15,6 +15,9 @@ cd myoguard/simulator
 # 推送到已有 Session（--channels 必须和该 Session 的通道一致，默认 CH1..CH12）
 ..\backend-ai\.venv\Scripts\python.exe simulator.py --session <sessionId> --device <deviceId> --secret demo-device-secret
 
+# 模拟 Wi-Fi 固件：只认设备，靠心跳返回的 currentSessionId 自动接入工作台里开始的会话
+..\backend-ai\.venv\Scripts\python.exe simulator.py --device <deviceId> --secret <deviceSecret> --follow --time-scale 20
+
 # 回放 CSV（列名为 Session 的通道，例如 CH1..CH12；单位 mV）
 ..\backend-ai\.venv\Scripts\python.exe simulator.py --session <id> --device <id> --source csv --file my.csv --fs 1000
 ```

@@ -43,3 +43,6 @@ frontend/public/site/bg/*
 !frontend/public/site/icons/
 frontend/public/site/icons/*
 !frontend/public/site/icons/arrow_right.svg
+
+# ESP32 firmware secrets
+firmware/**/config.h

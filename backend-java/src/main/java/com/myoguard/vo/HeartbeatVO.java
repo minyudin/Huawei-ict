@@ -16,4 +16,6 @@ import java.util.Map;
 public class HeartbeatVO {
     private long serverTime;
     private String status;
+    /** running session this device is assigned to, so firmware knows where to upload chunks */
+    private Long currentSessionId;
 }

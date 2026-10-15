@@ -457,9 +457,12 @@ POST /api/v1/devices/{deviceId}/heartbeat
 ```json
 {
   "serverTime": 1791873000200,
-  "status": "ONLINE"
+  "status": "ONLINE",
+  "currentSessionId": "300001"
 }
 ```
+
+`currentSessionId`：该设备当前正在运行的 Session（没有则为 `null`）。Wi-Fi 固件靠心跳得知该往哪个 Session 上传数据：用户在「开始监测 → 连接设备」开始后，下一次心跳即返回新 Session 编号；会话结束后变回 `null`，设备停止上传。
 
 ---
 
