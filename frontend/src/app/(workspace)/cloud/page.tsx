@@ -4,10 +4,12 @@
 // then service health and system info as hairline lists. No cards.
 // =============================================================================
 import clsx from 'clsx'
-import { api } from '@/lib/api'
+import { api, asList } from '@/lib/api'
 import { useApi } from '@/hooks/useApi'
-import type { ServiceState, SystemHealth } from '@/lib/types'
-import { ErrorState, LoadingState, PageHeading, Section } from '@/components/workspace/ui'
+import type { AuditLog, ServiceState, SystemHealth } from '@/lib/types'
+import { useAuth } from '@/context/AuthContext'
+import { shortId } from '@/components/workspace/context'
+import { EmptyState, ErrorState, LoadingState, PageHeading, Section } from '@/components/workspace/ui'
 
 interface Node {
   id: string
@@ -146,7 +148,63 @@ function infoText(v: unknown): string {
   return typeof v === 'object' ? JSON.stringify(v) : String(v)
 }
 
+const ACTION_LABEL: Record<string, string> = { VIEW: '查看', SET_PRODUCTION: '设为生产模型', ROLLBACK: '回滚模型' }
+const TARGET_LABEL: Record<string, string> = { SESSION: '会话', USER: '用户', MODEL: '模型' }
+const ROLE_TEXT: Record<string, string> = { ADMIN: '管理员', RESEARCHER: '科研人员', USER: '普通用户' }
+const when = (v?: string) => (v ? new Date(v).toLocaleString('zh-CN', { hour12: false }) : '—')
+
+function AuditSection() {
+  const logs = useApi(() => api.audit.list({ page: 1, pageSize: 30 }), [], { interval: 30000, keepPrevious: true })
+  const items = asList<AuditLog>(logs.data)
+  return (
+    <Section title="访问审计" meta="通过角色查看他人数据、切换模型的记录 · 最近 30 条">
+      {logs.error && !logs.data && <ErrorState message={logs.error.message} onRetry={logs.reload} />}
+      {logs.loading && !logs.data && <LoadingState />}
+      {logs.data !== undefined && items.length === 0 && <p className="border-y border-[#EAE7DF] px-3 py-4 text-[13px] text-ink/45">还没有记录。</p>}
+      {items.length > 0 && (
+        <table className="w-full text-left text-[13px]">
+          <thead>
+            <tr className="border-y border-[#EAE7DF] text-[12px] text-ink/45">
+              <th className="px-3 py-2 font-normal">时间</th>
+              <th className="py-2 font-normal">操作人</th>
+              <th className="py-2 font-normal">操作</th>
+              <th className="py-2 font-normal">对象</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((a) => (
+              <tr key={a.auditId} className="border-b border-[#EAE7DF] transition-colors hover:bg-[#F5F3EE]">
+                <td className="px-3 py-2.5 tabular-nums text-ink/55">{when(a.createdAt)}</td>
+                <td className="py-2.5 text-ink/85">
+                  {a.actorName ?? '—'} <span className="text-[12px] text-ink/40">{ROLE_TEXT[a.actorRole ?? ''] ?? a.actorRole}</span>
+                </td>
+                <td className="py-2.5 text-ink/75">{ACTION_LABEL[a.action] ?? a.action}</td>
+                <td className="py-2.5 tabular-nums text-ink/60">
+                  {TARGET_LABEL[a.targetType ?? ''] ?? a.targetType} {shortId(a.targetId)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Section>
+  )
+}
+
 export default function CloudPage() {
+  const { user, hasRole } = useAuth()
+  if (user && !hasRole('ADMIN')) {
+    return (
+      <div className="space-y-14">
+        <PageHeading title="云架构与运维" />
+        <EmptyState title="云架构与运维仅对管理员开放" hint="请使用 admin 账号登录。" />
+      </div>
+    )
+  }
+  return <CloudConsole />
+}
+
+function CloudConsole() {
   const health = useApi(() => api.system.health(), [], { interval: 10000, keepPrevious: true })
   const info = useApi(() => api.system.info(), [])
   const h = health.data
@@ -184,6 +242,8 @@ export default function CloudPage() {
           </ul>
         )}
       </Section>
+
+      <AuditSection />
 
       <Section title="系统信息">
         {info.error && !info.data && <ErrorState message={info.error.message} onRetry={info.reload} />}

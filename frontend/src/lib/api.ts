@@ -315,7 +315,10 @@ export const api = {
   },
   system: {
     health: () => get<T.SystemHealth>('/system/health', undefined, false),
-    info: () => get<T.SystemInfo>('/system/info', undefined, false)
+    info: () => get<T.SystemInfo>('/system/info')
+  },
+  audit: {
+    list: (q: { page?: number; pageSize?: number } = {}) => get<T.Page<T.AuditLog>>('/audit-logs', q)
   },
   dashboard: {
     summary: () => get<T.DashboardSummary>('/dashboard/summary')

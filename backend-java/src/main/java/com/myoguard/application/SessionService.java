@@ -78,6 +78,9 @@ public class SessionService {
         if (!u.isPrivileged() && !userId.equals(u.userId())) {
             throw new BizException(ErrorCode.FORBIDDEN, "cannot create a session for another user");
         }
+        if (!userId.equals(u.userId())) {
+            guard.checkResearchTarget(u, req.getExperimentId(), req.getSubjectId());
+        }
         UserEntity owner = userRepository.getById(userId);
         if (owner == null) {
             throw new BizException(ErrorCode.USER_NOT_FOUND, "user " + userId + " not found");
@@ -141,8 +144,11 @@ public class SessionService {
 
     public PageResult<SessionVO> list(long page, long pageSize, String status, Long userId, String sourceType,
                                       Boolean pinned, Boolean archived) {
+        CurrentUser u = guard.user();
         Long scoped = guard.scopeUser(userId);
-        Page<SessionEntity> p = sessionRepository.lambdaQuery()
+        var q = sessionRepository.lambdaQuery();
+        guard.restrictSessions(q, u);
+        Page<SessionEntity> p = q
                 .eq(scoped != null, SessionEntity::getUserId, scoped)
                 .eq(status != null && !status.isBlank(), SessionEntity::getStatus, status)
                 .eq(sourceType != null && !sourceType.isBlank(), SessionEntity::getSourceType, sourceType)

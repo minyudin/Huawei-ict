@@ -311,3 +311,16 @@ CREATE TABLE IF NOT EXISTS notification (
     created_at  DATETIME(3),
     KEY idx_notification_user (user_id, read_at, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id              BIGINT NOT NULL PRIMARY KEY,
+    actor_id        BIGINT,
+    actor_name      VARCHAR(64),
+    actor_role      VARCHAR(16),
+    action          VARCHAR(32) NOT NULL,
+    target_type     VARCHAR(32),
+    target_id       BIGINT,
+    target_user_id  BIGINT,
+    created_at      DATETIME(3),
+    KEY idx_audit_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

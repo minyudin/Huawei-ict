@@ -36,6 +36,7 @@ public class SubjectService {
 
     public SubjectVO create(SubjectRequest req) {
         CurrentUser u = guard.requirePrivileged();
+        guard.checkOwnExperiment(u, req.getExperimentId());
         if (req.getSubjectCode() == null || req.getSubjectCode().isBlank()) {
             throw new BizException(ErrorCode.INVALID_PARAM, "subjectCode is required");
         }
@@ -61,8 +62,13 @@ public class SubjectService {
     }
 
     public PageResult<SubjectVO> list(long page, long pageSize, String groupName, Long experimentId) {
-        guard.requirePrivileged();
+        CurrentUser u = guard.requirePrivileged();
+        AccessGuard.ResearchScope sc = u.isAdmin() ? null : guard.scope(u);
         Page<SubjectEntity> p = subjectRepository.lambdaQuery()
+                .and(sc != null, w -> {
+                    w.eq(SubjectEntity::getCreatedBy, u.userId());
+                    if (!sc.experimentIds().isEmpty()) w.or().in(SubjectEntity::getExperimentId, sc.experimentIds());
+                })
                 .eq(groupName != null && !groupName.isBlank(), SubjectEntity::getGroupName, groupName)
                 .eq(experimentId != null, SubjectEntity::getExperimentId, experimentId)
                 .orderByAsc(SubjectEntity::getSubjectCode)
@@ -72,12 +78,16 @@ public class SubjectService {
 
     public SubjectVO detail(Long id) {
         guard.requirePrivileged();
-        return toVO(require(id));
+        SubjectEntity s = require(id);
+        guard.checkSubject(s);
+        return toVO(s);
     }
 
     public SubjectVO update(Long id, SubjectRequest req) {
-        guard.requirePrivileged();
+        CurrentUser u = guard.requirePrivileged();
         SubjectEntity s = require(id);
+        guard.checkSubject(s);
+        guard.checkOwnExperiment(u, req.getExperimentId());
         if (req.getSubjectCode() != null && !req.getSubjectCode().equals(s.getSubjectCode())) {
             if (subjectRepository.lambdaQuery().eq(SubjectEntity::getSubjectCode, req.getSubjectCode()).count() > 0) {
                 throw new BizException(ErrorCode.RESOURCE_CONFLICT, "subjectCode already exists");
@@ -91,7 +101,7 @@ public class SubjectService {
 
     public void delete(Long id) {
         guard.requirePrivileged();
-        require(id);
+        guard.checkSubject(require(id));
         subjectRepository.removeById(id);
     }
 }

@@ -103,8 +103,8 @@ public class ResearchService {
     }
 
     public PageResult<ExperimentVO> listExperiments(long page, long pageSize) {
-        guard.requirePrivileged();
-        Page<ExperimentEntity> p = experimentRepository.lambdaQuery().orderByDesc(ExperimentEntity::getCreatedAt)
+        CurrentUser u = guard.requirePrivileged();
+        Page<ExperimentEntity> p = experimentRepository.lambdaQuery().eq(!u.isAdmin(), ExperimentEntity::getCreatedBy, u.userId()).orderByDesc(ExperimentEntity::getCreatedAt)
                 .page(new Page<>(Math.max(1, page), Math.min(200, Math.max(1, pageSize))));
         return PageResult.of(p, this::toVO);
     }
@@ -125,6 +125,7 @@ public class ResearchService {
     public ExperimentVO updateExperiment(Long id, ExperimentRequest req) {
         guard.requirePrivileged();
         ExperimentEntity e = requireExperiment(id);
+        guard.checkExperiment(e);
         e.setName(req.getName());
         if (req.getProtocol() != null) e.setProtocol(req.getProtocol());
         if (req.getDescription() != null) e.setDescription(req.getDescription());
@@ -135,13 +136,14 @@ public class ResearchService {
 
     public void deleteExperiment(Long id) {
         guard.requirePrivileged();
-        requireExperiment(id);
+        guard.checkExperiment(requireExperiment(id));
         experimentRepository.removeById(id);
     }
 
     public ExperimentVO experimentDetail(Long id) {
         guard.requirePrivileged();
         ExperimentEntity e = requireExperiment(id);
+        guard.checkExperiment(e);
         ExperimentVO vo = toVO(e);
         List<SubjectEntity> subjects = subjectRepository.lambdaQuery().eq(SubjectEntity::getExperimentId, id).list();
         vo.setSubjects(subjects.stream().map(SubjectService::toVO).toList());
@@ -179,7 +181,7 @@ public class ResearchService {
 
     public List<AnalysisVO> features(Long sessionId, Long windowStart, Long windowEnd) {
         guard.requirePrivileged();
-        guard.requireSession(sessionId);
+        guard.session(sessionId);
         List<AnalysisResultEntity> rows = analysisRepository.lambdaQuery().eq(AnalysisResultEntity::getSessionId, sessionId)
                 .ge(windowStart != null, AnalysisResultEntity::getWindowStartMs, windowStart)
                 .le(windowEnd != null, AnalysisResultEntity::getWindowEndMs, windowEnd)

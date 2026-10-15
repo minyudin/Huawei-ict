@@ -175,6 +175,7 @@ function RegisterForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 export default function ModelsPage() {
   const { hasRole } = useAuth()
   const canManage = hasRole('RESEARCHER', 'ADMIN')
+  const canSwitch = hasRole('ADMIN')
   const list = useApi(() => api.models.list({ page: 1, pageSize: 50 }), [])
   const models = asList<ModelInfo>(list.data)
   const [sel, setSel] = useState<string[]>([])
@@ -294,7 +295,7 @@ export default function ModelsPage() {
                           .join(' · ')}
                       </p>
                     </div>
-                    {canManage && (
+                    {canSwitch && (
                       <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
                         {!prod && (
                           <Button

@@ -755,6 +755,18 @@ export interface RiskUpdateData {
   riskLevel: RiskLevel
 }
 export type SignalQualityData = SignalQuality
+export interface AuditLog {
+  auditId: ID
+  actorId?: ID
+  actorName?: string
+  actorRole?: Role | string
+  action: 'VIEW' | 'SET_PRODUCTION' | 'ROLLBACK' | string
+  targetType?: 'SESSION' | 'USER' | 'MODEL' | string
+  targetId?: ID | null
+  targetUserId?: ID | null
+  createdAt?: string
+}
+
 export interface AppNotification {
   notificationId: ID
   type: 'RISK' | 'SESSION_FINISHED' | string
