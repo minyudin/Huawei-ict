@@ -59,6 +59,7 @@ public class SessionService {
     private final UserRepository userRepository;
     private final DeviceRepository deviceRepository;
     private final AccessGuard guard;
+    private final NotificationService notificationService;
     private final SessionRuntimeRegistry registry;
     private final PredictionDispatcher dispatcher;
     private final SimulationService simulationService;
@@ -370,6 +371,11 @@ public class SessionService {
             deviceOnline.clearSession(s.getDeviceId());
         }
         publishStatus(id, target, summary);
+        if (target == SessionStatus.FINISHED) {
+            String name = s.getTitle() == null || s.getTitle().isBlank() ? "监测会话" : s.getTitle();
+            notificationService.notify(s.getUserId(), NotificationService.SESSION_FINISHED, "INFO", "会话已结束",
+                    name + "已结束，时长" + (elapsed < 60 ? "不到 1 分钟" : " " + Math.round(elapsed / 60.0) + " 分钟") + "，报告可以查看了。", id);
+        }
         log.info("Session {}: {} (virtual {} s, {} samples)", target, id, Math.round(elapsed), samples);
         return state(s);
     }

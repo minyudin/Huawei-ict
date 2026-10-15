@@ -9,9 +9,9 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
-import { Archive, Flag, MoreHorizontal, Pencil } from 'lucide-react'
+import { Archive, Flag, MoreHorizontal, Pencil, Search, SlidersHorizontal, X } from 'lucide-react'
 import { api, asList, errMsg } from '@/lib/api'
-import type { SessionDetail } from '@/lib/types'
+import type { Device, SessionDetail } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
@@ -164,16 +164,35 @@ function RowMenu({
   )
 }
 
+type Live = { text: string; tone: 'live' | 'warn' | 'muted' } | null
+
+/** what a session is doing right now, for the second line of a row */
+function liveState(s: SessionDetail, deviceOnline: (id?: string | number) => boolean | undefined): Live {
+  if (s.status === 'RUNNING') {
+    if (s.sourceType === 'DEVICE' && deviceOnline(s.deviceId) === false) return { text: '设备离线', tone: 'warn' }
+    if (s.sourceType === 'FILE_IMPORT') return { text: '分析中', tone: 'live' }
+    return { text: '监测中', tone: 'live' }
+  }
+  if (s.status === 'PAUSED') return { text: '已暂停', tone: 'muted' }
+  if (s.status === 'CREATED') return { text: '待开始', tone: 'muted' }
+  if (s.status === 'ERROR') return { text: '异常', tone: 'warn' }
+  return null
+}
+
+const LIVE_TEXT = { live: 'text-teal', warn: 'text-[#9E4A44]', muted: 'text-ink/50' } as const
+
 function Row({
   s,
   active,
   onPick,
-  onAction
+  onAction,
+  live: state
 }: {
   s: SessionDetail
   active: boolean
   onPick: () => void
   onAction: (s: SessionDetail, body: Flags) => void
+  live: Live
 }) {
   const running = s.status === 'RUNNING'
   const lv = riskLevelOf(null, s.latestRiskScore)
@@ -206,7 +225,7 @@ function Row({
           aria-hidden
           className={clsx(
             'mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full',
-            running ? 'animate-pulse-dot bg-teal' : s.status === 'PAUSED' ? 'bg-ink/40' : 'bg-ink/20'
+            state?.tone === 'warn' ? 'bg-[#B8625C]' : running ? 'animate-pulse-dot bg-teal' : s.status === 'PAUSED' ? 'bg-ink/40' : 'bg-ink/20'
           )}
         />
         <span className="min-w-0 flex-1">
@@ -221,7 +240,8 @@ function Row({
             </span>
           </span>
           <span className="mt-0.5 flex items-center gap-2 text-[11px] text-ink/45">
-            {running ? <span className="text-teal">监测中</span> : <span className="tabular-nums">{duration(s.durationSeconds)}</span>}
+            {state ? <span className={LIVE_TEXT[state.tone]}>{state.text}</span> : <span className="tabular-nums">{duration(s.durationSeconds)}</span>}
+            {running && <span className="tabular-nums">{duration(s.durationSeconds)}</span>}
             {typeof s.latestRiskScore === 'number' && lv && (
               <span className="flex items-center gap-1 tabular-nums">
                 <span className={clsx('h-1.5 w-1.5 rounded-full', RISK_DOT[lv])} />
@@ -244,18 +264,37 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
   const { sessionsVersion, bumpSessions } = useWorkspace()
   const [err, setErr] = useState<string | null>(null)
   const userId = user?.role === 'USER' ? user.userId : undefined
+  const [q, setQ] = useState('')
+  const [source, setSource] = useState<'' | 'DEVICE' | 'FILE_IMPORT' | 'SIMULATION'>('')
+  const [highOnly, setHighOnly] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [fast, setFast] = useState(false)
+  const filtering = !!q.trim() || !!source || highOnly
   const list = useApi(
-    () => api.sessions.list({ page: 1, pageSize: 30, userId, archived: false }),
-    [user?.userId, sessionsVersion],
-    { interval: 15000, keepPrevious: true }
+    () => api.sessions.list({ page: 1, pageSize: filtering ? 100 : 30, userId, archived: false }),
+    [user?.userId, sessionsVersion, filtering],
+    { interval: fast ? 5000 : 15000, keepPrevious: true }
   )
   const marked = useApi(
     () => api.sessions.list({ page: 1, pageSize: 50, userId, pinned: true, archived: false }),
     [user?.userId, sessionsVersion],
     { interval: 15000, keepPrevious: true }
   )
-  const sessions = asList<SessionDetail>(list.data)
-  const pinnedList = asList<SessionDetail>(marked.data).filter((s) => s.status !== 'RUNNING')
+  const all = asList<SessionDetail>(list.data)
+  const hasLiveDevice = all.some((s) => s.status === 'RUNNING' && s.sourceType === 'DEVICE')
+  const devs = useApi(() => (hasLiveDevice ? api.devices.list({ page: 1, pageSize: 50 }) : null), [hasLiveDevice], { interval: 10000, keepPrevious: true })
+  const online = new Map(asList<Device>(devs.data).map((d) => [String(d.deviceId), d.status === 'ONLINE']))
+  const deviceOnline = (id?: string | number) => (id == null || !devs.data ? undefined : online.get(String(id)))
+  const anyLive = all.some((s) => s.status === 'RUNNING' || s.status === 'PAUSED')
+  useEffect(() => setFast(anyLive), [anyLive])
+  const term = q.trim().toLowerCase()
+  const sessions = all.filter(
+    (s) =>
+      (!term || sessionName(s).toLowerCase().includes(term) || String(s.sessionId).includes(term.replace(/^#/, ''))) &&
+      (!source || s.sourceType === source) &&
+      (!highOnly || (s.latestRiskScore ?? 0) >= 70 || s.latestRiskLevel === 'HIGH')
+  )
+  const pinnedList = filtering ? [] : asList<SessionDetail>(marked.data).filter((s) => s.status !== 'RUNNING')
   const pinnedIds = new Set(pinnedList.map((s) => s.sessionId))
   const running = sessions.filter((s) => s.status === 'RUNNING')
   const rest = sessions.filter((s) => s.status !== 'RUNNING' && !pinnedIds.has(s.sessionId))
@@ -284,18 +323,76 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
   const isActive = (id: string) => pathname === `/s/${id}` || pathname.startsWith(`/s/${id}/`)
 
   if (list.loading && !list.data) return <p className="px-3 py-2 text-[12px] text-ink/40">加载会话…</p>
-  if (!sessions.length)
+  if (!all.length && !filtering)
     return <p className="px-3 py-2 text-[12px] leading-relaxed text-ink/45">还没有会话。点击上方「开始监测」创建第一次监测。</p>
 
+  const chip = (on: boolean) =>
+    clsx('rounded-full border px-2.5 py-0.5 text-[11px] transition-colors', on ? 'border-teal bg-[#EAF6F3] text-[#2F7F78]' : 'border-[#DEDAD0] text-ink/55 hover:text-ink')
   return (
     <div className="space-y-3">
+      <div className="px-1.5">
+        <div className="flex items-center gap-1">
+          <label className="flex h-8 flex-1 items-center gap-2 rounded-md border border-transparent bg-[#ECE9E2]/70 px-2.5 focus-within:border-teal/50 focus-within:bg-white">
+            <Search className="h-3.5 w-3.5 shrink-0 text-ink/35" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setQ('')}
+              placeholder="搜索会话"
+              aria-label="搜索会话"
+              className="min-w-0 flex-1 bg-transparent text-[12px] text-ink outline-none placeholder:text-ink/35"
+            />
+            {q && (
+              <button type="button" aria-label="清除" onClick={() => setQ('')} className="text-ink/35 hover:text-ink">
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </label>
+          <button
+            type="button"
+            aria-label="筛选"
+            title="筛选"
+            aria-expanded={filterOpen}
+            onClick={() => setFilterOpen((v) => !v)}
+            className={clsx(
+              'relative flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-[#E9E6DF]',
+              filterOpen || source || highOnly ? 'text-teal' : 'text-ink/45'
+            )}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            {(source || highOnly) && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-teal" />}
+          </button>
+        </div>
+        {filterOpen && (
+          <div className="mt-2 space-y-2 px-1">
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ['', '全部来源'],
+                  ['DEVICE', '设备'],
+                  ['FILE_IMPORT', 'CSV'],
+                  ['SIMULATION', '仿真']
+                ] as const
+              ).map(([k, label]) => (
+                <button key={k} type="button" className={chip(source === k)} onClick={() => setSource(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className={chip(highOnly)} onClick={() => setHighOnly((v) => !v)}>
+              仅高风险
+            </button>
+          </div>
+        )}
+      </div>
+      {filtering && !sessions.length && <p className="px-3 py-1 text-[12px] text-ink/40">没有匹配的会话</p>}
       {err && <p className="px-3 text-[12px] text-[#9E4A44]">{err}</p>}
       {running.length > 0 && (
         <div>
           <p className="px-3 pb-1 text-[11px] text-ink/40">进行中</p>
           <ul className="space-y-0.5">
             {running.map((s) => (
-              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} />
+              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} live={liveState(s, deviceOnline)} />
             ))}
           </ul>
         </div>
@@ -305,7 +402,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
           <p className="px-3 pb-1 text-[11px] text-ink/40">已标记</p>
           <ul className="space-y-0.5">
             {pinnedList.map((s) => (
-              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} />
+              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} live={liveState(s, deviceOnline)} />
             ))}
           </ul>
         </div>
@@ -315,7 +412,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
           <p className="px-3 pb-1 text-[11px] text-ink/40">{g.key}</p>
           <ul className="space-y-0.5">
             {g.items.map((s) => (
-              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} />
+              <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} live={liveState(s, deviceOnline)} />
             ))}
           </ul>
         </div>

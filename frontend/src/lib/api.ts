@@ -204,6 +204,13 @@ export const api = {
     update: (id: string, body: T.SubjectInput) => put<T.Subject>(`/subjects/${s(id)}`, body),
     remove: (id: string) => del<unknown>(`/subjects/${s(id)}`)
   },
+  notifications: {
+    list: (q: { page?: number; pageSize?: number; unreadOnly?: boolean } = {}) =>
+      get<T.Page<T.AppNotification>>('/notifications', q),
+    unreadCount: () => get<{ unread: number }>('/notifications/unread-count'),
+    read: (id: string) => post<{ unread: number }>(`/notifications/${s(id)}/read`),
+    readAll: () => post<{ unread: number }>('/notifications/read-all')
+  },
   sessions: {
     create: (body: T.CreateSessionRequest) => post<T.SessionStatusResult>('/sessions', body),
     start: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/start`),

@@ -18,6 +18,7 @@ import '@/styles/harmonyos.css'
 import { WorkspaceProvider } from './context'
 import LeftRail from './LeftRail'
 import AssistantColumn from './AssistantColumn'
+import CommandPalette from './CommandPalette'
 import { RouteSpinner, useNavPending } from './NavPending'
 
 const XL = '(min-width: 1280px)'
@@ -195,6 +196,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           </div>
 
           <LiveAlertNotes />
+          <CommandPalette />
         </div>
       </WorkspaceProvider>
     </SessionProvider>

@@ -52,6 +52,7 @@ public class AnalysisPipelineService implements WindowResultHandler {
     private final AnalysisResultRepository analysisRepository;
     private final SignalQualityRepository signalQualityRepository;
     private final RiskEventRepository riskEventRepository;
+    private final NotificationService notificationService;
     private final InterventionRepository interventionRepository;
     private final SessionRepository sessionRepository;
     private final RealtimeStateService realtimeState;
@@ -240,6 +241,7 @@ public class AnalysisPipelineService implements WindowResultHandler {
 
         riskEventRepository.lambdaUpdate().set(RiskEventEntity::getInterventionId, iv.getId())
                 .eq(RiskEventEntity::getId, ev.getId()).update();
+        notificationService.notify(rt.getUserId(), NotificationService.RISK, "HIGH", title, message, rt.getSessionId());
         log.info("Risk event created: session={} elapsed={}s score={} intervention={}",
                 rt.getSessionId(), a.getElapsedSecond(), risk.riskScore(), iv.getId());
         return new AlertMessage("HIGH", "HIGH_FATIGUE_RISK", title, message, ev.getId(), iv.getId(),

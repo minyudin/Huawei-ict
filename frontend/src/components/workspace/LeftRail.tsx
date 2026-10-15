@@ -6,10 +6,12 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import clsx from 'clsx'
-import { LogOut, Plus, X } from 'lucide-react'
+import { LogOut, Plus, Search, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import type { Role } from '@/lib/types'
 import SessionList from './SessionList'
+import NotificationBell from './NotificationBell'
+import { openPalette } from './CommandPalette'
 import { Spinner } from './ui'
 import { startNav } from './NavPending'
 import { QUICK_STEPS, useWorkspace } from './context'
@@ -88,9 +90,24 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/myoguard-logo-color.svg" alt="MyoGuard" width={118} height={49} className="h-auto w-[118px]" />
         </Link>
-        <button type="button" onClick={onClose} aria-label="关闭导航" className="text-ink/45 hover:text-ink lg:hidden">
-          <X className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              openPalette()
+            }}
+            aria-label="搜索（Ctrl + K）"
+            title="搜索（Ctrl + K）"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-[#E9E6DF] hover:text-ink"
+          >
+            <Search className="h-[17px] w-[17px]" />
+          </button>
+          <NotificationBell />
+          <button type="button" onClick={onClose} aria-label="关闭导航" className="ml-1 text-ink/45 hover:text-ink lg:hidden">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <div className="px-4">

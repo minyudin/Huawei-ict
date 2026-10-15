@@ -298,3 +298,16 @@ CREATE TABLE IF NOT EXISTS session_report (
     created_at    DATETIME(3),
     KEY idx_report_session (session_id, report_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS notification (
+    id          BIGINT NOT NULL PRIMARY KEY,
+    user_id     BIGINT NOT NULL,
+    type        VARCHAR(32) NOT NULL,
+    level       VARCHAR(16),
+    title       VARCHAR(128),
+    message     VARCHAR(512),
+    session_id  BIGINT,
+    read_at     DATETIME(3),
+    created_at  DATETIME(3),
+    KEY idx_notification_user (user_id, read_at, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
