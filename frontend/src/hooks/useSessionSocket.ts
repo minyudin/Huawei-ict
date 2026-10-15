@@ -321,7 +321,10 @@ export function useSessionSocket(sessionId: string | null | undefined, opts: Opt
     const connect = () => {
       if (disposed) return
       const token = getToken() || ''
-      const url = `${WS_BASE}/session/${encodeURIComponent(sessionId)}?token=${encodeURIComponent(token)}`
+      const base = WS_BASE.startsWith('/')
+        ? `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${WS_BASE}`
+        : WS_BASE
+      const url = `${base}/session/${encodeURIComponent(sessionId)}?token=${encodeURIComponent(token)}`
       setConn(attempt === 0 ? 'connecting' : 'reconnecting')
       let ws: WebSocket
       try {
