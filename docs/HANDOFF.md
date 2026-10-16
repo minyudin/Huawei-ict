@@ -189,7 +189,7 @@ frontend/src/
 
 **工作台**（中文）
 - 三栏外壳：左栏导航 + 会话列表、固定 AI 助手、鸿蒙字体、无卡片
-- 首页 `/dashboard`：问候与今日总结、快捷操作栏、今日时间轴、指标、最新会话
+- 首页 `/dashboard`：2026-10-16 重设计为导引页语言的开场带 + 今日概览 + 近 7 天 / 会话 / 待办 / 活动 + 使用指南（详见 §7）
 - 会话 `/s/<id>`：
   - 实时：四个读数、12 通道波形 + 电极条、风险演化、提醒与干预
   - 分析：疲劳概率曲线 + 判定色带、特征变化、信号质量 + 电极热力图、分析窗口列表
@@ -226,6 +226,7 @@ frontend/src/
 1. 连上真实后端，把迁移后的页面逐个走一遍（目前只用 mock 数据检查过）。
 2. 训练论文的 12 通道多视图模型，完成端到端验证。
 3. `package.json` 里的 `echarts`、`framer-motion` 已无代码使用，确认后可移除。
+4. 总览页重设计分支的收尾（开 PR、移动端检查、方向反馈）见 §7.6。
 
 ---
 
@@ -240,3 +241,70 @@ frontend/src/
 | 论文配图 | CC BY 4.0（Zhang et al., InfoMat 2025） | `frontend/public/paper/`，导引页论文板块已注明出处 |
 | site 背景素材 | reference Bio 所有 | 只入库页面实际用到的 3 个文件（三角纹理、气泡、箭头） |
 | logo 字标 | Source Sans 3（OFL） | `brand/logo/` |
+
+---
+
+## 7. 2026-10-16 交接：总览页中栏重设计（分支 `devin/1792143716-overview-redesign`）
+
+> 本节由本轮开发（Devin）补充。目标：让工作台总览页 `/dashboard` 的中栏达到与导引页 / 登录页同一水准的设计语言，同时**不复用**导引页的现成素材（triangles.png / bolha1.png / GeoIcon）。代码已推到上述分支，PR 尚未建立（见 7.6）。
+
+### 7.1 设计决策（经需求方逐轮确认）
+
+| 轮次 | 方案 | 需求方反馈 | 结论 |
+| --- | --- | --- | --- |
+| v1 | 静态 HTML mock，克制的编辑排版（无渐变、细线、大数字） | "没有导引页的味道，组件用了没有" | 否决。需求方要看真实组件跑起来的页面，不接受静态 mock |
+| v2 | 直接复用导引页素材（bg-hero 渐变 + triangles + bolha + GeoIcon + ArrowButton） | "和之前重合了，先自己设计新素材或改造旧素材" | 否决素材复用，保留"渐变开场带"方向 |
+| v2.1 | 同一语言、全新素材：`bg-overview` 渐变、FibreField 纤维线场、ParticleSpine 粒子腰椎、OverviewGlyph 图标 | "还是没什么设计感" → 给了参考板 + 单色第三版方向 | 需求方**否决单色方向**，选择在 v2.1 上继续加强 |
+| v2.2（当前） | 人体精细化、hero 三层 + 视差、毛玻璃 callout、快捷入口、使用指南 | 待反馈 | 当前分支状态 |
+
+要点：需求方口中的"设计感"= 导引页那种有渐变、有插画、有动效的"味道"，**不是**Linear/Attio 式的极简单色。后续迭代沿这个方向，不要再提单色方案。参考板文件在本轮会话附件（`design-review-and-v3.html`），仓库里没有。
+
+### 7.2 新增 / 修改文件
+
+```
+frontend/src/app/(workspace)/dashboard/page.tsx      只剩数据流 + 组合（原 621 行拆开）
+frontend/src/components/site/
+  OverviewHero.tsx        开场带：渐变 / FibreField / ParticleSpine / 青柠切片 / 柔光 / 风险分 / BodyFigure + 4 个 callout / ArrowButton / 快捷入口
+  OverviewCenters.tsx     "今日概览"四项计数（Functional Centers 语法）
+  OverviewGuide.tsx       "使用指南"五步，进度由真实状态算（有设备 / 有会话 / 有风险分 / 有基线）
+  OverviewGlyph.tsx       6 个扁平几何图标：sessions / duration / devices / alerts / wear / history
+  FibreField.tsx          程序生成的 sEMG 纤维线场（seeded PRNG，服务端/客户端一致）
+  ParticleSpine.tsx       粒子材质腰椎 L1–L5，L4–L5 点亮 + 12 电极
+  workspaceFont.ts        .site 内把 HarmonyOS Sans SC 插到 HarmonyOS Sans SC 之后（中文用工作台字体）
+frontend/src/components/workspace/overview/OverviewSections.tsx   近 7 天 / 最近会话 / 待办 / 活动 + OverviewSection 表头
+frontend/src/components/workspace/BodyFigure.tsx     精细化（受光渐变、中线高光、脊柱 + 腰椎、贴片/导线、柔光）
+frontend/src/components/workspace/WorkspaceShell.tsx <main> 加 containerType: inline-size
+frontend/src/app/globals.css                         [data-workspace] main { --ws-pad }
+frontend/tailwind.site.config.ts                    backgroundImage.overview
+frontend/src/styles/site.src.css                    fj-ff-drift / fj-ff-spike / fj-oh-pulse / .og-* 动效
+frontend/src/styles/site.css                        重新编译产物（勿手改）
+```
+
+### 7.3 必须知道的实现约束
+
+- **site 样式作用域**：`tailwind.site.config.ts` 的 `content` 只扫 `src/components/site/**`，且 `important: '.site'`。因此用 site 类名的组件必须放在该目录、根元素套 `<div className="site">`（根元素自身不能用 site 类），并且**自己 `import '@/styles/site.css'`**——该样式表原本只在 Landing / LoginScreen 引入，工作台页面默认没有。
+- **site 的 rem 重定义**：`.site` 内 `--fj-rem` 为 14px（md+）/16px，所以 `-mx-6` 这类 rem 间距与工作台 `<main>` 的 24/48px 对不齐；跨作用域对齐一律用 px 任意值或 `var(--ws-pad)`。
+- **满栏出血**：`<main>` 是 size container，band 用 `margin: 0 calc(50% - 50cqw - var(--ws-pad))` 出血到栏边，内部再 `max-w-[calc(880px+2*var(--ws-pad))]` 回到 880 栏对齐。
+- **字体**：仓库里 HarmonyOS Sans SC 只有 Regular/Medium；大字用 300 会回退到 400。`/fonts/harmonyos-sans-*.otf` 在仓库中缺失（404，导引页同样），不是本轮引入的问题。
+- **动效**：全部尊重 `prefers-reduced-motion`；GSAP 只做一次进场 + 鼠标视差（`gsap.quickTo`，仅 ≥1024px）。
+- **callout 坐标**：`OverviewHero` 里 560×560 画布，`BODY = { x: 160, y: 24, s: 0.38 }`，`EDGE = { left: 150, right: 416 }`；改人体大小时同步改 EDGE，否则右侧 callout 会挤成竖排。
+
+### 7.4 本地环境（Linux VM 上验证过）
+
+- Docker Hub 429 限流时：`docker pull public.ecr.aws/docker/library/mysql:8.0` / `redis:7-alpine` 后 `docker tag` 成同名，再 `docker compose -f deploy/docker/docker-compose.yml up -d`。
+- Maven 中央库 429：`~/.m2/settings.xml` 配阿里云 mirror（`https://maven.aliyun.com/repository/public`）。
+- Java：`mvn -DskipTests package` → `java -jar target/myoguard-backend.jar --spring.profiles.active=local`。
+- Python AI：`backend-ai/.venv/bin/python main.py`（不是 `uvicorn main:app`，入口在 `app.api.server:app`）。
+- 造数据：demo 登录拿 token → `POST /api/v1/sessions`（sourceType SIMULATION，CH1..CH12，deviceId 取自 `/api/v1/devices`）→ `POST /api/v1/sessions/{id}/simulation` `{profile:"PROLONGED_SITTING",timeScale:20,startSecond:0,seed:7}`；几分钟后风险分、SQI、AI 判断都会有值。
+
+### 7.5 已验证 / 未验证
+
+- 通过：`npm run typecheck`、`npm run lint`；桌面 1440 宽下空态（无会话）与实时态（仿真会话）均截图确认。
+- 未验证：移动端（仅做了 `md:hidden` 堆叠布局，未逐屏看）；`npm run build`（按本文档 §2 约定不在 VM 上跑）；回放 / 多设备 / 高风险三种等级下柔光颜色的实际观感。
+
+### 7.6 未完成与下一步
+
+1. **PR 未建立**：Devin GitHub App 未安装到 `minyudin/Huawei-ict`，`git_create_pr` 返回 Not Found；PAT 只用于推分支。需求方可在 https://github.com/apps/devin-ai-integration/installations/new 授权，或直接从 `compare/main...devin/1792143716-overview-redesign` 开 PR。
+2. 需求方待反馈的方向：人体是否再换成更"产品级"的插画风；今日概览四项是否加迷你趋势；是否录屏测试桌面 + 移动端。
+3. `FibreField` / `ParticleSpine` 也可以用到导引页或登录页，让三处共享同一套"新素材"。
+4. 使用指南的"佩戴贴片"一步目前链到 `/knowledge`，知识库里应补一篇佩戴说明；步骤完成状态里"佩戴"用"有会话"近似，硬件接入后可改为设备在线信号。
