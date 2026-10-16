@@ -26,7 +26,10 @@ import type {
   RiskLatest,
   RiskLevel,
   RiskTimelinePoint,
-  SessionDetail
+  SessionDetail,
+  ChannelFeatures,
+  ChannelType,
+  SignalQuality
 } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
@@ -156,6 +159,70 @@ function Meter({ value, color = 'bg-teal' }: { value: number; color?: string }) 
 
 
 /** the live 12-channel sEMG overlaid as one ribbon (last 3 s); CH1–CH6 mint, CH7–CH12 lime */
+/** left/right RMS balance as a centred bar — which side of the erector spinae is carrying the load */
+function Symmetry({ left, right }: { left: number | null; right: number | null }) {
+  const ok = left !== null && right !== null && left + right > 0
+  const share = ok ? right! / (left! + right!) : 0.5
+  const sym = ok ? Math.round(100 - (Math.abs(left! - right!) / (left! + right!)) * 100) : null
+  return (
+    <div className="w-[200px]">
+      <p className="text-[11px] tracking-[0.24em] text-ink/45">左右对称</p>
+      <p className="mt-1 text-[34px] font-extralight leading-none tabular-nums tracking-tight text-ink">
+        {sym ?? '—'}
+        {sym !== null && <span className="ml-0.5 text-[15px] text-ink/45">%</span>}
+      </p>
+      <div className="relative mt-3 h-[3px] rounded-full bg-ink/[0.07]">
+        <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-y-1/2 bg-ink/25" />
+        <span
+          className="absolute top-1/2 h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2F7F78] transition-[left] duration-700"
+          style={{ left: `${Math.max(4, Math.min(96, share * 100))}%` }}
+        />
+      </div>
+      <p className="mt-1.5 flex justify-between text-[11px] text-ink/40">
+        <span>左</span>
+        <span>右</span>
+      </p>
+    </div>
+  )
+}
+
+const HEAT_CH: ChannelType[] = ['CH1', 'CH2', 'CH3', 'CH4', 'CH5', 'CH6', 'CH7', 'CH8', 'CH9', 'CH10', 'CH11', 'CH12']
+
+/** 2 × 6 map laid out exactly like the electrode islands on the patch */
+function ChannelHeat({ features, quality }: { features: ChannelFeatures | null | undefined; quality: SignalQuality | null | undefined }) {
+  const rms = HEAT_CH.map((ch) => features?.[ch]?.rms)
+  const max = Math.max(0, ...rms.filter(isNum))
+  const cells = Array<number>(12)
+  HEAT_CH.forEach((_, i) => {
+    const k = i % 6
+    cells[Math.floor(k / 3) * 6 + (i >= 6 ? 3 : 0) + (k % 3)] = i
+  })
+  return (
+    <div className="inline-block text-left">
+      <p className="text-[11px] tracking-[0.24em] text-ink/45">通道强度</p>
+      <div className="mt-2.5 grid grid-cols-6 gap-1">
+        {cells.map((i) => {
+          const v = rms[i]
+          const q = quality?.perChannel?.[HEAT_CH[i]]?.sqi
+          const bad = isNum(q) && q < 40
+          return (
+            <span
+              key={i}
+              title={`${HEAT_CH[i]} · RMS ${isNum(v) ? num(v * 1000) : '—'} µV`}
+              className={clsx('h-[18px] w-[18px] rounded-[3px] transition-colors duration-500', i === 2 && 'mr-1', bad && 'ring-1 ring-[#B8625C]')}
+              style={{ backgroundColor: isNum(v) && max > 0 ? `rgba(47,127,120,${(0.12 + 0.78 * (v / max)).toFixed(2)})` : 'rgba(31,42,40,0.06)' }}
+            />
+          )
+        })}
+      </div>
+      <p className="mt-1.5 flex justify-between text-[11px] text-ink/40">
+        <span>左</span>
+        <span>右</span>
+      </p>
+    </div>
+  )
+}
+
 function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const getRef = useRef(getWaveform)
@@ -380,6 +447,10 @@ export default function HomePage() {
           <div aria-hidden className="ov-stage-bg pointer-events-none absolute left-1/2 top-[30%] aspect-square w-[52%] max-w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(148,212,198,0.38),rgba(207,235,229,0.18)_60%,transparent)]" />
           <div aria-hidden className="pointer-events-none absolute bottom-[3%] left-1/2 h-[7%] w-[34%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(47,127,120,0.16),transparent)]" />
 
+          <p aria-hidden className="pointer-events-none absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[clamp(160px,17vw,340px)] font-extralight leading-none tracking-[-0.06em] text-[#2F7F78]/[0.05]">
+            L4–L5
+          </p>
+
           {isLive && onSocket && (
             <div className="pointer-events-none absolute inset-x-[12%] bottom-12 h-[12%] opacity-35 [mask-image:linear-gradient(90deg,transparent,#000_30%,#000_70%,transparent)]">
               <SignalRibbon getWaveform={live.getWaveform} />
@@ -404,6 +475,21 @@ export default function HomePage() {
                 疲劳概率 <span className="tabular-nums text-ink">{pct(fatigue, 0)}</span>
               </span>
             </div>
+          </div>
+
+          <div className="ov-hero pointer-events-none absolute left-8 top-[44%] hidden space-y-8 xl:block">
+            <Symmetry left={isNum(features?.rmsLeft) ? features!.rmsLeft! : null} right={isNum(features?.rmsRight) ? features!.rmsRight! : null} />
+            <div>
+              <p className="text-[11px] tracking-[0.24em] text-ink/45">MDF 变化</p>
+              <p className={clsx('mt-1 text-[34px] font-extralight leading-none tabular-nums tracking-tight', (changeOf(mdfL) ?? 0) <= -20 ? 'text-[#B8625C]' : 'text-ink')}>
+                {changeOf(mdfL) !== null ? `${changeOf(mdfL)! > 0 ? '+' : ''}${num(changeOf(mdfL), 0)}` : '—'}
+                {changeOf(mdfL) !== null && <span className="ml-0.5 text-[15px] text-ink/45">%</span>}
+              </p>
+            </div>
+          </div>
+
+          <div className="ov-hero pointer-events-none absolute right-8 top-[44%] hidden xl:block">
+            <ChannelHeat features={onSocket ? live.channelFeatures : null} quality={sqi} />
           </div>
 
           <div className="pointer-events-none absolute right-8 top-7 text-right">
