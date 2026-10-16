@@ -5,7 +5,7 @@
 //   stage  : dark hologram stage — the hero risk score, the body (OverviewFigure) with gauge and 12 channel
 //            read-outs, and the live 12-channel sEMG ribbon along the bottom
 //   right  : risk evolution · risk factors · fatigue stages · MDF / RMS · alerts
-//   bottom : four session numbers · 7 days · today 24 h · to-dos & interventions
+//   bottom : two session numbers · fatigue-stage chapters drawn as postures · the moves of the latest suggested intervention
 // Every number comes from the backend (REST, or the shared WebSocket when the focused session is the live one).
 // =============================================================================
 import { useEffect, useRef, useState } from 'react'
@@ -203,7 +203,21 @@ function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
   return <canvas ref={ref} aria-hidden className="h-full w-full [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]" />
 }
 
-const dayKeyOf = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+type Pose = 'upright' | 'slouch' | 'slump' | 'stand'
+const POSE_OF: Record<FatigueStage, Pose> = {
+  NORMAL: 'upright',
+  STABLE: 'upright',
+  MILD_FATIGUE: 'slouch',
+  FATIGUE_ACCUMULATION: 'slump',
+  HIGH_RISK: 'slump',
+  RECOVERY: 'stand'
+}
+const MOVES: { key: string; text: string; words: string[] }[] = [
+  { key: 'extension', text: '后仰', words: ['后仰', '伸展'] },
+  { key: 'sidebend', text: '侧屈', words: ['侧屈', '侧弯'] },
+  { key: 'walk', text: '踏步', words: ['踏步', '走动', '步行'] }
+]
+const MAX_CHAPTERS = 8
 
 // ------------------------------------------------------------------ page
 export default function HomePage() {
@@ -272,9 +286,18 @@ export default function HomePage() {
   const stageTotal = stageCount.reduce((a, b) => a + b, 0)
   const latency = mean(wins.slice(-20).map((w) => w.latencyMs).filter(isNum))
 
-  const dayStart = new Date(new Date(now).setHours(0, 0, 0, 0)).getTime()
-  const todays = sessions.filter((x) => Date.parse(x.startTime || x.createdAt || '') >= dayStart)
-  const todaySeconds = todays.reduce((a, x) => a + (x.durationSeconds ?? 0), 0)
+  const chapters: { stage: FatigueStage; from: number; to: number }[] = []
+  for (const p of tl as (RiskTimelinePoint & { stage?: FatigueStage })[]) {
+    if (!p.stage || !isNum(p.elapsedSecond)) continue
+    const last = chapters[chapters.length - 1]
+    if (last && last.stage === p.stage) last.to = p.elapsedSecond
+    else chapters.push({ stage: p.stage, from: p.elapsedSecond, to: p.elapsedSecond })
+  }
+  const shownChapters = chapters.slice(-MAX_CHAPTERS)
+  type Iv = Intervention & { createdElapsedSecond?: number }
+  const latestIv = [...(ivList as Iv[])].sort((a, b) => (b.createdElapsedSecond ?? 0) - (a.createdElapsedSecond ?? 0))[0]
+  const moves = latestIv ? MOVES.filter((m) => m.words.some((w) => latestIv.content?.includes(w))) : []
+  const ivDone = ivList.filter((x) => x.status === 'COMPLETED').length
 
   const todos: { text: string; href: string; alert?: boolean }[] = []
   if (devices.data !== undefined && deviceList.length === 0) todos.push({ text: '注册并绑定一台贴片设备', href: '/devices' })
@@ -338,18 +361,6 @@ export default function HomePage() {
   const sinceAlert = isNum(elapsed) && isNum(lastEv?.elapsedSecond) ? Math.max(0, Math.round((elapsed - lastEv!.elapsedSecond!) / 60)) : null
   const nowText = new Date(now).toLocaleTimeString('zh-CN', { hour12: false })
 
-  // 7 days
-  const days = Array.from({ length: 7 }, (_, i) => new Date(new Date(dayStart).setDate(new Date(dayStart).getDate() - 6 + i)))
-  const week = days.map((d) => {
-    const own = sessions.filter((x) => {
-      const t = Date.parse(x.startTime || x.createdAt || '')
-      return Number.isFinite(t) && dayKeyOf(new Date(t)) === dayKeyOf(d)
-    })
-    const risks = own.map((x) => x.latestRiskScore).filter(isNum)
-    return { d, n: own.length, max: risks.length ? Math.max(...risks) : null }
-  })
-  const pos = (ms: number) => Math.max(0, Math.min(100, ((ms - dayStart) / 86400000) * 100))
-
   const servicesUp = SERVICES.filter(([k]) => (s?.services as Record<string, string> | undefined)?.[k] === 'UP').length
   const stageText = STAGES.find((x) => x.key === stage)?.text ?? '—'
 
@@ -412,13 +423,13 @@ export default function HomePage() {
           </div>
 
           {/* seated plate: lumbar tint follows the sitting-duration risk factor */}
-          <div className="ov-hero pointer-events-none absolute left-8 top-[33%] hidden xl:block">
+          <div className="ov-hero pointer-events-none absolute left-8 top-[max(33%,200px)] hidden xl:block">
             <p className="text-[11px] tracking-[0.24em] text-ink/45">连续久坐</p>
             <p className="mt-1 text-[30px] font-extralight leading-none tabular-nums tracking-tight text-ink">
               {isNum(elapsed) ? Math.floor(elapsed / 60) : '—'}
               <span className="ml-1 text-[13px] text-ink/45">分钟</span>
             </p>
-            <div className="relative mt-3 aspect-[887/1671] h-[min(31vh,300px)]">
+            <div className="relative mt-3 aspect-[887/1671] h-[min(27vh,300px)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/myoguard/seated-calm.webp" alt="" className="absolute inset-0 h-full w-full" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -537,67 +548,66 @@ export default function HomePage() {
       </div>
 
       {/* ============================================================ bottom strip */}
-      <div className="ov-panel grid items-end gap-x-8 gap-y-4 border-t border-[#EAE7DF] pt-3 md:grid-cols-2 xl:grid-cols-[2.3fr_0.6fr_1fr_1fr]">
-        <div className="grid grid-cols-2 gap-y-3 sm:grid-cols-4">
-          <Kpi label="已持续" value={isNum(elapsed) ? clock(elapsed) : '—'} />
-          <Kpi label="高风险时长" value={isNum(sum?.highRiskDurationSeconds) ? clock(sum?.highRiskDurationSeconds) : '—'} tone={sum?.highRiskDurationSeconds ? 'risk' : undefined} />
-          <Kpi label="平均风险" value={isNum(sum?.averageRisk) ? Math.round(sum!.averageRisk!) : '—'} />
-          <Kpi label="今日提醒" value={s ? s.todayHighRiskEvents ?? 0 : '—'} unit="次" tone={s?.todayHighRiskEvents ? 'risk' : undefined} />
+      <div className="ov-panel grid items-end gap-x-8 gap-y-4 border-t border-[#EAE7DF] pt-3 md:grid-cols-[150px_minmax(0,1fr)] xl:grid-cols-[150px_minmax(0,1fr)_auto]">
+        <div className="grid gap-3 pb-1">
+          <div>
+            <Kpi label="高风险时长" value={isNum(sum?.highRiskDurationSeconds) ? clock(sum?.highRiskDurationSeconds) : '—'} tone={sum?.highRiskDurationSeconds ? 'risk' : undefined} />
+          </div>
+          <div>
+            <Kpi label="平均风险" value={isNum(sum?.averageRisk) ? Math.round(sum!.averageRisk!) : '—'} />
+          </div>
         </div>
 
-        <section>
-          <Eyebrow title="近 7 天" />
-          <div className="flex h-[30px] items-end gap-1.5">
-            {week.map(({ d, n, max }) => {
-              const lv = riskLevelOf(null, max)
-              return (
-                <span
-                  key={dayKeyOf(d)}
-                  title={`${d.getMonth() + 1}/${d.getDate()} · ${n} 次${max !== null ? ` · 最高 ${Math.round(max)}` : ''}`}
-                  className={clsx('flex-1 rounded-[2px] transition-[height] duration-700', max !== null ? (lv ? RISK_DOT[lv] : 'bg-ink/25') : 'bg-[#EFECE4]')}
-                  style={{ height: max !== null ? Math.max(4, (max / 100) * 30) : 3 }}
-                />
-              )
-            })}
-          </div>
-        </section>
-
-        <section>
-          <Eyebrow title="今日" meta={`${todays.length} 次 · ${clock(todaySeconds)}`} />
-          <div className="relative h-[30px]">
-            <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-[#E4E0D6]" />
-            {[0, 6, 12, 18, 24].map((h) => (
-              <span key={h} aria-hidden className="absolute top-1/2 h-1.5 w-px -translate-y-1/2 bg-ink/20" style={{ left: `${(h / 24) * 100}%` }} />
-            ))}
-            {todays.map((x) => {
-              const st = Date.parse(x.startTime || x.createdAt || '')
-              const end = x.status === 'RUNNING' ? now : st + (x.durationSeconds ?? 0) * 1000
-              const lv = riskLevelOf(null, x.latestRiskScore)
-              return (
-                <Link key={x.sessionId} href={sessionHref(x)} title={`${sessionName(x)} · ${timeOf(st)}`} className={clsx('absolute top-1/2 h-2 min-w-[5px] -translate-y-1/2 rounded-full transition-opacity hover:opacity-70', lv ? RISK_DOT[lv] : 'bg-ink/25')} style={{ left: `${pos(st)}%`, width: `${Math.max(pos(end) - pos(st), 0.4)}%` }} />
-              )
-            })}
-            <span aria-hidden className="absolute inset-y-1 w-px bg-ink/60" style={{ left: `${pos(now)}%` }} />
-          </div>
-        </section>
-
         <section className="min-w-0">
-          <Eyebrow title="待办" />
-          {(() => {
-            const first = todos[0] ?? (ivList.find((x) => x.status !== 'COMPLETED') ? { text: ivList.find((x) => x.status !== 'COMPLETED')!.title, href: target ? sessionHref(target) : '/history', alert: false } : null)
-            return first ? (
-              <Link href={first.href} className="group flex h-[30px] items-center gap-2 text-[12px] text-ink/70 transition-colors hover:text-ink">
-                <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', first.alert ? 'bg-[#B8625C]' : 'bg-teal')} />
-                <span className="min-w-0 flex-1 truncate">{first.text}</span>
-                <span className="text-ink/30 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-teal">→</span>
-              </Link>
-            ) : (
-              <p className="flex h-[30px] items-center text-[12px] text-ink/35">都处理好了</p>
-            )
-          })()}
+          <Eyebrow title="疲劳阶段" meta={chapters.length > MAX_CHAPTERS ? `最近 ${MAX_CHAPTERS} 段 / 共 ${chapters.length} 段` : undefined} />
+          {shownChapters.length ? (
+            <ol className="flex items-end">
+              {shownChapters.map((ch, i) => {
+                const st = STAGES.find((x) => x.key === ch.stage)
+                const current = i === shownChapters.length - 1
+                const span = (current && isNum(elapsed) ? elapsed : ch.to) - ch.from
+                return (
+                  <li key={`${ch.stage}-${ch.from}`} title={`${st?.text ?? ch.stage} · ${clock(ch.from)} 起 · 持续 ${clock(span)}`} className="flex min-w-0 flex-1 flex-col items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/myoguard/pose-${POSE_OF[ch.stage] ?? 'upright'}.webp`} alt="" className={clsx('h-[50px] w-auto transition-opacity', current ? 'opacity-100' : 'opacity-60')} />
+                    <span className={clsx('mt-1.5 w-full', current ? 'h-[4px]' : 'h-[2px]')} style={{ background: st?.color ?? '#CFEBE5' }} />
+                    <p className={clsx('mt-1 max-w-full truncate text-[11px]', current ? (ch.stage === 'HIGH_RISK' ? 'text-[#B8625C]' : 'text-ink') : 'text-ink/55')}>{st?.text ?? ch.stage}</p>
+                    <p className="max-w-full truncate text-[10px] tabular-nums text-ink/40">{current ? `持续 ${clock(span)}` : clock(ch.from)}</p>
+                  </li>
+                )
+              })}
+            </ol>
+          ) : (
+            <p className="flex h-[50px] items-center text-[12px] text-ink/35">还没有阶段数据</p>
+          )}
+        </section>
+
+        <section className="min-w-0 md:col-span-2 xl:col-span-1">
+          <Eyebrow title={latestIv?.title ?? '干预建议'} meta={ivList.length ? `建议 ${ivList.length} 次 · 完成 ${ivDone}` : undefined} />
+          {moves.length ? (
+            <ol className="flex items-end gap-4">
+              {moves.map((m) => (
+                <li key={m.key} className="flex flex-col items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/myoguard/act-${m.key}.webp`} alt="" className={clsx('h-[50px] w-auto', latestIv?.status === 'COMPLETED' ? 'opacity-50' : 'opacity-100')} />
+                  <p className="mt-1.5 text-[11px] text-ink/60">{m.text}</p>
+                </li>
+              ))}
+              {isNum(latestIv?.durationMinutes) && <li className="pb-0.5 text-[11px] tabular-nums text-ink/45">{latestIv!.durationMinutes} 分钟</li>}
+            </ol>
+          ) : (
+            <p className="flex h-[50px] max-w-[260px] items-center text-[12px] leading-snug text-ink/45">{latestIv?.content ?? '还没有干预'}</p>
+          )}
         </section>
       </div>
-      <p className="-mt-1 text-[10px] text-ink/30">{DISCLAIMER}</p>
+      <div className="-mt-1 flex items-center justify-between gap-4 text-[10px]">
+        <p className="text-ink/30">{DISCLAIMER}</p>
+        {todos[0] && (
+          <Link href={todos[0].href} className={clsx('shrink-0 transition-colors hover:text-teal', todos[0].alert ? 'text-[#B8625C]' : 'text-ink/50')}>
+            {todos[0].text} →
+          </Link>
+        )}
+      </div>
     </div>
   )
 }

@@ -65,7 +65,7 @@ function LiveAlertNotes({ folded }: { folded: boolean }) {
 
   if (!items.length) return null
   return (
-    <div className={clsx('pointer-events-none fixed bottom-6 left-5 z-[60] flex w-[340px] max-w-[calc(100vw-2.5rem)] flex-col gap-2 print:hidden', folded ? 'lg:left-[92px]' : 'lg:left-[284px]')}>
+    <div className={clsx('pointer-events-none fixed right-5 top-[72px] z-[60] flex w-[340px] max-w-[calc(100vw-2.5rem)] flex-col gap-2 print:hidden')}>
       {items.map((a) => {
         const high = a.level === 'HIGH'
         return (
