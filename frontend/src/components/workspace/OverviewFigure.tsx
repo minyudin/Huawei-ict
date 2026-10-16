@@ -13,10 +13,10 @@ import { BODY_MUSCLES, BODY_OUTLINE } from '@/components/site/bodyBack'
 
 export const VB = { x: 434, y: -70, w: 1300, h: 1450 }
 const SPINE_X = 1083.5
-const PATCH = { x: 1031, y: 556, w: 105, h: 60 }
+const PATCH = { x: 1019, y: 552, w: 129, h: 66 }
 const PATCH_C = { x: PATCH.x + PATCH.w / 2, y: PATCH.y + PATCH.h / 2 }
-const EX = [1043, 1057, 1071, 1096, 1110, 1124]
-const EY = [574, 598]
+const EX = [1028.5, 1050.5, 1072.5, 1094.5, 1116.5, 1138.5]
+const EY = [562, 608]
 const G = { cx: SPINE_X, cy: 700, r: 690, a0: -140, a1: -40 }
 const LABEL_W = 272
 const LABEL_Y0 = 404
@@ -40,6 +40,55 @@ function electrodeOf(i: number): [number, number] {
   const k = i % 6
   return [EX[(right ? 3 : 0) + (k % 3)], EY[Math.floor(k / 3)]]
 }
+
+const GOLD = '#D2AE48'
+const GOLD_DEEP = '#A9862A'
+
+/** serpentine interconnect between two islands — the stretchable bridge of the polyimide mesh */
+function serpentine([x0, y0]: [number, number], [x1, y1]: [number, number], waves = 2, amp = 3.2) {
+  const dx = x1 - x0
+  const dy = y1 - y0
+  const len = Math.hypot(dx, dy) || 1
+  const [nx, ny] = [-dy / len, dx / len]
+  const n = waves * 2
+  let d = `M${x0.toFixed(1)} ${y0.toFixed(1)}`
+  for (let k = 0; k < n; k++) {
+    const t0 = k / n
+    const t1 = (k + 1) / n
+    const tm = (t0 + t1) / 2
+    const a = k % 2 ? -amp : amp
+    d += ` Q${(x0 + dx * tm + nx * a * 2).toFixed(1)} ${(y0 + dy * tm + ny * a * 2).toFixed(1)} ${(x0 + dx * t1).toFixed(1)} ${(y0 + dy * t1).toFixed(1)}`
+  }
+  return d
+}
+
+/** eight-point island that carries one gold electrode */
+function star(cx: number, cy: number, ro = 7.5, ri = 3.8) {
+  return (
+    Array.from({ length: 16 }, (_, k) => {
+      const r = k % 2 ? ri : ro
+      const a = (Math.PI * k) / 8 - Math.PI / 2
+      return `${k ? 'L' : 'M'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`
+    }).join(' ') + ' Z'
+  )
+}
+
+/** island-bridge mesh: row and column neighbours joined by a serpentine, cross-braced between the rows */
+const MESH = (() => {
+  const nodes = EY.flatMap((y) => EX.map((x) => [x, y] as [number, number]))
+  const at = (r: number, c: number) => nodes[r * EX.length + c]
+  const out: string[] = []
+  EY.forEach((_, r) =>
+    EX.forEach((__, c) => {
+      if (c < EX.length - 1) out.push(serpentine(at(r, c), at(r, c + 1)))
+      if (r < EY.length - 1) {
+        out.push(serpentine(at(r, c), at(r + 1, c), 3, 3.6))
+        if (c % 2 === 0 && c < EX.length - 1) out.push(serpentine(at(r, c), at(r + 1, c + 1), 3, 2.4))
+      }
+    })
+  )
+  return out.join(' ')
+})()
 
 const REGIONS: [number, string][] = [
   [230, '头部'],
@@ -200,22 +249,32 @@ export default function OverviewFigure({
             <animate attributeName="stroke-opacity" from={0.8} to={0} dur="2.4s" repeatCount="indefinite" />
           </circle>
         )}
-        <rect x={PATCH.x} y={PATCH.y} width={PATCH.w} height={PATCH.h} rx={14} fill="#A6DB50" stroke="#FFFFFF" strokeWidth={3} />
+        {/* flat polyimide ribbon leaving the mesh toward the sacrum */}
+        <g stroke={GOLD} strokeWidth={1.4} fill="none">
+          {[-6, -2, 2, 6].map((o) => (
+            <path key={o} d={`M${SPINE_X + o * 1.6} ${EY[1]} L${SPINE_X + o} ${EY[1] + 22} L${SPINE_X + o} ${EY[1] + 58}`} />
+          ))}
+        </g>
+        <rect x={SPINE_X - 11} y={EY[1] + 58} width={22} height={16} rx={2} fill={GOLD} stroke={GOLD_DEEP} strokeWidth={1} />
+        <path d={MESH} fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeOpacity={0.75} strokeLinecap="round" />
+        <path d={MESH} fill="none" stroke={GOLD} strokeWidth={1.5} strokeLinecap="round" />
         {CHANNELS.map((ch, i) => {
           const [x, y] = electrodeOf(i)
           const sqi = per[ch]?.sqi
           const bad = typeof sqi === 'number' && sqi < 40
           return (
-            <circle
-              key={ch}
-              cx={x}
-              cy={y}
-              r={hover === i ? 8 : 5}
-              fill={bad ? '#B8625C' : '#FFFFFF'}
-              stroke={hover === i ? '#2F7F78' : 'none'}
-              strokeWidth={3}
-              style={{ transition: 'r 200ms ease' }}
-            />
+            <g key={ch}>
+              <path d={star(x, y, hover === i ? 10 : 7.5, hover === i ? 5 : 3.8)} fill={GOLD} stroke={GOLD_DEEP} strokeWidth={1} strokeLinejoin="round" />
+              <circle
+                cx={x}
+                cy={y}
+                r={hover === i ? 4 : 2.6}
+                fill={bad ? '#B8625C' : '#FFF6D8'}
+                stroke={hover === i ? '#2F7F78' : 'none'}
+                strokeWidth={2}
+                style={{ transition: 'r 200ms ease' }}
+              />
+            </g>
           )
         })}
       </g>
