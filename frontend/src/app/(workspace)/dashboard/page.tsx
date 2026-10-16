@@ -165,7 +165,7 @@ function Symmetry({ left, right }: { left: number | null; right: number | null }
   const share = ok ? right! / (left! + right!) : 0.5
   const sym = ok ? Math.round(100 - (Math.abs(left! - right!) / (left! + right!)) * 100) : null
   return (
-    <div className="w-[200px]">
+    <div className="w-[150px]">
       <p className="text-[11px] tracking-[0.24em] text-ink/45">左右对称</p>
       <p className="mt-1 text-[34px] font-extralight leading-none tabular-nums tracking-tight text-ink">
         {sym ?? '—'}
@@ -200,7 +200,7 @@ function ChannelHeat({ features, quality }: { features: ChannelFeatures | null |
   return (
     <div className="inline-block text-left">
       <p className="text-[11px] tracking-[0.24em] text-ink/45">通道强度</p>
-      <div className="mt-2.5 grid grid-cols-6 gap-1">
+      <div className="mt-2.5 grid grid-cols-6 gap-[3px]">
         {cells.map((i) => {
           const v = rms[i]
           const q = quality?.perChannel?.[HEAT_CH[i]]?.sqi
@@ -209,7 +209,7 @@ function ChannelHeat({ features, quality }: { features: ChannelFeatures | null |
             <span
               key={i}
               title={`${HEAT_CH[i]} · RMS ${isNum(v) ? num(v * 1000) : '—'} µV`}
-              className={clsx('h-[18px] w-[18px] rounded-[3px] transition-colors duration-500', i === 2 && 'mr-1', bad && 'ring-1 ring-[#B8625C]')}
+              className={clsx('h-[14px] w-[14px] rounded-[2px] transition-colors duration-500', i === 2 && 'mr-1', bad && 'ring-1 ring-[#B8625C]')}
               style={{ backgroundColor: isNum(v) && max > 0 ? `rgba(47,127,120,${(0.12 + 0.78 * (v / max)).toFixed(2)})` : 'rgba(31,42,40,0.06)' }}
             />
           )
@@ -488,7 +488,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="ov-hero pointer-events-none absolute right-8 top-[44%] hidden xl:block">
+          <div className="ov-hero pointer-events-none absolute right-8 top-[160px] hidden xl:block">
             <ChannelHeat features={onSocket ? live.channelFeatures : null} quality={sqi} />
           </div>
 
