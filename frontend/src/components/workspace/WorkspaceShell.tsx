@@ -186,7 +186,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               </button>
             </div>
 
-            <main ref={contentRef} className="relative px-6 py-10 md:px-12 lg:py-14 print:p-0">
+            <main ref={contentRef} className="relative px-6 py-10 md:px-12 lg:py-14 print:p-0" style={{ containerType: 'inline-size' }}>
               <HistoryArrows pathname={pathname} />
               <div className="mx-auto max-w-[880px]">
                 {navPending && <RouteSpinner />}

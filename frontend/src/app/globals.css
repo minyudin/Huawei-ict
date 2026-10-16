@@ -16,6 +16,9 @@
 html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 body { background: #05090a; color: #e6eef0; letter-spacing: 0.02em; }
 body:has([data-workspace]) { background: #FBFAF7; }
+/* workspace <main> horizontal padding, readable by full-bleed bands (OverviewHero) via calc(50% - 50cqw - var(--ws-pad)) */
+[data-workspace] main { --ws-pad: 24px; }
+@media (min-width: 768px) { [data-workspace] main { --ws-pad: 48px; } }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
