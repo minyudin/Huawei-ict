@@ -16,6 +16,7 @@ import { ErrorState, riskLevelOf } from '@/components/workspace/ui'
 import { clock } from '@/components/workspace/context'
 import OverviewHero from '@/components/site/OverviewHero'
 import OverviewCenters, { type CenterItem } from '@/components/site/OverviewCenters'
+import OverviewGuide, { GUIDE_STEPS } from '@/components/site/OverviewGuide'
 import { OverviewSection, RecentSessions, TodayTimeline, TodoList, WeekRisk, type Todo } from '@/components/workspace/overview/OverviewSections'
 
 const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined || s.error !== null
@@ -96,6 +97,16 @@ export default function HomePage() {
     { icon: 'alerts', id: '04', eyebrow: 'high-risk alerts', label: '高风险提醒', value: s ? String(s.todayHighRiskEvents ?? 0) : '—', unit: s ? '次' : undefined, href: '/history' }
   ]
 
+  const hasBaseline = Boolean(baseline.data && (baseline.data as Baseline).baselineId)
+  const guideDone = [
+    sessions.length > 0, // worn at least once -> a session exists
+    deviceList.length > 0,
+    sessions.length > 0,
+    sessions.some((x) => typeof x.latestRiskScore === 'number'),
+    hasBaseline
+  ]
+  const guideSteps = GUIDE_STEPS.map((g, i) => ({ ...g, done: guideDone[i] }))
+
   return (
     <>
       {summary.error && !s && (
@@ -134,6 +145,8 @@ export default function HomePage() {
         <OverviewSection id="08" eyebrow="activity" title="活动" meta="按一天 24 小时排列">
           <TodayTimeline sessions={sessions} />
         </OverviewSection>
+
+        <OverviewGuide id="guide" steps={guideSteps} />
       </div>
     </>
   )
