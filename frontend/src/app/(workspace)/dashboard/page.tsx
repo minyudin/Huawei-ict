@@ -382,8 +382,7 @@ export default function HomePage() {
           <div className="ov-stage-bg absolute inset-0 animate-gradient bg-[length:160%_160%] bg-[linear-gradient(150deg,#C3E59A_0%,#8FD3B4_30%,#50B9AF_62%,#3E9E96_100%)]" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img data-depth="0.35" src="/site/bg/triangles.png" alt="" aria-hidden className="pointer-events-none absolute -inset-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] object-cover opacity-30 mix-blend-soft-light" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/site/bg/green_highlight.png" alt="" aria-hidden className="pointer-events-none absolute left-[calc(5%+50%)] top-[46%] w-[46%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-40 mix-blend-screen 2xl:left-1/2" />
+          <div aria-hidden className="pointer-events-none absolute left-[55%] top-[44%] aspect-[587/511] w-[46%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle_at_50%_38%,rgba(214,240,170,0.55),rgba(244,242,235,0.18)_45%,transparent_70%)] [clip-path:polygon(0_0,100%_0,50%_100%)] 2xl:left-1/2" />
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
 
           {isLive && onSocket && (
