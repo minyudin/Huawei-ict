@@ -183,7 +183,7 @@ function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
       cut.forEach((pts) => pts.forEach(([, v]) => (peak = Math.max(peak, Math.abs(v)))))
       cut.forEach((pts, ci) => {
         if (pts.length < 2) return
-        g.strokeStyle = /^CH([7-9]|1[0-2])$/.test(keys[ci]) ? 'rgba(166,219,80,0.22)' : 'rgba(148,212,198,0.3)'
+        g.strokeStyle = /^CH([7-9]|1[0-2])$/.test(keys[ci]) ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.38)'
         g.lineWidth = 1
         g.beginPath()
         const x0 = (n - pts.length) / (n - 1)
@@ -378,12 +378,13 @@ export default function HomePage() {
       {/* ============================================================ main */}
       <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         {/* ---------------- stage */}
-        <div ref={stageRef} onMouseMove={onStageMove} className="ov-stage relative min-h-[600px] overflow-hidden rounded-[24px] bg-[#0B2523] xl:min-h-0">
-          <div className="ov-stage-bg absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_48%,rgba(80,185,175,0.30),transparent_70%),linear-gradient(160deg,#164A45_0%,#0E302D_50%,#091E1C_100%)]" />
+        <div ref={stageRef} onMouseMove={onStageMove} className="ov-stage relative min-h-[600px] overflow-hidden rounded-[24px] bg-[#50B9AF] xl:min-h-0">
+          <div className="ov-stage-bg absolute inset-0 animate-gradient bg-[length:160%_160%] bg-[linear-gradient(150deg,#C3E59A_0%,#8FD3B4_30%,#50B9AF_62%,#3E9E96_100%)]" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-depth="0.35" src="/site/bg/triangles.png" alt="" aria-hidden className="pointer-events-none absolute -inset-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] object-cover opacity-[0.07] mix-blend-screen invert" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
-          <div aria-hidden className="pointer-events-none absolute inset-0 shadow-[inset_0_0_160px_rgba(0,0,0,0.45)]" />
+          <img data-depth="0.35" src="/site/bg/triangles.png" alt="" aria-hidden className="pointer-events-none absolute -inset-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] object-cover opacity-30 mix-blend-soft-light" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/site/bg/green_highlight.png" alt="" aria-hidden className="pointer-events-none absolute left-[calc(5%+50%)] top-[46%] w-[46%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-40 mix-blend-screen 2xl:left-1/2" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
 
           {isLive && onSocket && (
             <div className="pointer-events-none absolute inset-x-0 bottom-12 h-[15%] opacity-60">
@@ -397,17 +398,13 @@ export default function HomePage() {
 
           {/* hero number */}
           <div className="ov-hero pointer-events-none absolute left-8 top-7 text-white">
-            <p className="text-[11px] tracking-[0.24em] text-[#94D4C6]/80">疲劳风险</p>
-            <p className={clsx('mt-1 text-[92px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-[#F6C9C3]' : 'text-white')}>{shown ?? '—'}</p>
+            <p className="text-[11px] tracking-[0.24em] text-white/75">疲劳风险</p>
+            <p className={clsx('mt-1 text-[80px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-[#FBE3DF]' : 'text-white')}>{shown ?? '—'}</p>
             <p className="mt-3 flex items-center gap-2 text-[13px] text-white/80">
-              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-[#E07A70]/25 text-[#F6C9C3]' : 'bg-[#50B9AF]/25 text-[#CFEBE5]')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
+              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-[#B8625C] text-white' : 'bg-white/25 text-white')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
               {stageText !== '—' && stageText !== (level ? LEVEL_TEXT[level] : '') && <span className="text-white/60">{stageText}</span>}
             </p>
-            <div className="mt-5 flex gap-6 text-[11px] text-[#94D4C6]/75">
-              <span>
-                <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-white" />
-                风险
-              </span>
+            <div className="mt-5 flex gap-6 text-[11px] text-white/75">
               <span>
                 <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-[#A6DB50]" />
                 疲劳概率 <span className="tabular-nums text-white">{pct(fatigue, 0)}</span>
@@ -416,17 +413,17 @@ export default function HomePage() {
           </div>
 
           <div className="pointer-events-none absolute right-8 top-7 text-right">
-            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-[#94D4C6]/80">
+            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-white/75">
               {isLive && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#A6DB50]" />}
               {isLive ? 'LIVE' : 'IDLE'}
             </p>
             <p className="mt-1 text-[26px] font-extralight tabular-nums tracking-tight text-white">{isNum(elapsed) ? clock(elapsed) : '—'}</p>
           </div>
 
-          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-[#94D4C6]/70">
+          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-white/70">
             L4–L5 · 12 CH · {target?.samplingRate ?? '—'} Hz
           </p>
-          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-[#94D4C6]/70">
+          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-white/70">
             SQI <span className="text-white">{num(sqi?.sqi, 0)}</span>
           </p>
         </div>
