@@ -1,12 +1,11 @@
 'use client'
 // =============================================================================
 // Overview (/dashboard) — one full-viewport instrument panel, no scrolling from 1280px.
-//   header   : session, data source, service health, clock, primary actions
-//   KPI rail : eight numbers for the session in focus
-//   left     : 01 risk score · factor decomposition · reasons · fatigue stage ladder · model
-//   centre   : the back-view body on the landing gradient (OverviewFigure) with the gauge and 12 channel read-outs
-//   right    : 02 risk evolution · 03 MDF · 04 RMS · 05 electrode quality · 06 baseline / device
-//   bottom   : 7 days · today 24 h · recent alerts · interventions & to-dos
+//   header : session, data source, service health, clock, primary action
+//   stage  : dark hologram stage — the hero risk score, the body (OverviewFigure) with gauge and 12 channel
+//            read-outs, and the live 12-channel sEMG ribbon along the bottom
+//   right  : risk evolution · risk factors · fatigue stages · MDF / RMS · alerts
+//   bottom : four session numbers · 7 days · today 24 h · to-dos & interventions
 // Every number comes from the backend (REST, or the shared WebSocket when the focused session is the live one).
 // =============================================================================
 import { useEffect, useRef, useState } from 'react'
@@ -37,8 +36,7 @@ import { DISCLAIMER, RISK_FACTOR_TEXT, pct } from '@/lib/format'
 import { ButtonLink, ErrorState, RISK_DOT, riskLevelOf } from '@/components/workspace/ui'
 import { clock, sessionHref, sessionName, shortId, timeOf } from '@/components/workspace/context'
 import OverviewFigure from '@/components/workspace/OverviewFigure'
-import ParticlePatch from '@/components/site/ParticlePatch'
-import '@/styles/site.css'
+import type { WaveSeries } from '@/hooks/useSessionSocket'
 
 const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined || s.error !== null
 const SOURCE_LABEL: Record<string, string> = { SIMULATION: '仿真数据', DEVICE: '设备实测', FILE_IMPORT: 'CSV 导入', REPLAY: '回放' }
@@ -101,14 +99,11 @@ function useCountUp(target: number | null) {
 }
 
 // ------------------------------------------------------------------ primitives
-function Eyebrow({ n, title, meta }: { n: string; title: string; meta?: React.ReactNode }) {
+function Eyebrow({ title, meta }: { title: string; meta?: React.ReactNode }) {
   return (
     <div className="mb-2 flex items-baseline justify-between gap-3">
-      <p className="text-[11px] text-ink/45">
-        <span className="mr-2 tabular-nums text-teal">{n}</span>
-        <span className="tracking-[0.08em] text-ink/70">{title}</span>
-      </p>
-      {meta && <p className="truncate text-[10px] tabular-nums text-ink/40">{meta}</p>}
+      <p className="text-[11px] tracking-[0.12em] text-ink/55">{title}</p>
+      {meta && <p className="truncate text-[11px] tabular-nums text-ink/40">{meta}</p>}
     </div>
   )
 }
@@ -143,7 +138,7 @@ function Kpi({ label, value, unit, tone }: { label: string; value: React.ReactNo
   return (
     <div className="ov-kpi min-w-0 border-l border-[#EAE7DF] px-4 first:border-l-0 first:pl-0">
       <p className="truncate text-[11px] text-ink/45">{label}</p>
-      <p className={clsx('mt-1 truncate text-[20px] font-medium leading-none tabular-nums tracking-tight', tone === 'risk' ? 'text-[#9E4A44]' : 'text-ink')}>
+      <p className={clsx('mt-1 truncate text-[19px] font-medium leading-none tabular-nums tracking-tight', tone === 'risk' ? 'text-[#9E4A44]' : 'text-ink')}>
         {value}
         {unit && value !== '—' && <span className="ml-1 text-[11px] font-normal text-ink/40">{unit}</span>}
       </p>
@@ -158,6 +153,58 @@ function Meter({ value, color = 'bg-teal' }: { value: number; color?: string }) 
     </span>
   )
 }
+
+
+/** the live 12-channel sEMG overlaid as one ribbon (last 3 s); CH1–CH6 mint, CH7–CH12 lime */
+function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const getRef = useRef(getWaveform)
+  getRef.current = getWaveform
+  useEffect(() => {
+    const cv = ref.current
+    const g = cv?.getContext('2d')
+    if (!cv || !g) return
+    let raf = 0
+    const draw = () => {
+      const dpr = window.devicePixelRatio || 1
+      const w = cv.clientWidth
+      const h = cv.clientHeight
+      if (cv.width !== Math.round(w * dpr)) {
+        cv.width = Math.round(w * dpr)
+        cv.height = Math.round(h * dpr)
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0)
+      g.clearRect(0, 0, w, h)
+      const { rate, channels } = getRef.current()
+      const keys = Object.keys(channels)
+      const n = Math.max(2, Math.round(rate * 3))
+      let peak = 1e-9
+      const cut = keys.map((k) => channels[k].slice(-n))
+      cut.forEach((pts) => pts.forEach(([, v]) => (peak = Math.max(peak, Math.abs(v)))))
+      cut.forEach((pts, ci) => {
+        if (pts.length < 2) return
+        g.strokeStyle = /^CH([7-9]|1[0-2])$/.test(keys[ci]) ? 'rgba(166,219,80,0.22)' : 'rgba(148,212,198,0.3)'
+        g.lineWidth = 1
+        g.beginPath()
+        const x0 = (n - pts.length) / (n - 1)
+        pts.forEach(([, v], i) => {
+          const x = (x0 + i / (n - 1)) * w
+          const y = h / 2 - (v / peak) * h * 0.46
+          if (i) g.lineTo(x, y)
+          else g.moveTo(x, y)
+        })
+        g.stroke()
+      })
+      raf = requestAnimationFrame(draw)
+    }
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return <canvas ref={ref} aria-hidden className="h-full w-full [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]" />
+}
+
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")"
 
 const dayKeyOf = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 
@@ -258,6 +305,7 @@ export default function HomePage() {
         .from('.ov-channel text', { opacity: 0, x: (i) => (i % 2 ? 0 : 0), duration: 0.4, stagger: 0.015 }, 0.95)
         .from('.ov-panel > *', { opacity: 0, y: 14, duration: 0.5, stagger: 0.05 }, 0.2)
         .from('.ov-kpi', { opacity: 0, y: 8, duration: 0.4, stagger: 0.04 }, 0.1)
+        .from('.ov-hero > *', { opacity: 0, y: 24, duration: 0.8, stagger: 0.08 }, 0.35)
         .add(() => {
           el.querySelectorAll<SVGPolylineElement>('.ov-spark').forEach((l) => {
             const len = l.getTotalLength() || 1
@@ -300,359 +348,227 @@ export default function HomePage() {
   })
   const pos = (ms: number) => Math.max(0, Math.min(100, ((ms - dayStart) / 86400000) * 100))
 
+  const servicesUp = SERVICES.filter(([k]) => (s?.services as Record<string, string> | undefined)?.[k] === 'UP').length
+  const stageText = STAGES.find((x) => x.key === stage)?.text ?? '—'
+
   return (
-    <div ref={rootRef} className="flex flex-col gap-3 xl:h-[calc(100vh-24px)] xl:min-h-[680px]">
+    <div ref={rootRef} className="flex flex-col gap-3 xl:h-[calc(100vh-24px)] xl:min-h-[660px]">
       {summary.error && !s && <ErrorState message={summary.error.message} onRetry={summary.reload} />}
 
       {/* ============================================================ header */}
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 xl:pr-14">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[11px] text-ink/45">
-            <span className="tracking-[0.18em]">MYOGUARD · OVERVIEW</span>
-            {target?.sourceType && <span className="rounded-full border border-[#E2DED4] px-2 py-px text-[10px] text-ink/55">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
-          </p>
-          <h1 className="mt-0.5 flex items-center gap-2 truncate text-[20px] font-medium text-ink">
-            <span className={clsx('h-2 w-2 shrink-0 rounded-full', isLive ? 'animate-pulse-dot bg-teal' : 'bg-ink/25')} />
-            {target ? (
-              <>
-                {isLive ? '正在监测' : '最近一次'} · {sessionName(target)}
-                <span className="text-[13px] font-normal tabular-nums text-ink/40">
-                  {shortId(target.sessionId)} · {timeOf(target.startTime || target.createdAt)}
-                </span>
-              </>
-            ) : (
-              '还没有监测'
-            )}
-          </h1>
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-ink/55">
-          <span className="flex items-center gap-3">
-            {SERVICES.map(([k, label]) => {
-              const st = (s?.services as Record<string, string> | undefined)?.[k]
-              return (
-                <span key={k} className="flex items-center gap-1" title={`${label} · ${st ?? '未知'}`}>
-                  <span className={clsx('h-1.5 w-1.5 rounded-full', st === 'UP' ? 'bg-teal' : st ? 'bg-[#B8625C]' : 'bg-ink/20')} />
-                  {label}
-                </span>
-              )
-            })}
+        <h1 className="flex min-w-0 items-center gap-2.5 truncate text-[19px] font-medium text-ink">
+          <span className={clsx('h-2 w-2 shrink-0 rounded-full', isLive ? 'animate-pulse-dot bg-teal' : 'bg-ink/25')} />
+          {target ? `${isLive ? '正在监测' : '最近一次'} · ${sessionName(target)}` : '还没有监测'}
+          {target?.sourceType && <span className="rounded-full border border-[#E2DED4] px-2 py-px text-[10px] font-normal text-ink/50">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
+        </h1>
+        <div className="ml-auto flex items-center gap-5 text-[12px] text-ink/50">
+          <span className="flex items-center gap-1.5" title={SERVICES.map(([k, l]) => `${l} ${(s?.services as Record<string, string> | undefined)?.[k] ?? '—'}`).join(' · ')}>
+            <span className={clsx('h-1.5 w-1.5 rounded-full', s ? (servicesUp === SERVICES.length ? 'bg-teal' : 'bg-[#B8625C]') : 'bg-ink/20')} />
+            服务 {s ? `${servicesUp}/${SERVICES.length}` : '—'}
           </span>
-          <span className="tabular-nums">
-            设备 {online.length}/{deviceList.length} 在线
-          </span>
-          <span className="w-[64px] text-[13px] tabular-nums text-ink">{nowText}</span>
-          <ButtonLink href={isLive && target ? sessionHref(target) : '/start'} size="sm">
-            {isLive ? '进入实时视图' : '开始监测'}
+          <span className="tabular-nums">设备 {online.length}/{deviceList.length}</span>
+          <span className="w-[62px] tabular-nums text-ink/80">{nowText}</span>
+          <ButtonLink href={isLive && target ? sessionHref(target) : target ? sessionHref(target) : '/start'} size="sm">
+            {isLive ? '进入实时视图' : target ? '查看报告' : '开始监测'}
           </ButtonLink>
-          {target && !isLive && (
-            <ButtonLink href={sessionHref(target)} variant="secondary" size="sm">
-              查看报告
-            </ButtonLink>
-          )}
         </div>
       </header>
 
-      {/* ============================================================ KPI rail */}
-      <div className="grid grid-cols-2 gap-y-3 border-y border-[#EAE7DF] py-2.5 sm:grid-cols-4 xl:grid-cols-8">
-        <Kpi label="已持续" value={isNum(elapsed) ? clock(elapsed) : '—'} />
-        <Kpi label="高风险时长" value={isNum(sum?.highRiskDurationSeconds) ? clock(sum?.highRiskDurationSeconds) : '—'} tone={sum?.highRiskDurationSeconds ? 'risk' : undefined} />
-        <Kpi label="疲劳起始" value={isNum(sum?.fatigueStartSecond) ? clock(sum?.fatigueStartSecond) : '—'} />
-        <Kpi label="平均 / 最高风险" value={isNum(sum?.averageRisk) ? `${Math.round(sum!.averageRisk!)} / ${Math.round(sum?.maxRisk ?? 0)}` : '—'} />
-        <Kpi label="平均疲劳概率" value={isNum(sum?.averageFatigueProbability) ? pct(sum?.averageFatigueProbability, 0) : '—'} />
-        <Kpi label="分析窗口" value={isNum(sum?.windowCount) ? sum!.windowCount! : '—'} unit="个" />
-        <Kpi label="今日提醒" value={s ? s.todayHighRiskEvents ?? 0 : '—'} unit="次" tone={s?.todayHighRiskEvents ? 'risk' : undefined} />
-        <Kpi label="今日监测" value={s ? `${s.todaySessions ?? 0} 次` : '—'} unit={todaySeconds ? clock(todaySeconds) : undefined} />
-      </div>
-
       {/* ============================================================ main */}
-      <div className="grid min-h-0 flex-1 gap-5 xl:grid-cols-[264px_minmax(0,1fr)_264px]">
-        {/* ---------------- left */}
-        <aside className="ov-panel flex min-h-0 flex-col gap-4 overflow-hidden">
-          <section>
-            <Eyebrow n="01" title="疲劳风险评分" meta={isNum(rn?.elapsedSecond) ? `@ ${clock(rn?.elapsedSecond)}` : undefined} />
-            <div className="flex items-end gap-3">
-              <span className={clsx('text-[84px] font-light leading-[0.8] tabular-nums tracking-[-0.04em]', level === 'HIGH' ? 'text-[#9E4A44]' : 'text-[#2F7F78]')}>
-                {shown ?? '—'}
-              </span>
-              <span className="pb-1 text-[12px] leading-tight text-ink/55">
-                <span className="block text-ink/35">/ 100</span>
-                <span className="mt-1 flex items-center gap-1.5 text-[13px] text-ink">
-                  <span className={clsx('h-1.5 w-1.5 rounded-full', level ? RISK_DOT[level] : 'bg-ink/25')} />
-                  {level ? LEVEL_TEXT[level] : '无评分'}
-                </span>
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-3 border-y border-[#EAE7DF] text-[11px]">
-              {[
-                ['疲劳概率', pct(fatigue, 0)],
-                ['阶段', STAGES.find((x) => x.key === stage)?.text ?? '—'],
-                ['左右对称', num(features?.symmetryIndex, 2)]
-              ].map(([k, v]) => (
-                <div key={k} className="border-l border-[#EAE7DF] py-1.5 pl-2 first:border-l-0 first:pl-0">
-                  <p className="text-ink/45">{k}</p>
-                  <p className="mt-0.5 text-[13px] tabular-nums text-ink">{v}</p>
-                </div>
-              ))}
-            </div>
-          </section>
+      <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+        {/* ---------------- stage */}
+        <div ref={stageRef} onMouseMove={onStageMove} className="ov-stage relative min-h-[600px] overflow-hidden rounded-[24px] bg-[#0B2523] xl:min-h-0">
+          <div className="ov-stage-bg absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_48%,rgba(80,185,175,0.30),transparent_70%),linear-gradient(160deg,#164A45_0%,#0E302D_50%,#091E1C_100%)]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img data-depth="0.35" src="/site/bg/triangles.png" alt="" aria-hidden className="pointer-events-none absolute -inset-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] object-cover opacity-[0.07] mix-blend-screen invert" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+          <div aria-hidden className="pointer-events-none absolute inset-0 shadow-[inset_0_0_160px_rgba(0,0,0,0.45)]" />
 
-          <section>
-            <Eyebrow n="1.1" title="因子分解" meta="归一化 × 权重" />
-            <ul className="space-y-2">
-              {(factors.length ? factors : []).map((f) => (
-                <li key={f.name} className="text-[11px]">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-ink/65">{RISK_FACTOR_TEXT[f.name] ?? f.name}</span>
-                    <span className="shrink-0 tabular-nums text-ink/45">
-                      {num((f.normalized ?? 0) * 100, 0)} <span className="text-ink/30">× {num(f.weight, 2)}</span>
-                    </span>
-                  </div>
-                  <div className="mt-1">
-                    <Meter value={(f.normalized ?? 0) * 100} color={(f.normalized ?? 0) >= 0.6 ? 'bg-[#B8625C]' : 'bg-teal'} />
-                  </div>
-                </li>
-              ))}
-              {!factors.length && <li className="text-[11px] text-ink/35">还没有风险因子</li>}
-            </ul>
-          </section>
-
-          {!!rn?.reasons?.length && (
-            <section className="[@media(min-width:1280px)_and_(max-height:860px)]:hidden">
-              <Eyebrow n="1.2" title="判断依据" />
-              <ul className="space-y-1 text-[11px] leading-snug text-ink/65">
-                {rn.reasons.slice(0, 3).map((r) => (
-                  <li key={r} className="flex gap-2">
-                    <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-teal" />
-                    {r}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {isLive && onSocket && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-12 h-[15%] opacity-60">
+              <SignalRibbon getWaveform={live.getWaveform} />
+            </div>
           )}
 
-          <section>
-            <Eyebrow n="1.3" title="疲劳阶段分布" meta={stageTotal ? `${stageTotal} 个窗口` : undefined} />
-            <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#ECE9E1]">
-              {STAGES.map((st, i) => (stageCount[i] ? <span key={st.key} className="h-full transition-[width] duration-700" style={{ width: `${(stageCount[i] / stageTotal) * 100}%`, background: st.color }} /> : null))}
-            </div>
-            <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
-              {STAGES.map((st, i) => (
-                <li key={st.key} className={clsx('flex items-center gap-1.5', stage === st.key ? 'text-ink' : 'text-ink/50')}>
-                  <span className={clsx('h-1.5 w-1.5 rounded-full', stage === st.key && 'ring-2 ring-offset-1')} style={{ background: st.color, ['--tw-ring-color' as string]: st.color }} />
-                  <span className="flex-1">{st.text}</span>
-                  <span className="tabular-nums text-ink/40">{stageTotal ? `${Math.round((stageCount[i] / stageTotal) * 100)}%` : '—'}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="mt-auto border-t border-[#EAE7DF] pt-2 text-[11px] text-ink/50">
-            <div className="flex justify-between">
-              <span>模型</span>
-              <span className="tabular-nums text-ink/70">{(analysis.data?.modelVersion ?? s?.productionModel) || '—'}</span>
-            </div>
-            <div className="mt-1 flex justify-between">
-              <span>置信度 · 推理延迟</span>
-              <span className="tabular-nums text-ink/70">
-                {pct(analysis.data?.confidence, 0)} · {latency !== null ? `${Math.round(latency)} ms` : '—'}
-              </span>
-            </div>
-          </section>
-        </aside>
-
-        {/* ---------------- centre stage */}
-        <div
-          ref={stageRef}
-          onMouseMove={onStageMove}
-          className="relative order-first min-h-[560px] overflow-hidden rounded-[20px] xl:order-none xl:min-h-0"
-        >
-          <div className="ov-stage-bg absolute inset-0 animate-gradient bg-[length:160%_160%] bg-[linear-gradient(150deg,#C3E59A_0%,#8FD3B4_30%,#50B9AF_62%,#3E9E96_100%)]" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-depth="0.4" src="/site/bg/triangles.png" alt="" aria-hidden className="pointer-events-none absolute -inset-8 h-[calc(100%+4rem)] w-[calc(100%+4rem)] object-cover opacity-60" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-depth="1" src="/site/bg/bolha1.png" alt="" aria-hidden className="pointer-events-none absolute -left-24 -top-20 w-[360px] animate-breathing opacity-50 blur-sm" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-depth="-0.7" src="/site/bg/bolha1.png" alt="" aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 w-[300px] animate-breathing opacity-40 blur-sm" />
-
-          {/* corner marks */}
-          {['left-3 top-3 border-l border-t', 'right-3 top-3 border-r border-t', 'left-3 bottom-3 border-l border-b', 'right-3 bottom-3 border-r border-b'].map((p) => (
-            <span key={p} aria-hidden className={clsx('pointer-events-none absolute h-4 w-4 border-white/70', p)} />
-          ))}
-          <p className="pointer-events-none absolute left-6 top-5 text-[10px] tracking-[0.2em] text-white/75">FIG. 01 · 背面 · POSTERIOR VIEW</p>
-          <p className="pointer-events-none absolute right-6 top-5 hidden text-right min-[1400px]:block text-[10px] tracking-[0.2em] text-white/75 tabular-nums">
-            sEMG {target?.samplingRate ?? '—'} Hz · {target?.channels?.length ?? 12} CH
-          </p>
-
-          <div className="absolute inset-x-2 bottom-8 top-10">
+          <div className="absolute bottom-4 left-[10%] right-4 top-6 2xl:left-4">
             <OverviewFigure score={shown} fatigue={isNum(fatigue) ? fatigue : null} level={level} live={isLive} quality={sqi} channelFeatures={onSocket ? live.channelFeatures : null} />
           </div>
 
-          <div className={clsx('site pointer-events-none absolute bottom-5 left-6 w-[120px] bg-transparent', !isLive && 'pp-idle')}>
-            <ParticlePatch className="h-auto w-full" />
-            <p className="font-hmos mt-0.5 text-[10px] tracking-[0.12em] text-white/75">柔性贴片 · 2 × 6</p>
+          {/* hero number */}
+          <div className="ov-hero pointer-events-none absolute left-8 top-7 text-white">
+            <p className="text-[11px] tracking-[0.24em] text-[#94D4C6]/80">疲劳风险</p>
+            <p className={clsx('mt-1 text-[92px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-[#F6C9C3]' : 'text-white')}>{shown ?? '—'}</p>
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-white/80">
+              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-[#E07A70]/25 text-[#F6C9C3]' : 'bg-[#50B9AF]/25 text-[#CFEBE5]')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
+              {stageText !== '—' && stageText !== (level ? LEVEL_TEXT[level] : '') && <span className="text-white/60">{stageText}</span>}
+            </p>
+            <div className="mt-5 flex gap-6 text-[11px] text-[#94D4C6]/75">
+              <span>
+                <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-white" />
+                风险
+              </span>
+              <span>
+                <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-[#A6DB50]" />
+                疲劳概率 <span className="tabular-nums text-white">{pct(fatigue, 0)}</span>
+              </span>
+            </div>
           </div>
-          <p className="pointer-events-none absolute bottom-5 right-6 text-right text-[10px] leading-relaxed tracking-[0.1em] text-white/75 tabular-nums">
-            {isLive ? '● LIVE' : '○ IDLE'} · {isNum(elapsed) ? clock(elapsed) : '—'}
-            <br />
-            SQI {num(sqi?.sqi, 0)} · {sqi?.goodChannels ?? '—'}/{sqi?.totalChannels ?? 12} 良好
+
+          <div className="pointer-events-none absolute right-8 top-7 text-right">
+            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-[#94D4C6]/80">
+              {isLive && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#A6DB50]" />}
+              {isLive ? 'LIVE' : 'IDLE'}
+            </p>
+            <p className="mt-1 text-[26px] font-extralight tabular-nums tracking-tight text-white">{isNum(elapsed) ? clock(elapsed) : '—'}</p>
+          </div>
+
+          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-[#94D4C6]/70">
+            L4–L5 · 12 CH · {target?.samplingRate ?? '—'} Hz
+          </p>
+          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-[#94D4C6]/70">
+            SQI <span className="text-white">{num(sqi?.sqi, 0)}</span>
           </p>
         </div>
 
         {/* ---------------- right */}
-        <aside className="ov-panel flex min-h-0 flex-col gap-4 overflow-hidden">
+        <aside className="ov-panel flex min-h-0 flex-col gap-5 overflow-hidden">
           <section>
-            <Eyebrow n="02" title="风险演变" meta={riskSeries.length ? `${riskSeries.length} 点 · 峰值 ${Math.round(Math.max(...riskSeries))}` : undefined} />
-            <Spark series={[thin(riskSeries, 140)]} colors={[level === 'HIGH' ? '#B8625C' : '#50B9AF']} height={58} bands={[30, 60]} range={[0, 100]} />
-            <div className="mt-1 flex justify-between text-[10px] tabular-nums text-ink/35">
-              <span>开始</span>
-              <span>30 · 60 阈值</span>
-              <span>现在</span>
-            </div>
+            <Eyebrow title="风险演变" meta={riskSeries.length ? `峰值 ${Math.round(Math.max(...riskSeries))}` : undefined} />
+            <Spark series={[thin(riskSeries, 140)]} colors={[level === 'HIGH' ? '#B8625C' : '#50B9AF']} height={64} bands={[30, 60]} range={[0, 100]} />
           </section>
 
           <section>
-            <Eyebrow n="03" title="中值频率 MDF" meta={changeOf(mdfL) !== null ? `较开始 ${num(changeOf([...mdfL].map((v, i) => (v + (mdfR[i] ?? v)) / 2)), 1)}%` : undefined} />
-            <Spark series={[thin(mdfL, 140), thin(mdfR, 140)]} colors={['#50B9AF', '#2F7F78']} height={44} />
-            <div className="mt-1 flex gap-4 text-[11px] tabular-nums text-ink/55">
-              <span className="flex items-center gap-1.5"><span className="h-px w-3 bg-teal" />左 {num(features?.mdfLeft, 1)} Hz</span>
-              <span className="flex items-center gap-1.5"><span className="h-px w-3 bg-[#2F7F78]" />右 {num(features?.mdfRight, 1)} Hz</span>
-            </div>
-          </section>
-
-          <section>
-            <Eyebrow n="04" title="均方根幅值 RMS" meta={changeOf(rmsL) !== null ? `较开始 ${num(changeOf(rmsL), 1)}%` : undefined} />
-            <Spark series={[thin(rmsL, 140), thin(rmsR, 140)]} colors={['#50B9AF', '#2F7F78']} height={44} />
-            <div className="mt-1 flex gap-4 text-[11px] tabular-nums text-ink/55">
-              <span className="flex items-center gap-1.5"><span className="h-px w-3 bg-teal" />左 {num(isNum(features?.rmsLeft) ? features!.rmsLeft! * 1000 : null)} µV</span>
-              <span className="flex items-center gap-1.5"><span className="h-px w-3 bg-[#2F7F78]" />右 {num(isNum(features?.rmsRight) ? features!.rmsRight! * 1000 : null)} µV</span>
-            </div>
-          </section>
-
-          <section>
-            <Eyebrow n="05" title="电极信号质量" meta={sqi?.level ? `${sqi.level} · 工频 ${num(sqi.powerlineNoise, 2)}` : undefined} />
-            <div className="grid grid-cols-6 gap-1">
-              {(['CH1', 'CH2', 'CH3', 'CH7', 'CH8', 'CH9', 'CH4', 'CH5', 'CH6', 'CH10', 'CH11', 'CH12'] as const).map((ch) => {
-                const v = sqi?.perChannel?.[ch]?.sqi
-                return (
-                  <div key={ch} title={`${ch} · SQI ${num(v, 1)}`} className={clsx('rounded-[4px] px-1 py-1 text-center transition-colors', !isNum(v) ? 'bg-[#ECE9E1] text-ink/35' : v >= 70 ? 'bg-[#E3F1EE] text-[#2F7F78]' : v >= 40 ? 'bg-[#F1EFE8] text-ink/60' : 'bg-[#F4E3E1] text-[#9E4A44]')}>
-                    <p className="text-[9px] leading-none opacity-70">{ch}</p>
-                    <p className="mt-0.5 text-[12px] leading-none tabular-nums">{isNum(v) ? Math.round(v) : '—'}</p>
+            <Eyebrow title="风险因子" />
+            <ul className="space-y-2.5">
+              {factors.map((f) => (
+                <li key={f.name} className="text-[12px]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-ink/65">{RISK_FACTOR_TEXT[f.name] ?? f.name}</span>
+                    <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>
                   </div>
-                )
-              })}
+                  <div className="mt-1.5">
+                    <Meter value={(f.normalized ?? 0) * 100} color={(f.normalized ?? 0) >= 0.6 ? 'bg-[#B8625C]' : 'bg-teal'} />
+                  </div>
+                </li>
+              ))}
+              {!factors.length && <li className="text-[12px] text-ink/35">还没有风险因子</li>}
+            </ul>
+          </section>
+
+          <section>
+            <Eyebrow title="疲劳阶段" meta={stageTotal ? `${stageTotal} 个窗口` : undefined} />
+            <div className="flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-[#ECE9E1]">
+              {STAGES.map((st, i) => (stageCount[i] ? <span key={st.key} className="h-full transition-[width] duration-700" style={{ width: `${(stageCount[i] / stageTotal) * 100}%`, background: st.color }} /> : null))}
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-ink/45 [@media(min-width:1280px)_and_(max-height:820px)]:hidden">
-              <span>基线漂移 {num(sqi?.baselineDrift, 2)}</span>
-              <span className={clsx(sqi?.motionArtifact && 'text-[#9E4A44]')}>运动伪迹 {sqi?.motionArtifact ? '有' : '无'}</span>
-              <span className={clsx(sqi?.saturation && 'text-[#9E4A44]')}>饱和 {sqi?.saturation ? '有' : '无'}</span>
+            <ul className="mt-2.5 grid grid-cols-3 gap-y-1.5 text-[11px]">
+              {STAGES.map((st, i) => (
+                <li key={st.key} className={clsx('flex items-center gap-1.5', stage === st.key ? 'font-medium text-ink' : 'text-ink/45')}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: st.color }} />
+                  {st.text}
+                  {stage === st.key && stageTotal > 0 && <span className="tabular-nums">{Math.round((stageCount[i] / stageTotal) * 100)}%</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <Eyebrow title="肌电趋势" meta={changeOf(mdfL) !== null ? `MDF ${num(changeOf(mdfL), 0)}%` : undefined} />
+            <Spark series={[thin(mdfL, 140), thin(mdfR, 140)]} colors={['#50B9AF', '#2F7F78']} height={36} />
+            <div className="mb-2.5 mt-1 flex justify-between text-[11px] tabular-nums text-ink/50">
+              <span>MDF</span>
+              <span>
+                左 <span className="text-ink/80">{num(features?.mdfLeft, 0)}</span> · 右 <span className="text-ink/80">{num(features?.mdfRight, 0)}</span> Hz
+              </span>
+            </div>
+            <Spark series={[thin(rmsL, 140), thin(rmsR, 140)]} colors={['#50B9AF', '#2F7F78']} height={36} />
+            <div className="mt-1 flex justify-between text-[11px] tabular-nums text-ink/50">
+              <span>RMS</span>
+              <span>
+                左 <span className="text-ink/80">{num(isNum(features?.rmsLeft) ? features!.rmsLeft! * 1000 : null)}</span> · 右{' '}
+                <span className="text-ink/80">{num(isNum(features?.rmsRight) ? features!.rmsRight! * 1000 : null)}</span> µV
+              </span>
             </div>
           </section>
 
-          <section className="mt-auto border-t border-[#EAE7DF] pt-2 text-[11px] text-ink/50">
-            <div className="flex justify-between">
-              <span>个体基线</span>
-              {c?.hasBaseline ? (
-                <span className="tabular-nums text-ink/70">
-                  MDF {num(c.mdfChangePercent, 1)}% · RMS {num(c.rmsChangePercent, 1)}%
-                </span>
-              ) : (
-                <Link href="/baseline" className="text-teal transition-colors hover:text-[#2F7F78]">
-                  未建立 · 去建立 →
-                </Link>
-              )}
-            </div>
-            {deviceList.slice(0, 1).map((d) => (
-              <div key={d.deviceId} className="mt-1 flex justify-between">
-                <span className="truncate">{d.name ?? d.deviceCode}</span>
-                <span className="shrink-0 tabular-nums text-ink/70">
-                  {d.status === 'ONLINE' ? '在线' : '离线'} · {d.firmwareVersion ?? '—'} · {isNum(d.battery) ? `${d.battery}%` : '电量 —'}
-                </span>
-              </div>
-            ))}
+          <section className="min-w-0 [@media(min-width:1280px)_and_(max-height:840px)]:hidden">
+            <Eyebrow title="风险提醒" meta={evList.length ? `${evList.length} 次` : undefined} />
+            <ul className="text-[12px]">
+              {evList.slice(0, 3).map((e) => (
+                <li key={e.riskEventId} className="flex items-baseline gap-2.5 border-b border-[#EAE7DF] py-1.5 last:border-b-0">
+                  <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (e.riskLevel ?? e.level) === 'HIGH' ? 'bg-[#B8625C]' : 'bg-teal')} />
+                  <span className="shrink-0 tabular-nums text-ink/40">{isNum(e.elapsedSecond) ? clock(e.elapsedSecond) : timeOf(e.timestamp)}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink/70">{e.title ?? e.message ?? e.code}</span>
+                </li>
+              ))}
+              {!evList.length && <li className="py-1 text-ink/35">还没有提醒</li>}
+            </ul>
           </section>
         </aside>
       </div>
 
       {/* ============================================================ bottom strip */}
-      <div className="ov-panel grid gap-6 border-t border-[#EAE7DF] pt-3 md:grid-cols-2 xl:grid-cols-[1fr_1.3fr_1.4fr_1.2fr]">
+      <div className="ov-panel grid items-end gap-x-8 gap-y-4 border-t border-[#EAE7DF] pt-3 md:grid-cols-2 xl:grid-cols-[2.3fr_0.6fr_1fr_1fr]">
+        <div className="grid grid-cols-2 gap-y-3 sm:grid-cols-4">
+          <Kpi label="已持续" value={isNum(elapsed) ? clock(elapsed) : '—'} />
+          <Kpi label="高风险时长" value={isNum(sum?.highRiskDurationSeconds) ? clock(sum?.highRiskDurationSeconds) : '—'} tone={sum?.highRiskDurationSeconds ? 'risk' : undefined} />
+          <Kpi label="平均风险" value={isNum(sum?.averageRisk) ? Math.round(sum!.averageRisk!) : '—'} />
+          <Kpi label="今日提醒" value={s ? s.todayHighRiskEvents ?? 0 : '—'} unit="次" tone={s?.todayHighRiskEvents ? 'risk' : undefined} />
+        </div>
+
         <section>
-          <Eyebrow n="07" title="近 7 天" meta="当天最高风险" />
-          <div className="flex h-[52px] items-end gap-1.5">
-            {week.map(({ d, n, max }, i) => {
+          <Eyebrow title="近 7 天" />
+          <div className="flex h-[30px] items-end gap-1.5">
+            {week.map(({ d, n, max }) => {
               const lv = riskLevelOf(null, max)
               return (
-                <div key={dayKeyOf(d)} className="group flex h-full flex-1 flex-col items-center justify-end" title={`${d.getMonth() + 1}/${d.getDate()} · ${n} 次${max !== null ? ` · 最高 ${Math.round(max)}` : ''}`}>
-                  <span className={clsx('w-full rounded-t-[2px] transition-[height,opacity] duration-700 group-hover:opacity-75', max !== null ? (lv ? RISK_DOT[lv] : 'bg-ink/25') : 'bg-[#EFECE4]')} style={{ height: max !== null ? Math.max(4, (max / 100) * 40) : 4 }} />
-                  <span className={clsx('mt-1 text-[9px] tabular-nums', i === 6 ? 'text-ink' : 'text-ink/35')}>{i === 6 ? '今' : d.getDate()}</span>
-                </div>
+                <span
+                  key={dayKeyOf(d)}
+                  title={`${d.getMonth() + 1}/${d.getDate()} · ${n} 次${max !== null ? ` · 最高 ${Math.round(max)}` : ''}`}
+                  className={clsx('flex-1 rounded-[2px] transition-[height] duration-700', max !== null ? (lv ? RISK_DOT[lv] : 'bg-ink/25') : 'bg-[#EFECE4]')}
+                  style={{ height: max !== null ? Math.max(4, (max / 100) * 30) : 3 }}
+                />
               )
             })}
           </div>
         </section>
 
         <section>
-          <Eyebrow n="08" title="今日 24 小时" meta={`${todays.length} 次 · ${clock(todaySeconds)}`} />
-          <div className="relative mt-4 h-5">
+          <Eyebrow title="今日" meta={`${todays.length} 次 · ${clock(todaySeconds)}`} />
+          <div className="relative h-[30px]">
             <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-[#E4E0D6]" />
             {[0, 6, 12, 18, 24].map((h) => (
-              <span key={h} aria-hidden className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-ink/20" style={{ left: `${(h / 24) * 100}%` }} />
+              <span key={h} aria-hidden className="absolute top-1/2 h-1.5 w-px -translate-y-1/2 bg-ink/20" style={{ left: `${(h / 24) * 100}%` }} />
             ))}
             {todays.map((x) => {
               const st = Date.parse(x.startTime || x.createdAt || '')
               const end = x.status === 'RUNNING' ? now : st + (x.durationSeconds ?? 0) * 1000
               const lv = riskLevelOf(null, x.latestRiskScore)
               return (
-                <Link key={x.sessionId} href={sessionHref(x)} title={`${sessionName(x)} · ${timeOf(st)}`} className={clsx('absolute top-1/2 h-2.5 min-w-[5px] -translate-y-1/2 rounded-full transition-opacity hover:opacity-70', lv ? RISK_DOT[lv] : 'bg-ink/25', x.status === 'RUNNING' && 'animate-pulse-dot')} style={{ left: `${pos(st)}%`, width: `${Math.max(pos(end) - pos(st), 0.4)}%` }} />
+                <Link key={x.sessionId} href={sessionHref(x)} title={`${sessionName(x)} · ${timeOf(st)}`} className={clsx('absolute top-1/2 h-2 min-w-[5px] -translate-y-1/2 rounded-full transition-opacity hover:opacity-70', lv ? RISK_DOT[lv] : 'bg-ink/25')} style={{ left: `${pos(st)}%`, width: `${Math.max(pos(end) - pos(st), 0.4)}%` }} />
               )
             })}
-            <span aria-hidden className="absolute -top-1 bottom-[-4px] w-px bg-ink/60" style={{ left: `${pos(now)}%` }} />
-          </div>
-          <div className="mt-1 flex justify-between text-[9px] tabular-nums text-ink/35">
-            {['0', '6', '12', '18', '24'].map((h) => (
-              <span key={h}>{h}</span>
-            ))}
+            <span aria-hidden className="absolute inset-y-1 w-px bg-ink/60" style={{ left: `${pos(now)}%` }} />
           </div>
         </section>
 
         <section className="min-w-0">
-          <Eyebrow n="09" title="风险提醒" meta={evList.length ? `${evList.length} 次` : undefined} />
-          <ul className="text-[11px]">
-            {evList.slice(0, 3).map((e) => (
-              <li key={e.riskEventId} className="flex items-baseline gap-2 border-b border-[#EAE7DF] py-1 last:border-b-0">
-                <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (e.riskLevel ?? e.level) === 'HIGH' ? 'bg-[#B8625C]' : 'bg-teal')} />
-                <span className="w-[52px] shrink-0 tabular-nums text-ink/40">{isNum(e.elapsedSecond) ? clock(e.elapsedSecond) : timeOf(e.timestamp)}</span>
-                <span className="min-w-0 flex-1 truncate text-ink/70">{e.title ?? e.message ?? e.code}</span>
-                <span className="shrink-0 tabular-nums text-ink/50">{isNum(e.riskScore) ? Math.round(e.riskScore) : ''}</span>
-              </li>
-            ))}
-            {!evList.length && <li className="py-1 text-ink/35">还没有提醒</li>}
-          </ul>
-        </section>
-
-        <section className="min-w-0">
-          <Eyebrow n="10" title="干预与待办" meta={ivList.length ? `完成 ${ivList.filter((x) => x.status === 'COMPLETED').length}/${ivList.length}` : undefined} />
-          <ul className="text-[11px]">
-            {[
-              ...todos.map((t) => ({ key: t.text, text: t.text, href: t.href, dot: t.alert ? 'bg-[#B8625C]' : 'bg-ink/30' })),
-              ...ivList.slice(0, Math.max(0, 3 - todos.length)).map((x) => ({
-                key: x.interventionId,
-                text: `${x.title} · ${x.status === 'COMPLETED' ? '已完成' : x.status === 'SUGGESTED' ? '建议' : '进行中'}`,
-                href: target ? `${sessionHref(target)}` : '/history',
-                dot: x.status === 'COMPLETED' ? 'bg-teal' : 'bg-[#A6DB50]'
-              }))
-            ].map((t) => (
-              <li key={t.key} className="border-b border-[#EAE7DF] last:border-b-0">
-                <Link href={t.href} className="group flex items-center gap-2 py-1 text-ink/70 transition-colors hover:text-ink">
-                  <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', t.dot)} />
-                  <span className="min-w-0 flex-1 truncate">{t.text}</span>
-                  <span className="text-ink/25 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-teal">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Eyebrow title="待办" />
+          {(() => {
+            const first = todos[0] ?? (ivList.find((x) => x.status !== 'COMPLETED') ? { text: ivList.find((x) => x.status !== 'COMPLETED')!.title, href: target ? sessionHref(target) : '/history', alert: false } : null)
+            return first ? (
+              <Link href={first.href} className="group flex h-[30px] items-center gap-2 text-[12px] text-ink/70 transition-colors hover:text-ink">
+                <span className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', first.alert ? 'bg-[#B8625C]' : 'bg-teal')} />
+                <span className="min-w-0 flex-1 truncate">{first.text}</span>
+                <span className="text-ink/30 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-teal">→</span>
+              </Link>
+            ) : (
+              <p className="flex h-[30px] items-center text-[12px] text-ink/35">都处理好了</p>
+            )
+          })()}
         </section>
       </div>
-      <p className="-mt-1 text-[10px] text-ink/35">{DISCLAIMER}</p>
+      <p className="-mt-1 text-[10px] text-ink/30">{DISCLAIMER}</p>
     </div>
   )
 }
