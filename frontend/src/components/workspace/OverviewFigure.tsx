@@ -9,7 +9,7 @@
 // =============================================================================
 import { useId, useRef, useState } from 'react'
 import type { ChannelFeatures, ChannelType, RiskLevel, SignalQuality } from '@/lib/types'
-import { BODY_MUSCLES, BODY_OUTLINE } from '@/components/site/bodyBack'
+import { BODY_OUTLINE } from '@/components/site/bodyBack'
 
 export const VB = { x: 434, y: -70, w: 1300, h: 1450 }
 const SPINE_X = 1083.5
@@ -23,7 +23,13 @@ const LABEL_Y0 = 404
 const LABEL_DY = 86
 const BOX = { left: 466, right: 1424 }
 
-const LUMBAR: Record<RiskLevel, string> = { LOW: '#CFEBE5', MEDIUM: '#2F7F78', HIGH: '#B8625C' }
+const LUMBAR_TINT: Record<RiskLevel, number> = { LOW: 0, MEDIUM: 0.45, HIGH: 1 }
+/** placement of the painted plates, fitted to the outline (body: 97–1351 tall, lower back 487–639) */
+const BODY_IMG = { x: 693, y: 82.3, width: 780.9, height: 1335.5 }
+const SPINE_IMG = { x: 995.3, y: 401, width: 176.5, height: 353 }
+/** atlas call-outs in the empty lower corners of the plate */
+const SPEC = { x: 452, y: 1020, width: 400, height: 178 }
+const LENS = { cx: 1568, cy: 1130, r: 118 }
 
 const rad = (d: number) => (d * Math.PI) / 180
 const polar = (r: number, a: number): [number, number] => [G.cx + r * Math.cos(rad(a)), G.cy + r * Math.sin(rad(a))]
@@ -126,6 +132,8 @@ export default function OverviewFigure({
   const [hover, setHover] = useState<number | null>(null)
   const [cursor, setCursor] = useState<[number, number] | null>(null)
   const high = level === 'HIGH'
+  const xray =
+    hover !== null || (cursor !== null && Math.abs(cursor[0] - SPINE_X) < 130 && cursor[1] > SPINE_IMG.y && cursor[1] < SPINE_IMG.y + SPINE_IMG.height)
 
   const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const svg = svgRef.current
@@ -155,6 +163,14 @@ export default function OverviewFigure({
           <stop offset="0.85" stopColor="#FFFFFF" stopOpacity="0.55" />
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
+        <radialGradient id={`xray${uid}`}>
+          <stop offset="0" stopColor="#2F7F78" stopOpacity="0.55" />
+          <stop offset="0.7" stopColor="#2F7F78" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#2F7F78" stopOpacity="0" />
+        </radialGradient>
+        <pattern id={`fibre${uid}`} patternUnits="userSpaceOnUse" x={LENS.cx - LENS.r} y={LENS.cy - LENS.r} width={LENS.r * 2} height={LENS.r * 2}>
+          <image href="/myoguard/muscle-fiber.webp" width={LENS.r * 2} height={LENS.r * 2} preserveAspectRatio="xMidYMid slice" />
+        </pattern>
         <clipPath id={`body${uid}`}>
           <path d={BODY_OUTLINE} />
         </clipPath>
@@ -162,7 +178,7 @@ export default function OverviewFigure({
 
       {/* ---------------- gauge */}
       <g className="ov-gauge">
-        <circle cx={G.cx} cy={G.cy} r={G.r} fill="none" stroke="#FFFFFF" strokeOpacity={0.22} strokeWidth={1.5} />
+        <circle cx={G.cx} cy={G.cy} r={G.r} fill="none" stroke="#2F7F78" strokeOpacity={0.12} strokeWidth={1.5} />
         {Array.from({ length: 101 }, (_, v) => {
           const a = angleOf(v)
           const major = v % 10 === 0
@@ -176,7 +192,7 @@ export default function OverviewFigure({
               y1={y0}
               x2={x1}
               y2={y1}
-              stroke={on ? (high && v >= 60 ? '#F6D5D1' : '#FFFFFF') : '#FFFFFF'}
+              stroke={on ? (high && v >= 60 ? '#B8625C' : '#2F7F78') : '#2F7F78'}
               strokeOpacity={on ? 1 : major ? 0.5 : 0.25}
               strokeWidth={major ? 2.5 : 1.5}
             />
@@ -185,41 +201,51 @@ export default function OverviewFigure({
         {[0, 50, 100].map((v) => {
           const [x, y] = polar(G.r + 34, angleOf(v))
           return (
-            <text key={v} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={26} fill="#FFFFFF" fillOpacity={0.75} className="tabular-nums">
+            <text key={v} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={26} fill="#1F2A28" fillOpacity={0.45} className="tabular-nums">
               {v}
             </text>
           )
         })}
-        <path d={arc(G.r - 56, G.a0, G.a1)} fill="none" stroke="#FFFFFF" strokeOpacity={0.2} strokeWidth={6} strokeLinecap="round" />
+        <path d={arc(G.r - 56, G.a0, G.a1)} fill="none" stroke="#2F7F78" strokeOpacity={0.1} strokeWidth={6} strokeLinecap="round" />
         {score !== null && (
           <>
-            <path d={arc(G.r + 10, G.a0, Math.max(G.a0 + 0.01, scoreA))} fill="none" stroke={high ? '#F6D5D1' : '#FFFFFF'} strokeWidth={5} strokeLinecap="round" />
+            <path d={arc(G.r + 10, G.a0, Math.max(G.a0 + 0.01, scoreA))} fill="none" stroke={high ? '#B8625C' : '#2F7F78'} strokeWidth={5} strokeLinecap="round" />
             <g transform={`rotate(${scoreA + 90} ${G.cx} ${G.cy})`}>
-              <path d={`M${G.cx} ${G.cy - G.r - 18} l-9 -16 h18 z`} fill="#FFFFFF" />
+              <path d={`M${G.cx} ${G.cy - G.r - 18} l-9 -16 h18 z`} fill="#2F7F78" />
             </g>
           </>
         )}
         {fatigue !== null && <path d={arc(G.r - 56, G.a0, Math.max(G.a0 + 0.01, fatA))} fill="none" stroke="#A6DB50" strokeWidth={6} strokeLinecap="round" />}
       </g>
 
-      {/* ---------------- body */}
+      {/* ---------------- body: painted plate, the lumbar tint cross-fades with the risk level; the spine shows through
+          when the cursor reaches the lower back or a channel is hovered */}
       <g className="ov-body">
-        <path d={BODY_OUTLINE} fill="#FFFFFF" />
-        {Object.entries(BODY_MUSCLES).map(([slug, parts]) =>
-          [...parts.common, ...parts.left, ...parts.right].map((d, i) => (
-            <path
-              key={`${slug}-${i}`}
-              d={d}
-              fill={slug === 'lower-back' ? (level ? LUMBAR[level] : '#CFEBE5') : slug === 'hair' ? '#94D4C6' : '#FFFFFF'}
-              stroke="#CFEBE5"
-              strokeWidth={2}
-              style={{ transition: 'fill 600ms ease' }}
-            />
-          ))
-        )}
-        {Array.from({ length: 10 }, (_, i) => (
-          <circle key={i} cx={SPINE_X} cy={332 + i * 22} r={3.5} fill="#94D4C6" />
-        ))}
+        <image href="/myoguard/body-back-calm.webp" {...BODY_IMG} preserveAspectRatio="none" />
+        <image
+          href="/myoguard/body-back.webp"
+          {...BODY_IMG}
+          preserveAspectRatio="none"
+          opacity={level ? LUMBAR_TINT[level] : 0}
+          style={{ transition: 'opacity 600ms ease' }}
+        />
+        <ellipse
+          cx={SPINE_X}
+          cy={SPINE_IMG.y + SPINE_IMG.height * 0.48}
+          rx={SPINE_IMG.width * 0.75}
+          ry={SPINE_IMG.height * 0.56}
+          fill={`url(#xray${uid})`}
+          clipPath={`url(#body${uid})`}
+          opacity={xray ? 1 : 0}
+          style={{ transition: 'opacity 450ms ease' }}
+        />
+        <image
+          href="/myoguard/lumbar-spine.webp"
+          {...SPINE_IMG}
+          preserveAspectRatio="none"
+          opacity={xray ? 0.94 : 0.14}
+          style={{ transition: 'opacity 450ms ease' }}
+        />
         {live && (
           <g clipPath={`url(#body${uid})`}>
             <rect x={VB.x} width={VB.w} height={160} fill={`url(#scan${uid})`}>
@@ -230,21 +256,21 @@ export default function OverviewFigure({
       </g>
 
       {/* ---------------- patch + lens */}
-      <g className="ov-patch">
+      <g className="ov-patch" opacity={xray && hover === null ? 0.35 : 1} style={{ transition: 'opacity 450ms ease' }}>
         <circle
           cx={PATCH_C.x}
           cy={PATCH_C.y}
           r={92}
           fill="none"
-          stroke="#FFFFFF"
+          stroke="#2F7F78"
           strokeWidth={2}
           strokeDasharray="2 10"
           className="animate-[spin_40s_linear_infinite]"
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
         />
-        <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke="#FFFFFF" strokeOpacity={0.5} strokeWidth={1.5} />
+        <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke="#2F7F78" strokeOpacity={0.5} strokeWidth={1.5} />
         {live && (
-          <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke="#FFFFFF" strokeWidth={2}>
+          <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke="#2F7F78" strokeWidth={2}>
             <animate attributeName="r" from={60} to={130} dur="2.4s" repeatCount="indefinite" />
             <animate attributeName="stroke-opacity" from={0.8} to={0} dur="2.4s" repeatCount="indefinite" />
           </circle>
@@ -305,28 +331,28 @@ export default function OverviewFigure({
               className="ov-line"
               points={`${edge},${ly} ${elbow},${ly} ${ex},${ey}`}
               fill="none"
-              stroke="#FFFFFF"
+              stroke="#2F7F78"
               strokeOpacity={on ? 1 : 0.55}
               strokeWidth={on ? 2.5 : 1.25}
             />
-            <circle cx={edge} cy={ly} r={4} fill="#FFFFFF" />
+            <circle cx={edge} cy={ly} r={4} fill="#2F7F78" />
             <rect x={bx - 12} y={ly - 40} width={LABEL_W + 24} height={84} fill="transparent" />
-            <text x={bx} y={ly - 8} fontSize={30} fontWeight={500} fill="#FFFFFF" fillOpacity={0.85}>
+            <text x={bx} y={ly - 8} fontSize={30} fontWeight={500} fill="#1F2A28" fillOpacity={0.85}>
               {ch}
             </text>
-            <text x={bx + LABEL_W} y={ly - 8} fontSize={44} fontWeight={300} fill="#FFFFFF" textAnchor="end" className="tabular-nums">
+            <text x={bx + LABEL_W} y={ly - 8} fontSize={44} fontWeight={300} fill="#1F2A28" textAnchor="end" className="tabular-nums">
               {typeof sqi === 'number' ? Math.round(sqi) : '—'}
             </text>
-            <text x={bx} y={ly + 22} fontSize={21} fill="#FFFFFF" fillOpacity={on ? 0.85 : 0} className="tabular-nums" style={{ transition: 'fill-opacity 200ms ease' }}>
+            <text x={bx} y={ly + 22} fontSize={21} fill="#1F2A28" fillOpacity={on ? 0.85 : 0} className="tabular-nums" style={{ transition: 'fill-opacity 200ms ease' }}>
               {sub}
             </text>
-            <rect x={bx} y={ly + 34} width={LABEL_W} height={4} fill="#FFFFFF" fillOpacity={0.25} />
+            <rect x={bx} y={ly + 34} width={LABEL_W} height={4} fill="#2F7F78" fillOpacity={0.1} />
             <rect
               x={bx}
               y={ly + 34}
               width={(LABEL_W * Math.max(0, Math.min(100, sqi ?? 0))) / 100}
               height={4}
-              fill={typeof sqi === 'number' && sqi < 40 ? '#F6D5D1' : '#FFFFFF'}
+              fill={typeof sqi === 'number' && sqi < 40 ? '#B8625C' : '#2F7F78'}
               style={{ transition: 'width 700ms ease' }}
             />
           </g>
@@ -334,14 +360,32 @@ export default function OverviewFigure({
       })}
 
 
+      {/* ---------------- atlas call-outs: the real electrode array and a magnified fibre field */}
+      <g className="ov-specimen" pointerEvents="none">
+        <path d={`M${SPEC.x + SPEC.width * 0.62} ${SPEC.y + 8} L${SPEC.x + SPEC.width * 0.62} ${SPEC.y - 70} L${PATCH.x} ${PATCH_C.y}`} fill="none" stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
+        <circle cx={PATCH.x} cy={PATCH_C.y} r={5} fill="#2F7F78" />
+        <image href="/myoguard/patch-array.webp" {...SPEC} preserveAspectRatio="xMidYMid meet" />
+        <text x={SPEC.x} y={SPEC.y + SPEC.height + 44} fontSize={22} fill="#1F2A28" fillOpacity={0.55}>
+          12 通道柔性电极阵列
+        </text>
+
+        <path d={`M${LENS.cx - LENS.r * 0.7} ${LENS.cy - LENS.r * 0.7} L${LENS.cx - LENS.r * 0.7} ${LENS.cy - LENS.r - 90} L${PATCH.x + PATCH.w + 18} ${PATCH.y - 30}`} fill="none" stroke={high ? '#B8625C' : '#2F7F78'} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
+        <circle cx={PATCH.x + PATCH.w + 18} cy={PATCH.y - 30} r={5} fill={high ? '#B8625C' : '#2F7F78'} />
+        <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r + 14} fill="#F4F2EB" stroke="#2F7F78" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="2 8" />
+        <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} fill={`url(#fibre${uid})`} stroke={high ? '#B8625C' : '#2F7F78'} strokeWidth={3} style={{ transition: 'stroke 600ms ease' }} />
+        <text x={LENS.cx} y={LENS.cy + LENS.r + 58} fontSize={22} textAnchor="middle" fill="#1F2A28" fillOpacity={0.55}>
+          竖脊肌纤维
+        </text>
+      </g>
+
       {/* ---------------- cursor crosshair */}
       {cursor && (
         <g pointerEvents="none">
-          <line x1={VB.x} x2={VB.x + VB.w} y1={cursor[1]} y2={cursor[1]} stroke="#FFFFFF" strokeOpacity={0.45} strokeWidth={1} />
-          <line y1={VB.y} y2={VB.y + VB.h} x1={cursor[0]} x2={cursor[0]} stroke="#FFFFFF" strokeOpacity={0.45} strokeWidth={1} />
-          <circle cx={cursor[0]} cy={cursor[1]} r={10} fill="none" stroke="#FFFFFF" strokeWidth={2} />
+          <line x1={VB.x} x2={VB.x + VB.w} y1={cursor[1]} y2={cursor[1]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
+          <line y1={VB.y} y2={VB.y + VB.h} x1={cursor[0]} x2={cursor[0]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
+          <circle cx={cursor[0]} cy={cursor[1]} r={10} fill="none" stroke="#2F7F78" strokeWidth={2} />
           <g transform={`translate(${Math.min(cursor[0] + 18, VB.x + VB.w - 390)} ${Math.max(cursor[1] - 18, VB.y + 30)})`}>
-            <text x={4} y={0} fontSize={24} fill="#FFFFFF" className="tabular-nums">
+            <text x={4} y={0} fontSize={24} fill="#1F2A28" className="tabular-nums">
               {regionAt(cursor[1])}
             </text>
           </g>

@@ -183,7 +183,7 @@ function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
       cut.forEach((pts) => pts.forEach(([, v]) => (peak = Math.max(peak, Math.abs(v)))))
       cut.forEach((pts, ci) => {
         if (pts.length < 2) return
-        g.strokeStyle = /^CH([7-9]|1[0-2])$/.test(keys[ci]) ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.38)'
+        g.strokeStyle = /^CH([7-9]|1[0-2])$/.test(keys[ci]) ? 'rgba(47,127,120,0.18)' : 'rgba(47,127,120,0.26)'
         g.lineWidth = 1
         g.beginPath()
         const x0 = (n - pts.length) / (n - 1)
@@ -202,9 +202,6 @@ function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
   }, [])
   return <canvas ref={ref} aria-hidden className="h-full w-full [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)]" />
 }
-
-const GRAIN =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")"
 
 const dayKeyOf = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 
@@ -378,12 +375,10 @@ export default function HomePage() {
       {/* ============================================================ main */}
       <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         {/* ---------------- stage */}
-        <div ref={stageRef} onMouseMove={onStageMove} className="ov-stage relative min-h-[600px] overflow-hidden rounded-[24px] bg-[#50B9AF] xl:min-h-0">
-          <div className="ov-stage-bg absolute inset-0 animate-gradient bg-[length:160%_160%] bg-[linear-gradient(150deg,#C3E59A_0%,#8FD3B4_30%,#50B9AF_62%,#3E9E96_100%)]" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-depth="0.35" src="/site/bg/triangles.png" alt="" aria-hidden className="pointer-events-none absolute -inset-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] object-cover opacity-30 mix-blend-soft-light" />
-          <div aria-hidden className="pointer-events-none absolute left-[55%] top-[44%] aspect-[587/511] w-[46%] max-w-[560px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle_at_50%_38%,rgba(214,240,170,0.55),rgba(244,242,235,0.18)_45%,transparent_70%)] [clip-path:polygon(0_0,100%_0,50%_100%)] 2xl:left-1/2" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+        <div ref={stageRef} onMouseMove={onStageMove} className="ov-stage relative min-h-[600px] overflow-hidden xl:min-h-0">
+          {/* atlas plate: no card, the figure stands on the paper with a soft mint halo and floor */}
+          <div aria-hidden className="ov-stage-bg pointer-events-none absolute left-1/2 top-[30%] aspect-square w-[52%] max-w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(148,212,198,0.38),rgba(207,235,229,0.18)_60%,transparent)]" />
+          <div aria-hidden className="pointer-events-none absolute bottom-[3%] left-1/2 h-[7%] w-[34%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(47,127,120,0.16),transparent)]" />
 
           {isLive && onSocket && (
             <div className="pointer-events-none absolute inset-x-0 bottom-12 h-[15%] opacity-60">
@@ -396,39 +391,43 @@ export default function HomePage() {
           </div>
 
           {/* hero number */}
-          <div className="ov-hero pointer-events-none absolute left-8 top-7 text-white">
-            <p className="text-[11px] tracking-[0.24em] text-white/75">疲劳风险</p>
-            <p className={clsx('mt-1 text-[80px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-[#FBE3DF]' : 'text-white')}>{shown ?? '—'}</p>
-            <p className="mt-3 flex items-center gap-2 text-[13px] text-white/80">
-              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-[#B8625C] text-white' : 'bg-white/25 text-white')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
-              {stageText !== '—' && stageText !== (level ? LEVEL_TEXT[level] : '') && <span className="text-white/60">{stageText}</span>}
+          <div className="ov-hero pointer-events-none absolute left-8 top-7 text-ink">
+            <p className="text-[11px] tracking-[0.24em] text-ink/45">疲劳风险</p>
+            <p className={clsx('mt-1 text-[80px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-[#B8625C]' : 'text-ink')}>{shown ?? '—'}</p>
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-ink/60">
+              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-[#B8625C] text-white' : 'bg-ink/[0.06] text-ink/70')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
+              {stageText !== '—' && stageText !== (level ? LEVEL_TEXT[level] : '') && <span className="text-ink/45">{stageText}</span>}
             </p>
-            <div className="mt-5 flex gap-6 text-[11px] text-white/75">
+            <div className="mt-5 flex gap-6 text-[11px] text-ink/45">
               <span>
                 <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-[#A6DB50]" />
-                疲劳概率 <span className="tabular-nums text-white">{pct(fatigue, 0)}</span>
+                疲劳概率 <span className="tabular-nums text-ink">{pct(fatigue, 0)}</span>
               </span>
             </div>
           </div>
 
           <div className="pointer-events-none absolute right-8 top-7 text-right">
-            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-white/75">
+            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-ink/45">
               {isLive && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#A6DB50]" />}
               {isLive ? 'LIVE' : 'IDLE'}
             </p>
-            <p className="mt-1 text-[26px] font-extralight tabular-nums tracking-tight text-white">{isNum(elapsed) ? clock(elapsed) : '—'}</p>
+            <p className="mt-1 text-[26px] font-extralight tabular-nums tracking-tight text-ink">{isNum(elapsed) ? clock(elapsed) : '—'}</p>
           </div>
 
-          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-white/70">
+          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-ink/45">
             L4–L5 · 12 CH · {target?.samplingRate ?? '—'} Hz
           </p>
-          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-white/70">
-            SQI <span className="text-white">{num(sqi?.sqi, 0)}</span>
+          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-ink/45">
+            SQI <span className="text-ink">{num(sqi?.sqi, 0)}</span>
           </p>
         </div>
 
         {/* ---------------- right */}
-        <aside className="ov-panel flex min-h-0 flex-col gap-5 overflow-hidden">
+        <aside className="ov-panel relative isolate flex min-h-0 flex-col gap-5 overflow-hidden rounded-[20px] p-4">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 bg-[url('/myoguard/muscle-fiber.webp')] bg-[length:560px] opacity-[0.22] [mask-image:linear-gradient(180deg,#000,rgba(0,0,0,0.35))]"
+          />
           <section>
             <Eyebrow title="风险演变" meta={riskSeries.length ? `峰值 ${Math.round(Math.max(...riskSeries))}` : undefined} />
             <Spark series={[thin(riskSeries, 140)]} colors={[level === 'HIGH' ? '#B8625C' : '#50B9AF']} height={64} bands={[30, 60]} range={[0, 100]} />
