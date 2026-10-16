@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/target
+**/.venv
+**/__pycache__
+.git
+data/sessions
+site
+frontend
+firmware

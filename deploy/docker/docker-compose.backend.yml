@@ -1,0 +1,77 @@
+# Full backend in Docker: MySQL + Redis + backend-java + backend-ai + knowledge-service.
+# Usage (from the repository root):
+#   docker compose -f deploy/docker/docker-compose.backend.yml up -d --build
+# Only backend-java (8080) is published; AI (8000) and knowledge (8001) stay on the internal network.
+name: myoguard
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      MYSQL_DATABASE: myoguard
+      MYSQL_USER: myoguard
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      TZ: Asia/Shanghai
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-123456}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-123456}"]
+    volumes:
+      - redis_data:/data
+
+  backend-ai:
+    build:
+      context: ../..
+      dockerfile: backend-ai/Dockerfile
+    restart: unless-stopped
+
+  knowledge:
+    build:
+      context: ../..
+      dockerfile: knowledge-service/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - knowledge_data:/data/knowledge
+
+  backend-java:
+    build:
+      context: ../../backend-java
+      args:
+        MAVEN_MIRROR: ${MAVEN_MIRROR:-https://maven.aliyun.com/repository/public}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USERNAME: myoguard
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
+      MYOGUARD_JWT_SECRET: ${MYOGUARD_JWT_SECRET:-change-me-myoguard-docker-jwt-secret-0123456789abcdef}
+      MYOGUARD_AI_BASE_URL: http://backend-ai:8000/internal/v1
+      MYOGUARD_KNOWLEDGE_BASE_URL: http://knowledge:8001/internal/v1
+      MYOGUARD_CORS_ORIGINS: ${MYOGUARD_CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      - session_data:/data/sessions
+    ports:
+      - "${JAVA_PORT:-8080}:8080"
+
+volumes:
+  mysql_data:
+  redis_data:
+  knowledge_data:
+  session_data:
