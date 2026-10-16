@@ -23,6 +23,7 @@ import { RouteSpinner, useNavPending } from './NavPending'
 
 const XL = '(min-width: 1280px)'
 const ASSIST_KEY = 'myoguard.assistant'
+const RAIL_KEY = 'myoguard.rail'
 
 type NavHistory = { canGoBack: boolean; canGoForward: boolean }
 
@@ -49,7 +50,7 @@ function HistoryArrows({ pathname }: { pathname: string }) {
 }
 
 /** live alerts — quiet notes at the bottom left of the centre column, gone after 8 s */
-function LiveAlertNotes() {
+function LiveAlertNotes({ folded }: { folded: boolean }) {
   const live = useLive()
   const seen = useRef<Set<string>>(new Set())
   const [items, setItems] = useState<LiveAlert[]>([])
@@ -64,7 +65,7 @@ function LiveAlertNotes() {
 
   if (!items.length) return null
   return (
-    <div className="pointer-events-none fixed bottom-6 left-5 z-[60] flex w-[340px] max-w-[calc(100vw-2.5rem)] flex-col gap-2 lg:left-[284px] print:hidden">
+    <div className={clsx('pointer-events-none fixed bottom-6 left-5 z-[60] flex w-[340px] max-w-[calc(100vw-2.5rem)] flex-col gap-2 print:hidden', folded ? 'lg:left-[92px]' : 'lg:left-[284px]')}>
       {items.map((a) => {
         const high = a.level === 'HIGH'
         return (
@@ -100,6 +101,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   const [navOpen, setNavOpen] = useState(false)
   const navPending = useNavPending()
   const [assistOpen, setAssistOpen] = useState(false)
+  const [folded, setFolded] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   // the overview is a single full-viewport instrument panel
   const wide = pathname === '/dashboard'
@@ -115,6 +117,15 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   useEffect(() => {
     if (window.matchMedia(XL).matches && localStorage.getItem(ASSIST_KEY) === 'open') setAssistOpen(true)
   }, [])
+
+  useEffect(() => {
+    if (localStorage.getItem(RAIL_KEY) === 'folded') setFolded(true)
+  }, [])
+
+  const fold = (next: boolean) => {
+    setFolded(next)
+    localStorage.setItem(RAIL_KEY, next ? 'folded' : 'open')
+  }
 
   const toggleAssist = (next: boolean) => {
     setAssistOpen(next)
@@ -153,7 +164,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
     <SessionProvider>
       <WorkspaceProvider>
         <div data-workspace className="font-hmos min-h-screen bg-[#FBFAF7] text-ink antialiased [color-scheme:light]">
-          <LeftRail open={navOpen} onClose={() => setNavOpen(false)} />
+          <LeftRail open={navOpen} onClose={() => setNavOpen(false)} folded={folded} onFold={fold} />
           {navOpen && <div className="fixed inset-0 z-40 bg-ink/15 lg:hidden" onClick={() => setNavOpen(false)} />}
 
           <AssistantColumn open={assistOpen} onClose={() => toggleAssist(false)} />
@@ -170,7 +181,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           )}
           {assistOpen && <div className="fixed inset-0 z-40 bg-ink/15 xl:hidden" onClick={() => setAssistOpen(false)} />}
 
-          <div className={clsx('transition-[padding] duration-300 ease-out lg:pl-[260px] print:!p-0', assistOpen && 'xl:pr-[380px]')}>
+          <div className={clsx('transition-[padding] duration-300 ease-out print:!p-0', folded ? 'lg:pl-[68px]' : 'lg:pl-[260px]', assistOpen && 'xl:pr-[380px]')}>
             {/* thin bar only where a side column is a drawer */}
             <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#EAE7DF] bg-[#FBFAF7]/90 px-5 backdrop-blur xl:hidden print:hidden">
               <button type="button" onClick={() => setNavOpen(true)} aria-label="打开导航" className="text-ink/55 hover:text-ink lg:hidden">
@@ -197,7 +208,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
             </main>
           </div>
 
-          <LiveAlertNotes />
+          <LiveAlertNotes folded={folded} />
           <CommandPalette />
         </div>
       </WorkspaceProvider>
