@@ -35,7 +35,7 @@ const FEATURES: { key: string; label: string; fmt: (v: number) => string }[] = [
   { key: 'symmetryIndex', label: '对称指数', fmt: (v) => v.toFixed(2) }
 ]
 
-const PAGE = 50
+const PAGE = 20
 const sec = (w: AnalysisWindow) => (typeof w.windowStartMs === 'number' ? w.windowStartMs / 1000 : 0)
 
 function sqiTone(v?: number) {
@@ -261,14 +261,24 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                 </tbody>
               </table>
             </div>
-            {shown < recent.length && (
-              <button
-                type="button"
-                onClick={() => setShown((s) => s + PAGE)}
-                className="mt-4 text-[13px] text-ink/55 transition-colors hover:text-ink"
-              >
-                加载更多 · 还有 {recent.length - shown} 个
-              </button>
+            {recent.length > PAGE && (
+              <div className="mt-4 flex gap-5 text-[13px] text-ink/55">
+                {shown < recent.length && (
+                  <>
+                    <button type="button" onClick={() => setShown((s) => s + PAGE)} className="transition-colors hover:text-ink">
+                      加载更多 · 还有 {recent.length - shown} 个
+                    </button>
+                    <button type="button" onClick={() => setShown(recent.length)} className="transition-colors hover:text-ink">
+                      全部展开
+                    </button>
+                  </>
+                )}
+                {shown > PAGE && (
+                  <button type="button" onClick={() => setShown(PAGE)} className="transition-colors hover:text-ink">
+                    收起
+                  </button>
+                )}
+              </div>
             )}
           </>
         )}

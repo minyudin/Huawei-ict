@@ -101,6 +101,8 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   const navPending = useNavPending()
   const [assistOpen, setAssistOpen] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
+  // the overview is a single full-viewport instrument panel
+  const wide = pathname === '/dashboard'
 
   useEffect(() => {
     if (ready && !token) router.replace(`/login?next=${encodeURIComponent(pathname)}`)
@@ -186,9 +188,9 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               </button>
             </div>
 
-            <main ref={contentRef} className="relative px-6 py-10 md:px-12 lg:py-14 print:p-0">
-              <HistoryArrows pathname={pathname} />
-              <div className="mx-auto max-w-[880px]">
+            <main ref={contentRef} className={clsx('relative print:p-0', wide ? 'px-4 py-4 md:px-6 xl:py-3' : 'px-6 py-10 md:px-12 lg:py-14')}>
+              {!wide && <HistoryArrows pathname={pathname} />}
+              <div className={clsx('mx-auto', wide ? 'max-w-[1680px]' : 'max-w-[880px]')}>
                 {navPending && <RouteSpinner />}
                 <div className={clsx(navPending && 'hidden')}>{children}</div>
               </div>
