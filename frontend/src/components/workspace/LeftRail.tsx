@@ -1,39 +1,37 @@
 'use client'
 // =============================================================================
-// Left rail — minimal: logo · "开始监测" · fixed entries · sessions · role groups · user.
-// The current item is darker text with a 2px teal mark; no boxes, numbers or decoration.
+// Left rail, top to bottom like a console: logo · "开始监测" · every navigation entry (icon + label, role entries
+// included) · sessions · user. The current item is darker text with a 2px teal mark.
 // =============================================================================
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import clsx from 'clsx'
-import { LogOut, Plus, X } from 'lucide-react'
+import { Activity, BookOpen, Boxes, Cloud, Cpu, FlaskConical, History, LayoutDashboard, LogOut, Plus, Search, X, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import type { Role } from '@/lib/types'
 import SessionList from './SessionList'
+import NotificationBell from './NotificationBell'
+import { openPalette } from './CommandPalette'
 import { Spinner } from './ui'
+import { startNav } from './NavPending'
 import { QUICK_STEPS, useWorkspace } from './context'
 
 interface Entry {
   href: string
   label: string
+  icon: LucideIcon
+  roles?: Role[]
 }
 
-const MAIN: Entry[] = [
-  { href: '/dashboard', label: '总览' },
-  { href: '/devices', label: '设备' },
-  { href: '/baseline', label: '个人基线' }
-]
-
-const GROUPS: { title: string; roles: Role[]; items: Entry[] }[] = [
-  {
-    title: '科研',
-    roles: ['RESEARCHER', 'ADMIN'],
-    items: [
-      { href: '/research', label: '科研实验' },
-      { href: '/models', label: '模型管理' }
-    ]
-  },
-  { title: '系统', roles: ['ADMIN'], items: [{ href: '/cloud', label: '云架构与运维' }] }
+const ENTRIES: Entry[] = [
+  { href: '/dashboard', label: '总览', icon: LayoutDashboard },
+  { href: '/history', label: '会话记录', icon: History },
+  { href: '/devices', label: '设备', icon: Cpu },
+  { href: '/baseline', label: '个人基线', icon: Activity },
+  { href: '/knowledge', label: '知识助手', icon: BookOpen },
+  { href: '/research', label: '科研实验', icon: FlaskConical, roles: ['RESEARCHER', 'ADMIN'] },
+  { href: '/models', label: '模型管理', icon: Boxes, roles: ['RESEARCHER', 'ADMIN'] },
+  { href: '/cloud', label: '云架构与运维', icon: Cloud, roles: ['ADMIN'] }
 ]
 
 const ROLE_LABEL: Record<string, string> = { USER: '普通用户', RESEARCHER: '科研人员', ADMIN: '管理员' }
@@ -45,11 +43,12 @@ function NavItem({ entry, active, onClick }: { entry: Entry; active: boolean; on
         href={entry.href}
         onClick={onClick}
         className={clsx(
-          'relative flex items-center px-3 py-[7px] text-[14px] transition-colors',
-          active ? 'font-medium text-ink' : 'text-ink/60 hover:text-ink'
+          'relative flex items-center gap-2.5 rounded-md px-3 py-[7px] text-[14px] transition-colors',
+          active ? 'font-medium text-ink' : 'text-ink/60 hover:bg-[#EFECE6] hover:text-ink'
         )}
       >
         {active && <span aria-hidden className="absolute inset-y-[9px] left-0 w-[2px] rounded-full bg-teal" />}
+        <entry.icon aria-hidden className={clsx('h-4 w-4 shrink-0', active ? 'text-teal' : 'text-ink/45')} strokeWidth={1.75} />
         {entry.label}
       </Link>
     </li>
@@ -72,7 +71,7 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
   const { quickStep, quickError, startQuick } = useWorkspace()
   const busy = quickStep >= 0
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
-  const groups = GROUPS.filter((g) => user?.role && g.roles.includes(user.role))
+  const entries = ENTRIES.filter((e) => !e.roles || (user?.role && e.roles.includes(user.role)))
   const name = user?.nickname || user?.username || '用户'
 
   return (
@@ -87,15 +86,34 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/myoguard-logo-color.svg" alt="MyoGuard" width={118} height={49} className="h-auto w-[118px]" />
         </Link>
-        <button type="button" onClick={onClose} aria-label="关闭导航" className="text-ink/45 hover:text-ink lg:hidden">
-          <X className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              openPalette()
+            }}
+            aria-label="搜索（Ctrl + K）"
+            title="搜索（Ctrl + K）"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-[#E9E6DF] hover:text-ink"
+          >
+            <Search className="h-[17px] w-[17px]" />
+          </button>
+          <NotificationBell />
+          <button type="button" onClick={onClose} aria-label="关闭导航" className="ml-1 text-ink/45 hover:text-ink lg:hidden">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <div className="px-4">
         <button
           type="button"
-          onClick={() => void startQuick()}
+          onClick={() => {
+            onClose()
+            startNav('/start')
+            router.push('/start')
+          }}
           disabled={busy}
           className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-teal text-[14px] font-medium text-white transition-colors hover:bg-[#3E9E96] disabled:cursor-wait"
         >
@@ -106,8 +124,8 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
       </div>
 
       <nav className="mt-5 flex-1 space-y-6 overflow-y-auto px-2 pb-6">
-        <ul>
-          {MAIN.map((e) => (
+        <ul className="space-y-0.5">
+          {entries.map((e) => (
             <NavItem key={e.href} entry={e} active={isActive(e.href)} onClick={onClose} />
           ))}
         </ul>
@@ -125,16 +143,6 @@ export default function LeftRail({ open, onClose }: { open: boolean; onClose: ()
           <SessionList onNavigate={onClose} />
         </div>
 
-        {groups.map((g) => (
-          <div key={g.title}>
-            <GroupTitle>{g.title}</GroupTitle>
-            <ul>
-              {g.items.map((e) => (
-                <NavItem key={e.href} entry={e} active={isActive(e.href)} onClick={onClose} />
-              ))}
-            </ul>
-          </div>
-        ))}
       </nav>
 
       <div className="flex items-center gap-3 border-t border-[#EAE7DF] px-4 py-3.5">

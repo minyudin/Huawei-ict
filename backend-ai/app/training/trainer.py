@@ -20,6 +20,7 @@ Both modes: Adam + cosine learning-rate schedule, SMOTE only ever on training da
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -375,10 +376,25 @@ class _RegistryLock:
         self.path.unlink(missing_ok=True)
 
 
+_PATH_KEYS = ("modelPath", "scalerPath", "headPath")
+
+
+def _portable(entry: dict) -> dict:
+    """Registry paths are absolute on the machine that trained them; fall back to models_dir/<file name>."""
+    for k in _PATH_KEYS:
+        v = entry.get(k)
+        if not v or Path(v).exists():
+            continue
+        local = settings.models_dir / re.split(r"[\\/]", v)[-1]
+        if local.exists():
+            entry[k] = str(local)
+    return entry
+
+
 def load_registry() -> list[dict]:
     if settings.registry_file.exists():
         try:
-            return json.loads(settings.registry_file.read_text(encoding="utf-8"))
+            return [_portable(e) for e in json.loads(settings.registry_file.read_text(encoding="utf-8"))]
         except json.JSONDecodeError:
             return []
     return []

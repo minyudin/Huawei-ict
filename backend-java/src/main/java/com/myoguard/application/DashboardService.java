@@ -33,7 +33,7 @@ public class DashboardService {
 
     public Map<String, Object> summary() {
         CurrentUser u = guard.user();
-        Long uid = u.isPrivileged() ? null : u.userId();
+        Long uid = u.isAdmin() ? null : u.userId();
         LocalDateTime today = LocalDate.now(JacksonConfig.ZONE).atStartOfDay();
 
         List<Long> deviceIds = deviceRepository.lambdaQuery()

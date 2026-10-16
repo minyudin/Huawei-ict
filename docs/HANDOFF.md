@@ -33,6 +33,20 @@ cd backend-java;      java -jar target\myoguard-backend.jar --spring.profiles.ac
 cd frontend;          npm run dev                                             # :3000（开发模式 + 热更新）
 ```
 
+### 启动方式（Linux / 公网预览）
+```bash
+docker compose -f deploy/docker/docker-compose.yml up -d mysql redis   # 3307 / 6379
+cd backend-ai && .venv/bin/python main.py                               # :8000
+cd knowledge-service && ../backend-ai/.venv/bin/python main.py          # :8001
+cd backend-java && java -jar target/myoguard-backend.jar --spring.profiles.active=local \
+  --myoguard.cors.allowed-origins=http://localhost:3000,https://<公网域名>          # :8080
+cd frontend && npm run dev                                               # :3000
+```
+- 走 Nginx 同源代理时，`frontend/.env.local` 设为 `NEXT_PUBLIC_API_BASE=/api/v1`、`NEXT_PUBLIC_WS_BASE=/ws`；WebSocket 会按页面协议自动用 `ws://` 或 `wss://`。
+- 浏览器访问的域名必须在 `myoguard.cors.allowed-origins` 里，否则登录返回 `Invalid CORS request`，WebSocket 握手失败。
+- `/ws/` 代理必须转发 `Host`（`deploy/nginx/myoguard.conf` 已改）：upstream 名 `myoguard_java` 含下划线，Tomcat 会直接回 400。
+- `model_registry.json` 里存的是 Windows 绝对路径；AI 服务找不到时会回退到 `data/models/<文件名>`。
+
 ### 演示账号
 | 账号 | 密码 | 角色 |
 |---|---|---|
@@ -95,7 +109,7 @@ cd frontend;          npm run dev                                             # 
 |---|---|---|---|
 | 左栏 | 260px | `#F5F3EE` | logo、"开始监测"、固定入口、会话列表（按天分组，进行中置顶）、角色分组、用户 |
 | 中栏 | 自适应，内容最大 880px | `#FBFAF7` | 页面内容 |
-| 右栏 | 380px，**固定的 AI 助手** | `#FBFAF7` | 在会话页自动关联当前会话；对话跨页面保留 |
+| 右栏 | 380px，**AI 助手抽屉** | `#FBFAF7` | 默认收起，右上角小图标打开；≥1280px 时贴在内容旁边，开关状态记住（`localStorage myoguard.assistant`），Esc 收起；更窄时为覆盖式抽屉。在会话页自动关联当前会话；对话跨页面保留 |
 
 - 三栏之间只用 1px 细线 `#EAE7DF` 分隔。
 - ≥1280px 时没有顶栏，页面直接从标题开始；<1280px 右栏变抽屉，<1024px 左栏也变抽屉，此时出现一条细顶栏放按钮。
@@ -144,19 +158,18 @@ frontend/src/
 │  ├─ (workspace)/                 新工作台（三栏外壳）
 │  │  ├─ dashboard/                首页
 │  │  ├─ history/                  会话记录（全部会话 / 日报 / 趋势）
-│  │  └─ s/[sessionId]/            会话：layout（共享标题与标签）+ 实时 / analysis / report / replay
-│  └─ (console)/                   旧控制台（深色），尚未迁移的页面
+│  │  ├─ s/[sessionId]/            会话：layout（共享标题与标签）+ 实时 / analysis / report / replay
+│  │  └─ devices · baseline · profile · knowledge · research · models · cloud
 ├─ components/
 │  ├─ site/                       导引页与登录页组件（样式限定在 .site）
-│  ├─ workspace/                   新工作台组件（外壳、左栏、助手、ui、图表）
-│  ├─ shell/ · ui.tsx · charts/    旧控制台组件（迁移完成后可删除）
-├─ context/                        登录、当前会话（共享 WebSocket）、提示、路由转场
+│  ├─ workspace/                   工作台组件（外壳、左栏、助手、ui、图表）
+├─ context/                        登录、当前会话（共享 WebSocket）、路由转场
 ├─ hooks/                          useApi、useSessionSocket（12 通道环形缓冲）
 ├─ lib/                            api.ts（全部接口）、types.ts、channels.ts、format.ts
 └─ styles/                         site.src.css → site.css；harmonyos.css（字体切片）
 ```
 
-路由组不影响网址：页面从 `(console)` 移到 `(workspace)` 后网址不变，但同一网址不能在两个组里同时存在。
+旧的深色控制台 `(console)`、`components/shell/`、`components/ui.tsx`、`components/charts/` 和提示组件 `ToastContext` 已全部删除，工作台页面的操作反馈一律用行内文字。
 
 ---
 
@@ -183,40 +196,36 @@ frontend/src/
   - 报告：一句话总结、关键数字、疲劳三阶段条、带标记的风险曲线、关键发现、基线对比、干预效果、AI 解读、打印 / 导出 PDF
   - 回放：倍速（1 / 5 / 20 / 50×，后端只支持这四档）、风险热度进度条、读数、波形、回放轨迹；离开页面自动停止
 - 会话记录 `/history`：全部会话（筛选、翻页、删除）、日报、趋势；旧 `/history/<id>` 自动跳转到报告
+- 设备 `/devices`、个人基线 `/baseline`、健康档案 `/profile`、完整助手页 `/knowledge`、科研实验 `/research`、模型管理 `/models`、云架构与运维 `/cloud`：均已迁到工作台（细线列表、行内表单、自绘 SVG 图表）
+- 旧的信号质量 / 疲劳演化 / 风险预警 / 干预反馈 / AI 分析 / 实时监测 / 回放页面已删除（功能在会话视图里）
+- 开始监测 `/start`（左栏"开始监测"进入）：三种数据源
+  - 连接设备：选 Wi-Fi 贴片 → 建 `DEVICE` 会话；设备心跳返回 `currentSessionId`，据此自动上传 12 通道数据
+  - 上传 CSV：读表头判断 CH1–CH12 或 LEFT,RIGHT → 建 `FILE_IMPORT` 会话 → `/emg/import` → 等分析完成跳到分析页；示例文件 `public/samples/myoguard-12ch-sample.csv`
+  - 仿真：原"一键仿真监测"（首页快捷入口仍直接走仿真）
 
 **其他**
 - 8 份项目设计文档在 `docs/`
 - 代码已推送到 https://github.com/minyudin/Huawei-ict
 
 ### 5.2 未完成
-**工作台待迁移的页面**（仍是旧深色样式，可正常访问）
-| 页面 | 网址 | 备注 |
-|---|---|---|
-| 设备 | `/devices` | 左栏固定入口，建议优先 |
-| 个人基线 | `/baseline` | 左栏固定入口，建议优先 |
-| 健康档案 | `/profile` | 左栏底部用户入口 |
-| 完整助手页 | `/knowledge` | 历史对话、知识文档管理 |
-| 科研实验 | `/research` | 科研人员 / 管理员 |
-| 模型管理 | `/models` | 科研人员 / 管理员 |
-| 云架构与运维 | `/cloud` | 管理员；系统服务状态应放在这里 |
-| 旧的信号质量 / 疲劳演化 / 风险预警 / 干预反馈 / AI 分析 / 实时监测 / 回放 | `/signal-quality` 等 | 功能已并入会话视图，确认无人使用后可删除 |
-
-迁移完成后可删除 `app/(console)/`、`components/shell/`、`components/ui.tsx`、`components/charts/`，以及 `globals.css` 里旧的深色样式。
-
 **模型与验证**
 - 生产模型 `rf-baseline-v1` 只用仿真数据训练。
 - 论文多视图网络（MindSpore）代码已实现，**尚未训练出模型**（12 通道、严格模式）。
-- 完整端到端验证未做（可参考 `deploy/scripts/e2e_smoke.py`）。
+- `deploy/scripts/e2e_smoke.py` 在 Linux 上对真实服务跑过：66/68 通过。日报一项因 VM 是 UTC、后端是北京时间而查空，用北京日期查正确；知识库文档一项修复路径后为 5 篇（论文 md 不在仓库，脚本期望 ≥5）。
+- 前端工作台有 SWR 内存缓存（`hooks/useApi.ts`，登录 / 登出清空）和路由级居中 loading（`app/(workspace)/loading.tsx`）。
+
+**真实传感器**
+- 方案：ESP32 + 2 片 ADS1298（菊花链）经 Wi-Fi 直连 Java 网关，参考固件在 `firmware/esp32-wifi/`，**未在真实硬件上验证**。
+- 没有板子时：`simulator.py --device <id> --secret <secret> --follow` 行为与固件一致（心跳拿会话、自动上传）。
 
 ### 5.3 待需求方确认
 - 会话运行数据 `data/sessions/` 会随每次监测增长。当前按需求方选择全部入库，建议改为不入库，只保留模型与数据集。
 - 风险颜色"低 / 中青绿、高柔和红"的方案一直沿用，但需求方未明确确认。
 
 ### 5.4 建议的下一步
-1. 跑一次 `npm run typecheck`，修掉未测试代码可能存在的编译错误。
-2. 迁移"设备"和"个人基线"，再迁移健康档案、完整助手页、科研、模型、运维。
-3. 删除旧控制台代码。
-4. 训练论文的 12 通道多视图模型，完成端到端验证。
+1. 连上真实后端，把迁移后的页面逐个走一遍（目前只用 mock 数据检查过）。
+2. 训练论文的 12 通道多视图模型，完成端到端验证。
+3. `package.json` 里的 `echarts`、`framer-motion` 已无代码使用，确认后可移除。
 
 ---
 

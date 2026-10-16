@@ -85,6 +85,9 @@ CREATE TABLE IF NOT EXISTS emg_session (
     storage_key                  VARCHAR(256),
     analysis_status              VARCHAR(16),
     summary_json                 MEDIUMTEXT,
+    title                        VARCHAR(64),
+    pinned                       TINYINT(1) NOT NULL DEFAULT 0,
+    archived                     TINYINT(1) NOT NULL DEFAULT 0,
     deleted                      TINYINT(1) NOT NULL DEFAULT 0,
     created_at                   DATETIME(3),
     updated_at                   DATETIME(3),
@@ -294,4 +297,30 @@ CREATE TABLE IF NOT EXISTS session_report (
     created_by    BIGINT,
     created_at    DATETIME(3),
     KEY idx_report_session (session_id, report_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS notification (
+    id          BIGINT NOT NULL PRIMARY KEY,
+    user_id     BIGINT NOT NULL,
+    type        VARCHAR(32) NOT NULL,
+    level       VARCHAR(16),
+    title       VARCHAR(128),
+    message     VARCHAR(512),
+    session_id  BIGINT,
+    read_at     DATETIME(3),
+    created_at  DATETIME(3),
+    KEY idx_notification_user (user_id, read_at, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id              BIGINT NOT NULL PRIMARY KEY,
+    actor_id        BIGINT,
+    actor_name      VARCHAR(64),
+    actor_role      VARCHAR(16),
+    action          VARCHAR(32) NOT NULL,
+    target_type     VARCHAR(32),
+    target_id       BIGINT,
+    target_user_id  BIGINT,
+    created_at      DATETIME(3),
+    KEY idx_audit_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

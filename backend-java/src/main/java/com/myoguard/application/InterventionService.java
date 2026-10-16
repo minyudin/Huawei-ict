@@ -71,7 +71,7 @@ public class InterventionService {
 
     public InterventionVO create(Long sessionId, InterventionRequest req) {
         var u = guard.requirePrivileged();
-        SessionEntity s = guard.requireSession(sessionId);
+        SessionEntity s = guard.session(sessionId);
         InterventionEntity i = new InterventionEntity();
         i.setSessionId(sessionId);
         i.setUserId(s.getUserId());

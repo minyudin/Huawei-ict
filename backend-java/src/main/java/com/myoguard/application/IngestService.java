@@ -70,8 +70,8 @@ public class IngestService {
             if (rt.getDeviceId() == null && (d.getBoundUserId() == null || !d.getBoundUserId().equals(rt.getUserId()))) {
                 throw new BizException(ErrorCode.FORBIDDEN, "device is not assigned to this session and not bound to its owner");
             }
-        } else if (!principal.isPrivileged() && !principal.userId().equals(rt.getUserId())) {
-            throw new BizException(ErrorCode.FORBIDDEN, "no access to session " + rt.getSessionId());
+        } else if (!principal.userId().equals(rt.getUserId())) {
+            guard.checkSession(principal, guard.requireSession(rt.getSessionId()));
         }
         if (req.getSamplingRate() != null && req.getSamplingRate() != rt.getSamplingRate()) {
             throw new BizException(ErrorCode.SAMPLING_RATE_INVALID,

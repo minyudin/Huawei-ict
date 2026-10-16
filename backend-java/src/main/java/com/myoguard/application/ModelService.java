@@ -85,7 +85,7 @@ public class ModelService {
     }
 
     public Map<String, Object> syncOnDemand() {
-        guard.requirePrivileged();
+        guard.requireAdmin();
         int n = syncFromPython();
         if (n < 0) {
             throw new BizException(ErrorCode.AI_SERVICE_UNAVAILABLE, "Python AI unavailable; registry unchanged");
@@ -182,7 +182,7 @@ public class ModelService {
 
     /** Loads the model in Python first; only on success the production flag is switched. */
     public synchronized ModelVO setProduction(Long id) {
-        guard.requirePrivileged();
+        guard.audit(guard.requireAdmin(), "SET_PRODUCTION", "MODEL", id);
         ModelEntity target = require(id);
         ModelEntity current = currentProduction();
         if (current != null && current.getId().equals(target.getId())) {
@@ -198,7 +198,7 @@ public class ModelService {
      * that was production before it; otherwise the given model itself becomes production again.
      */
     public synchronized ModelVO rollback(Long id) {
-        guard.requirePrivileged();
+        guard.audit(guard.requireAdmin(), "ROLLBACK", "MODEL", id);
         ModelEntity m = require(id);
         ModelEntity current = currentProduction();
         ModelEntity target;

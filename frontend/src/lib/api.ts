@@ -143,6 +143,7 @@ const get = <R>(p: string, query?: Query, auth = true) => request<R>('GET', p, {
 const post = <R>(p: string, body?: unknown, auth = true) => request<R>('POST', p, { body: body ?? {}, auth })
 const put = <R>(p: string, body?: unknown) => request<R>('PUT', p, { body: body ?? {} })
 const del = <R>(p: string) => request<R>('DELETE', p)
+const patch = <R>(p: string, body?: unknown) => request<R>('PATCH', p, { body: body ?? {} })
 
 /** Accepts either a bare array, a Page, or an object wrapping a list. */
 export function asList<X>(data: unknown, ...keys: string[]): X[] {
@@ -203,6 +204,13 @@ export const api = {
     update: (id: string, body: T.SubjectInput) => put<T.Subject>(`/subjects/${s(id)}`, body),
     remove: (id: string) => del<unknown>(`/subjects/${s(id)}`)
   },
+  notifications: {
+    list: (q: { page?: number; pageSize?: number; unreadOnly?: boolean } = {}) =>
+      get<T.Page<T.AppNotification>>('/notifications', q),
+    unreadCount: () => get<{ unread: number }>('/notifications/unread-count'),
+    read: (id: string) => post<{ unread: number }>(`/notifications/${s(id)}/read`),
+    readAll: () => post<{ unread: number }>('/notifications/read-all')
+  },
   sessions: {
     create: (body: T.CreateSessionRequest) => post<T.SessionStatusResult>('/sessions', body),
     start: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/start`),
@@ -212,11 +220,19 @@ export const api = {
     cancel: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/cancel`),
     remove: (id: string) => del<unknown>(`/sessions/${s(id)}`),
     get: (id: string) => get<T.SessionDetail>(`/sessions/${s(id)}`),
-    list: (q: { page?: number; pageSize?: number; status?: string; userId?: string } = {}) =>
+    list: (q: { page?: number; pageSize?: number; status?: string; userId?: string; pinned?: boolean; archived?: boolean } = {}) =>
       get<T.Page<T.SessionDetail>>('/sessions', { page: 1, pageSize: 20, ...q }),
+    update: (id: string, body: { title?: string; pinned?: boolean; archived?: boolean }) => patch<T.SessionDetail>(`/sessions/${s(id)}`, body),
     startSimulation: (id: string, body: T.SimulationRequest) =>
       post<T.SimulationResult>(`/sessions/${s(id)}/simulation`, body),
     stopSimulation: (id: string) => del<T.SimulationResult>(`/sessions/${s(id)}/simulation`),
+    importEmg: (id: string, file: File, samplingRate: number) => {
+      const form = new FormData()
+      form.append('file', file)
+      form.append('sessionId', id)
+      form.append('samplingRate', String(samplingRate))
+      return request<T.EmgImportResult>('POST', '/emg/import', { form })
+    },
     emgMetadata: (id: string) => get<T.EmgMetadata>(`/sessions/${s(id)}/emg/metadata`),
     emgSegment: (id: string, startMs: number, durationMs: number, downsample = 4) =>
       get<T.EmgSegment>(`/sessions/${s(id)}/emg/segment`, { startMs, durationMs, downsample }),
@@ -299,7 +315,10 @@ export const api = {
   },
   system: {
     health: () => get<T.SystemHealth>('/system/health', undefined, false),
-    info: () => get<T.SystemInfo>('/system/info', undefined, false)
+    info: () => get<T.SystemInfo>('/system/info')
+  },
+  audit: {
+    list: (q: { page?: number; pageSize?: number } = {}) => get<T.Page<T.AuditLog>>('/audit-logs', q)
   },
   dashboard: {
     summary: () => get<T.DashboardSummary>('/dashboard/summary')

@@ -177,6 +177,13 @@ export interface CreateSessionRequest {
   remarks?: string
 }
 
+export interface EmgImportResult {
+  sessionId: ID
+  sampleCount?: number
+  durationSeconds?: number
+  analysisStatus?: string
+}
+
 export interface SessionStatusResult {
   sessionId: ID
   status: SessionStatus
@@ -204,8 +211,12 @@ export interface SessionDetail {
   createdAt?: string
   latestRiskLevel?: RiskLevel | null
   simulationRunning?: boolean | null
+  analysisStatus?: string | null
   timeScale?: number | null
   experimentId?: ID | null
+  title?: string | null
+  pinned?: boolean
+  archived?: boolean
 }
 
 export interface SimulationRequest {
@@ -744,6 +755,29 @@ export interface RiskUpdateData {
   riskLevel: RiskLevel
 }
 export type SignalQualityData = SignalQuality
+export interface AuditLog {
+  auditId: ID
+  actorId?: ID
+  actorName?: string
+  actorRole?: Role | string
+  action: 'VIEW' | 'SET_PRODUCTION' | 'ROLLBACK' | string
+  targetType?: 'SESSION' | 'USER' | 'MODEL' | string
+  targetId?: ID | null
+  targetUserId?: ID | null
+  createdAt?: string
+}
+
+export interface AppNotification {
+  notificationId: ID
+  type: 'RISK' | 'SESSION_FINISHED' | string
+  level?: RiskLevel | 'INFO' | string
+  title: string
+  message?: string
+  sessionId?: ID | null
+  read: boolean
+  createdAt?: string
+}
+
 export interface AlertData {
   level: RiskLevel | 'INFO' | 'WARN' | string
   code: string

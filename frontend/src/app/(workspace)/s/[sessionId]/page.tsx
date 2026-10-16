@@ -59,7 +59,7 @@ export default function SessionLivePage({ params }: { params: { sessionId: strin
           tone={riskLevel === 'HIGH' ? 'alert' : 'default'}
           foot={<RiskText level={riskLevel} score={null} />}
         />
-        <Stat label="疲劳概率" value={pct(fatigue, 0)} foot="多视图 CNN" />
+        <Stat label="疲劳概率" value={pct(fatigue, 0)} foot={live?.ai?.modelVersion ?? '模型输出'} />
         <Stat label="疲劳阶段" value={stage ? stage.label : '—'} foot={stage ? `第 ${stage.n} / 3 阶段` : '等待分析'} />
         <Stat label="信号质量" value={typeof sqi?.sqi === 'number' ? Math.round(sqi.sqi) : '—'} foot="SQI" />
       </Stats>

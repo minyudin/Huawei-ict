@@ -120,6 +120,9 @@ export const PROTOCOL_LABEL: Record<string, string> = {
 }
 export const protocolLabel = (p?: string | null) => (p ? PROTOCOL_LABEL[p] ?? p : '监测会话')
 
+/** Display name: the user's title if renamed, otherwise the protocol label. */
+export const sessionName = (s: { title?: string | null; protocol?: string | null }) => s.title?.trim() || protocolLabel(s.protocol)
+
 export function greeting(date = new Date()) {
   const h = date.getHours()
   if (h < 6) return '夜深了'

@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, clearAuth, getToken, setToken, USER_KEY } from '@/lib/api'
 import type { Role, UserBrief } from '@/lib/types'
+import { clearApiCache } from '@/hooks/useApi'
 
 interface AuthCtx {
   user: UserBrief | null
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(res.token)
     window.localStorage.setItem(USER_KEY, JSON.stringify(res.user))
     setTok(res.token)
+    clearApiCache()
     setUser(res.user)
     return res.user
   }, [])
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     clearAuth()
     setTok(null)
+    clearApiCache()
     setUser(null)
   }, [])
 

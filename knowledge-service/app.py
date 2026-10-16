@@ -171,6 +171,8 @@ def load_documents() -> None:
     disabled = set(json.loads(DISABLED.read_text(encoding="utf-8"))) if DISABLED.exists() else set()
     docs = {}
     for did, title, path in BUILTIN:
+        if not path.exists() and (PROJECT / "docs" / path.name).exists():
+            path = PROJECT / "docs" / path.name
         if did in disabled or not path.exists():
             continue
         docs[did] = {"documentId": did, "title": title, "content": path.read_text(encoding="utf-8"), "source": "BUILTIN",

@@ -16,6 +16,7 @@ import com.myoguard.domain.enums.SessionStatus;
 import com.myoguard.domain.enums.SimulationProfile;
 import com.myoguard.domain.enums.SourceType;
 import com.myoguard.dto.CreateSessionRequest;
+import com.myoguard.dto.UpdateSessionFlagsRequest;
 import com.myoguard.dto.SimulationRequest;
 import com.myoguard.entity.DeviceEntity;
 import com.myoguard.entity.SessionEntity;
@@ -58,6 +59,7 @@ public class SessionService {
     private final UserRepository userRepository;
     private final DeviceRepository deviceRepository;
     private final AccessGuard guard;
+    private final NotificationService notificationService;
     private final SessionRuntimeRegistry registry;
     private final PredictionDispatcher dispatcher;
     private final SimulationService simulationService;
@@ -75,6 +77,9 @@ public class SessionService {
         Long userId = req.getUserId() == null ? u.userId() : req.getUserId();
         if (!u.isPrivileged() && !userId.equals(u.userId())) {
             throw new BizException(ErrorCode.FORBIDDEN, "cannot create a session for another user");
+        }
+        if (!userId.equals(u.userId())) {
+            guard.checkResearchTarget(u, req.getExperimentId(), req.getSubjectId());
         }
         UserEntity owner = userRepository.getById(userId);
         if (owner == null) {
@@ -137,15 +142,44 @@ public class SessionService {
         return toVO(guard.session(sessionId));
     }
 
-    public PageResult<SessionVO> list(long page, long pageSize, String status, Long userId, String sourceType) {
+    public PageResult<SessionVO> list(long page, long pageSize, String status, Long userId, String sourceType,
+                                      Boolean pinned, Boolean archived) {
+        CurrentUser u = guard.user();
         Long scoped = guard.scopeUser(userId);
-        Page<SessionEntity> p = sessionRepository.lambdaQuery()
+        var q = sessionRepository.lambdaQuery();
+        guard.restrictSessions(q, u);
+        Page<SessionEntity> p = q
                 .eq(scoped != null, SessionEntity::getUserId, scoped)
                 .eq(status != null && !status.isBlank(), SessionEntity::getStatus, status)
                 .eq(sourceType != null && !sourceType.isBlank(), SessionEntity::getSourceType, sourceType)
+                .eq(pinned != null, SessionEntity::getPinned, pinned)
+                .eq(archived != null, SessionEntity::getArchived, archived)
                 .orderByDesc(SessionEntity::getCreatedAt)
                 .page(new Page<>(Math.max(1, page), Math.min(200, Math.max(1, pageSize))));
         return PageResult.of(p, this::toVO);
+    }
+
+    /** Rename, pin ("标记") and archive. Live sessions cannot be archived. */
+    public SessionVO updateFlags(Long sessionId, UpdateSessionFlagsRequest req) {
+        SessionEntity s = guard.session(sessionId);
+        if (Boolean.TRUE.equals(req.getArchived())) {
+            SessionStatus st = SessionStatus.valueOf(s.getStatus());
+            if (st == SessionStatus.RUNNING || st == SessionStatus.PAUSED) {
+                throw new BizException(ErrorCode.INVALID_SESSION_STATUS, "finish the session before archiving it");
+            }
+        }
+        String title = req.getTitle() == null ? null : req.getTitle().strip();
+        if (title != null && title.length() > 64) {
+            throw new BizException(ErrorCode.INVALID_PARAM, "title must be at most 64 characters");
+        }
+        if (title == null && req.getPinned() == null && req.getArchived() == null) return toVO(s);
+        sessionRepository.lambdaUpdate()
+                .set(title != null, SessionEntity::getTitle, title == null || title.isEmpty() ? null : title)
+                .set(req.getPinned() != null, SessionEntity::getPinned, req.getPinned())
+                .set(req.getArchived() != null, SessionEntity::getArchived, req.getArchived())
+                .eq(SessionEntity::getId, sessionId)
+                .update();
+        return toVO(guard.session(sessionId));
     }
 
     public void delete(Long sessionId) {
@@ -183,6 +217,9 @@ public class SessionService {
                 .storageType(s.getStorageType())
                 .analysisStatus(s.getAnalysisStatus())
                 .simulationRunning(simulationService.isRunning(s.getId()))
+                .title(s.getTitle())
+                .pinned(Boolean.TRUE.equals(s.getPinned()))
+                .archived(Boolean.TRUE.equals(s.getArchived()))
                 .createdAt(s.getCreatedAt())
                 .build();
     }
@@ -340,6 +377,11 @@ public class SessionService {
             deviceOnline.clearSession(s.getDeviceId());
         }
         publishStatus(id, target, summary);
+        if (target == SessionStatus.FINISHED) {
+            String name = s.getTitle() == null || s.getTitle().isBlank() ? "监测会话" : s.getTitle();
+            notificationService.notify(s.getUserId(), NotificationService.SESSION_FINISHED, "INFO", "会话已结束",
+                    name + "已结束，时长" + (elapsed < 60 ? "不到 1 分钟" : " " + Math.round(elapsed / 60.0) + " 分钟") + "，报告可以查看了。", id);
+        }
         log.info("Session {}: {} (virtual {} s, {} samples)", target, id, Math.round(elapsed), samples);
         return state(s);
     }
