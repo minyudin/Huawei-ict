@@ -365,7 +365,7 @@ export default function OverviewFigure({
         <path d={`M${SPEC.x + SPEC.width * 0.62} ${SPEC.y + 8} L${SPEC.x + SPEC.width * 0.62} ${SPEC.y - 70} L${PATCH.x} ${PATCH_C.y}`} fill="none" stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
         <circle cx={PATCH.x} cy={PATCH_C.y} r={5} fill="#2F7F78" />
         <image href="/myoguard/patch-array.webp" {...SPEC} preserveAspectRatio="xMidYMid meet" />
-        <text x={SPEC.x} y={SPEC.y + SPEC.height + 44} fontSize={22} fill="#1F2A28" fillOpacity={0.55}>
+        <text x={SPEC.x} y={SPEC.y + SPEC.height + 44} fontSize={22} fill="#1F2A28" fillOpacity={0.55} stroke="#F4F2EB" strokeOpacity={0.9} strokeWidth={10} strokeLinejoin="round" paintOrder="stroke">
           12 通道柔性电极阵列
         </text>
 

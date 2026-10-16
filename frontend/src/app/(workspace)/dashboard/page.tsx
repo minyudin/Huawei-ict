@@ -247,7 +247,19 @@ export default function HomePage() {
   const quality = useApi(() => (id ? api.sessions.signalQualityLatest(id) : null), [id], fast)
   const riskNow = useApi(() => (id ? api.sessions.riskLatest(id) : null), [id], fast)
   const riskTl = useApi(() => (id ? api.sessions.riskTimeline(id) : null), [id], slow)
-  const windows = useApi(() => (id ? api.sessions.analysis(id, { page: 1, pageSize: 1000 }) : null), [id], slow)
+  const windows = useApi(
+    () =>
+      id
+        ? api.sessions.analysis(id, { page: 1, pageSize: 1 }).then((head) => {
+            const pages = Math.max(1, Math.ceil((head?.total ?? 0) / 500))
+            return Promise.all([pages - 1, pages].filter((n) => n >= 1).map((n) => api.sessions.analysis(id, { page: n, pageSize: 500 }))).then((parts) =>
+              parts.flatMap((x) => asList<Win>(x))
+            )
+          })
+        : null,
+    [id],
+    slow
+  )
   const asum = useApi(() => (id ? api.sessions.analysisSummary(id) : null), [id], slow)
   const events = useApi(() => (id ? api.sessions.riskEvents(id) : null), [id], slow)
   const ivs = useApi(() => (id ? api.sessions.interventions(id) : null), [id], slow)
@@ -282,8 +294,6 @@ export default function HomePage() {
   const rmsL = wins.map((w) => w.features?.rmsLeft).filter(isNum).map((v) => v * 1000)
   const rmsR = wins.map((w) => w.features?.rmsRight).filter(isNum).map((v) => v * 1000)
   const riskSeries = tl.map((p) => p.riskScore).filter(isNum)
-  const stageCount = STAGES.map((st) => wins.filter((w) => w.stage === st.key).length)
-  const stageTotal = stageCount.reduce((a, b) => a + b, 0)
   const latency = mean(wins.slice(-20).map((w) => w.latencyMs).filter(isNum))
 
   const chapters: { stage: FatigueStage; from: number; to: number }[] = []
@@ -298,6 +308,18 @@ export default function HomePage() {
   const latestIv = [...(ivList as Iv[])].sort((a, b) => (b.createdElapsedSecond ?? 0) - (a.createdElapsedSecond ?? 0))[0]
   const moves = latestIv ? MOVES.filter((m) => m.words.some((w) => latestIv.content?.includes(w))) : []
   const ivDone = ivList.filter((x) => x.status === 'COMPLETED').length
+  const alertGroups = (() => {
+    const m = new Map<string, RiskEvent[]>()
+    for (const e of evList) {
+      const k = e.title ?? e.message ?? e.code ?? '风险提醒'
+      m.set(k, [...(m.get(k) ?? []), e])
+    }
+    return [...m.entries()].map(([title, list]) => {
+      const ts = list.map((e) => e.elapsedSecond).filter(isNum).sort((a, b) => a - b)
+      const gaps = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b)
+      return { title, list, latest: list[0], every: gaps.length ? gaps[Math.floor(gaps.length / 2)] : null }
+    })
+  })()
 
   const todos: { text: string; href: string; alert?: boolean }[] = []
   if (devices.data !== undefined && deviceList.length === 0) todos.push({ text: '注册并绑定一台贴片设备', href: '/devices' })
@@ -374,6 +396,7 @@ export default function HomePage() {
           <span className={clsx('h-2 w-2 shrink-0 rounded-full', isLive ? 'animate-pulse-dot bg-teal' : 'bg-ink/25')} />
           {target ? `${isLive ? '正在监测' : '最近一次'} · ${sessionName(target)}` : '还没有监测'}
           {target?.sourceType && <span className="rounded-full border border-[#E2DED4] px-2 py-px text-[10px] font-normal text-ink/50">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
+          {isNum(target?.timeScale) && target!.timeScale! > 1 && <span className="rounded-full border border-[#E2DED4] px-2 py-px text-[10px] font-normal tabular-nums text-ink/50">时间加速 ×{target!.timeScale}</span>}
         </h1>
         <div className="ml-auto flex items-center gap-5 text-[12px] text-ink/50">
           <span className="flex items-center gap-1.5" title={SERVICES.map(([k, l]) => `${l} ${(s?.services as Record<string, string> | undefined)?.[k] ?? '—'}`).join(' · ')}>
@@ -426,8 +449,20 @@ export default function HomePage() {
           <div className="ov-hero pointer-events-none absolute left-8 top-[max(33%,200px)] hidden xl:block">
             <p className="text-[11px] tracking-[0.24em] text-ink/45">连续久坐</p>
             <p className="mt-1 text-[30px] font-extralight leading-none tabular-nums tracking-tight text-ink">
-              {isNum(elapsed) ? Math.floor(elapsed / 60) : '—'}
-              <span className="ml-1 text-[13px] text-ink/45">分钟</span>
+              {isNum(elapsed) ? (
+                <>
+                  {elapsed >= 3600 && (
+                    <>
+                      {Math.floor(elapsed / 3600)}
+                      <span className="ml-1 mr-2 text-[13px] text-ink/45">小时</span>
+                    </>
+                  )}
+                  {Math.floor((elapsed % 3600) / 60)}
+                  <span className="ml-1 text-[13px] text-ink/45">分</span>
+                </>
+              ) : (
+                '—'
+              )}
             </p>
             <div className="relative mt-3 aspect-[887/1671] h-[min(27vh,300px)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -485,7 +520,7 @@ export default function HomePage() {
                 <li key={f.name} className="text-[12px]">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-ink/65">{RISK_FACTOR_TEXT[f.name] ?? f.name}</span>
-                    <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>
+                    {f.name === 'BASELINE_DEVIATION' && !f.weight ? <span className="shrink-0 text-ink/40">未建立基线</span> : <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>}
                   </div>
                   <div className="mt-1.5">
                     <Meter value={(f.normalized ?? 0) * 100} color={(f.normalized ?? 0) >= 0.6 ? 'bg-[#B8625C]' : 'bg-teal'} />
@@ -493,22 +528,6 @@ export default function HomePage() {
                 </li>
               ))}
               {!factors.length && <li className="text-[12px] text-ink/35">还没有风险因子</li>}
-            </ul>
-          </section>
-
-          <section>
-            <Eyebrow title="疲劳阶段" meta={stageTotal ? `${stageTotal} 个窗口` : undefined} />
-            <div className="flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-[#ECE9E1]">
-              {STAGES.map((st, i) => (stageCount[i] ? <span key={st.key} className="h-full transition-[width] duration-700" style={{ width: `${(stageCount[i] / stageTotal) * 100}%`, background: st.color }} /> : null))}
-            </div>
-            <ul className="mt-2.5 grid grid-cols-3 gap-y-1.5 text-[11px]">
-              {STAGES.map((st, i) => (
-                <li key={st.key} className={clsx('flex items-center gap-1.5', stage === st.key ? 'font-medium text-ink' : 'text-ink/45')}>
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: st.color }} />
-                  {st.text}
-                  {stage === st.key && stageTotal > 0 && <span className="tabular-nums">{Math.round((stageCount[i] / stageTotal) * 100)}%</span>}
-                </li>
-              ))}
             </ul>
           </section>
 
@@ -531,14 +550,19 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="min-w-0 [@media(min-width:1280px)_and_(max-height:840px)]:hidden">
-            <Eyebrow title="风险提醒" meta={evList.length ? `${evList.length} 次` : undefined} />
+          <section className="min-w-0">
+            <Eyebrow title="风险提醒" meta={evList.length ? `共 ${evList.length} 次` : undefined} />
             <ul className="text-[12px]">
-              {evList.slice(0, 3).map((e) => (
-                <li key={e.riskEventId} className="flex items-baseline gap-2.5 border-b border-[#EAE7DF] py-1.5 last:border-b-0">
-                  <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (e.riskLevel ?? e.level) === 'HIGH' ? 'bg-[#B8625C]' : 'bg-teal')} />
-                  <span className="shrink-0 tabular-nums text-ink/40">{isNum(e.elapsedSecond) ? clock(e.elapsedSecond) : timeOf(e.timestamp)}</span>
-                  <span className="min-w-0 flex-1 truncate text-ink/70">{e.title ?? e.message ?? e.code}</span>
+              {alertGroups.slice(0, 3).map((g) => (
+                <li key={g.title} className="border-b border-[#EAE7DF] py-1.5 last:border-b-0">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (g.latest.riskLevel ?? g.latest.level) === 'HIGH' ? 'bg-[#B8625C]' : 'bg-teal')} />
+                    <span className="min-w-0 flex-1 truncate text-ink/70">{g.title}</span>
+                    <span className="shrink-0 tabular-nums text-ink/40">{g.list.length} 次</span>
+                  </div>
+                  <p className="mt-0.5 truncate pl-4 text-[11px] tabular-nums text-ink/40">
+                    {isNum(g.every) && g.list.length > 1 ? `约每 ${Math.max(1, Math.round(g.every / 60))} 分钟一次 · ` : ''}最近 {isNum(g.latest.elapsedSecond) ? clock(g.latest.elapsedSecond) : timeOf(g.latest.timestamp)}
+                  </p>
                 </li>
               ))}
               {!evList.length && <li className="py-1 text-ink/35">还没有提醒</li>}
@@ -549,7 +573,7 @@ export default function HomePage() {
 
       {/* ============================================================ bottom strip */}
       <div className="ov-panel grid items-end gap-x-8 gap-y-4 border-t border-[#EAE7DF] pt-3 md:grid-cols-[150px_minmax(0,1fr)] xl:grid-cols-[150px_minmax(0,1fr)_auto]">
-        <div className="grid gap-3 pb-1">
+        <div className="flex flex-col justify-between gap-3 self-stretch pb-[2px] pt-6">
           <div>
             <Kpi label="高风险时长" value={isNum(sum?.highRiskDurationSeconds) ? clock(sum?.highRiskDurationSeconds) : '—'} tone={sum?.highRiskDurationSeconds ? 'risk' : undefined} />
           </div>
@@ -569,7 +593,7 @@ export default function HomePage() {
                 return (
                   <li key={`${ch.stage}-${ch.from}`} title={`${st?.text ?? ch.stage} · ${clock(ch.from)} 起 · 持续 ${clock(span)}`} className="flex min-w-0 flex-1 flex-col items-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/myoguard/pose-${POSE_OF[ch.stage] ?? 'upright'}.webp`} alt="" className={clsx('h-[50px] w-auto transition-opacity', current ? 'opacity-100' : 'opacity-60')} />
+                    <img src={`/myoguard/pose-${POSE_OF[ch.stage] ?? 'upright'}.webp`} alt="" className={clsx('h-[50px] w-auto transition-opacity', current ? 'opacity-100' : 'opacity-75')} />
                     <span className={clsx('mt-1.5 w-full', current ? 'h-[4px]' : 'h-[2px]')} style={{ background: st?.color ?? '#CFEBE5' }} />
                     <p className={clsx('mt-1 max-w-full truncate text-[11px]', current ? (ch.stage === 'HIGH_RISK' ? 'text-[#B8625C]' : 'text-ink') : 'text-ink/55')}>{st?.text ?? ch.stage}</p>
                     <p className="max-w-full truncate text-[10px] tabular-nums text-ink/40">{current ? `持续 ${clock(span)}` : clock(ch.from)}</p>
