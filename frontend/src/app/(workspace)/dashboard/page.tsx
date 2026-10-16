@@ -381,7 +381,7 @@ export default function HomePage() {
           <div aria-hidden className="pointer-events-none absolute bottom-[3%] left-1/2 h-[7%] w-[34%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(47,127,120,0.16),transparent)]" />
 
           {isLive && onSocket && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-12 h-[15%] opacity-60">
+            <div className="pointer-events-none absolute inset-x-[12%] bottom-12 h-[12%] opacity-35 [mask-image:linear-gradient(90deg,transparent,#000_30%,#000_70%,transparent)]">
               <SignalRibbon getWaveform={live.getWaveform} />
             </div>
           )}

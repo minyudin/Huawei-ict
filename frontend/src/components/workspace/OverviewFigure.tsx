@@ -28,7 +28,7 @@ const LUMBAR_TINT: Record<RiskLevel, number> = { LOW: 0, MEDIUM: 0.45, HIGH: 1 }
 const BODY_IMG = { x: 693, y: 82.3, width: 780.9, height: 1335.5 }
 const SPINE_IMG = { x: 995.3, y: 401, width: 176.5, height: 353 }
 /** atlas call-outs in the empty lower corners of the plate */
-const SPEC = { x: 452, y: 1020, width: 400, height: 178 }
+const SPEC = { x: 446, y: 960, width: 470, height: 209 }
 const LENS = { cx: 1568, cy: 1130, r: 118 }
 
 const rad = (d: number) => (d * Math.PI) / 180
