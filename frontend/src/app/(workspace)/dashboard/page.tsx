@@ -331,6 +331,11 @@ export default function HomePage() {
 
   const factors: RiskFactor[] = rn?.factors ?? []
   const elapsed = target?.durationSeconds ?? null
+  const sitF = factors.find((f) => f.name === 'SITTING_DURATION')
+  const sitLoad = isNum(sitF?.normalized) ? Math.max(0, Math.min(1, sitF!.normalized!)) : null
+  const openIv = ivList.find((x) => x.status !== 'COMPLETED')
+  const lastEv = evList[0]
+  const sinceAlert = isNum(elapsed) && isNum(lastEv?.elapsedSecond) ? Math.max(0, Math.round((elapsed - lastEv!.elapsedSecond!) / 60)) : null
   const nowText = new Date(now).toLocaleTimeString('zh-CN', { hour12: false })
 
   // 7 days
@@ -404,6 +409,35 @@ export default function HomePage() {
                 疲劳概率 <span className="tabular-nums text-ink">{pct(fatigue, 0)}</span>
               </span>
             </div>
+          </div>
+
+          {/* seated plate: lumbar tint follows the sitting-duration risk factor */}
+          <div className="ov-hero pointer-events-none absolute left-8 top-[33%] hidden xl:block">
+            <p className="text-[11px] tracking-[0.24em] text-ink/45">连续久坐</p>
+            <p className="mt-1 text-[30px] font-extralight leading-none tabular-nums tracking-tight text-ink">
+              {isNum(elapsed) ? Math.floor(elapsed / 60) : '—'}
+              <span className="ml-1 text-[13px] text-ink/45">分钟</span>
+            </p>
+            <div className="relative mt-3 aspect-[887/1671] h-[min(31vh,300px)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/myoguard/seated-calm.webp" alt="" className="absolute inset-0 h-full w-full" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/myoguard/seated.webp" alt="" className="absolute inset-0 h-full w-full transition-opacity duration-700" style={{ opacity: sitLoad ?? 0 }} />
+            </div>
+            <p className="-mt-6 text-[11px] text-ink/45">
+              久坐负荷 <span className={clsx('tabular-nums', (sitLoad ?? 0) >= 0.6 ? 'text-[#B8625C]' : 'text-ink/80')}>{sitLoad !== null ? Math.round(sitLoad * 100) : '—'}</span>
+            </p>
+          </div>
+
+          {/* stretch plate: comes forward when a break is due */}
+          <div className="ov-hero pointer-events-none absolute right-8 top-[36%] hidden w-[96px] text-right xl:block min-[1400px]:w-[118px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/myoguard/stretch.webp" alt="" className="ml-auto w-full transition-opacity duration-700" style={{ opacity: openIv || level === 'HIGH' ? 1 : 0.35 }} />
+            <p className="mt-2 text-[11px] tracking-[0.24em] text-ink/45">休息建议</p>
+            <p className={clsx('mt-1 text-[13px] leading-snug', openIv || level === 'HIGH' ? 'text-[#B8625C]' : 'text-ink/60')}>
+              {openIv?.title ?? (level === 'HIGH' ? '建议起身活动' : '暂无')}
+            </p>
+            {sinceAlert !== null && <p className="mt-1 text-[11px] tabular-nums text-ink/45">距上次提醒 {sinceAlert} 分钟</p>}
           </div>
 
           <div className="pointer-events-none absolute right-8 top-7 text-right">
