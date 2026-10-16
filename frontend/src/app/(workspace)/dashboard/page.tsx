@@ -488,7 +488,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="ov-hero pointer-events-none absolute right-8 top-[160px] hidden xl:block">
+          <div className="ov-hero pointer-events-none absolute left-8 top-[calc(44%+250px)] hidden xl:block min-[1400px]:left-auto min-[1400px]:right-8 min-[1400px]:top-[160px]">
             <ChannelHeat features={onSocket ? live.channelFeatures : null} quality={sqi} />
           </div>
 
