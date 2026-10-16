@@ -86,11 +86,20 @@ function useNow(ms = 1000) {
 
 function useCountUp(target: number | null) {
   const [shown, setShown] = useState<number | null>(target)
+  const from = useRef(0)
   useEffect(() => {
     if (target === null) return setShown(null)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(target)
-    const o = { v: 0 }
-    const tw = gsap.to(o, { v: target, duration: 1.4, ease: 'power3.out', onUpdate: () => setShown(Math.round(o.v)) })
+    const o = { v: from.current }
+    const tw = gsap.to(o, {
+      v: target,
+      duration: from.current ? 0.6 : 1.4,
+      ease: 'power3.out',
+      onUpdate: () => {
+        from.current = o.v
+        setShown(Math.round(o.v))
+      }
+    })
     return () => {
       tw.kill()
     }
