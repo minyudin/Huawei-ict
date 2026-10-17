@@ -7,7 +7,7 @@
 // left). Hovering a read-out lights its electrode and line; the cursor carries a crosshair naming the spinal level.
 // While a session runs a scan band sweeps the silhouette and the patch pulses.
 // =============================================================================
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ChannelFeatures, ChannelType, RiskLevel, SignalQuality } from '@/lib/types'
 import { BODY_OUTLINE } from '@/components/site/bodyBack'
 
@@ -26,6 +26,41 @@ const BOX = { left: 466, right: 1424 }
 const LUMBAR_TINT: Record<RiskLevel, number> = { LOW: 0, MEDIUM: 0.45, HIGH: 1 }
 /** placement of the painted plates, fitted to the outline (body: 97–1351 tall, lower back 487–639) */
 const BODY_IMG = { x: 693, y: 82.3, width: 780.9, height: 1335.5 }
+// The crosshair only follows the cursor on (or just around) the painted body: a coarse alpha mask of the plate, dilated by a halo.
+const MASK_CELL = 12
+const MASK_HALO = 3
+
+type BodyMask = { cols: number; rows: number; on: Uint8Array }
+
+function buildBodyMask(img: HTMLImageElement): BodyMask | null {
+  const cols = Math.ceil(BODY_IMG.width / MASK_CELL)
+  const rows = Math.ceil(BODY_IMG.height / MASK_CELL)
+  const ctx = Object.assign(document.createElement('canvas'), { width: cols, height: rows }).getContext('2d')
+  if (!ctx) return null
+  ctx.drawImage(img, 0, 0, cols, rows)
+  const px = ctx.getImageData(0, 0, cols, rows).data
+  const on = new Uint8Array(cols * rows)
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      if (px[(r * cols + c) * 4 + 3] < 24) continue
+      for (let dr = -MASK_HALO; dr <= MASK_HALO; dr++)
+        for (let dc = -MASK_HALO; dc <= MASK_HALO; dc++) {
+          const rr = r + dr
+          const cc = c + dc
+          if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) on[rr * cols + cc] = 1
+        }
+    }
+  return { cols, rows, on }
+}
+
+const onBody = (m: BodyMask | null, x: number, y: number) => {
+  if (!m) return false
+  const c = Math.floor((x - BODY_IMG.x) / MASK_CELL)
+  const r = Math.floor((y - BODY_IMG.y) / MASK_CELL)
+  return c >= 0 && c < m.cols && r >= 0 && r < m.rows && m.on[r * m.cols + c] === 1
+}
+
+const BODY_SRC = '/myoguard/body-back-calm.webp'
 const SPINE_IMG = { x: 995.3, y: 401, width: 176.5, height: 353 }
 /** atlas call-outs in the empty lower corners of the plate */
 const SPEC = { x: 446, y: 960, width: 470, height: 209 }
@@ -129,18 +164,27 @@ export default function OverviewFigure({
 }) {
   const uid = useId().replace(/:/g, '')
   const svgRef = useRef<SVGSVGElement>(null)
+  const maskRef = useRef<BodyMask | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [cursor, setCursor] = useState<[number, number] | null>(null)
   const high = level === 'HIGH'
   const xray =
     hover !== null || (cursor !== null && Math.abs(cursor[0] - SPINE_X) < 130 && cursor[1] > SPINE_IMG.y && cursor[1] < SPINE_IMG.y + SPINE_IMG.height)
 
+  useEffect(() => {
+    const img = new Image()
+    img.onload = () => {
+      maskRef.current = buildBodyMask(img)
+    }
+    img.src = BODY_SRC
+  }, [])
+
   const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const svg = svgRef.current
     const m = svg?.getScreenCTM()
     if (!svg || !m) return
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-    setCursor([p.x, p.y])
+    setCursor(onBody(maskRef.current, p.x, p.y) ? [p.x, p.y] : null)
   }
 
   const scoreA = angleOf(score ?? 0)
@@ -221,7 +265,7 @@ export default function OverviewFigure({
       {/* ---------------- body: painted plate, the lumbar tint cross-fades with the risk level; the spine shows through
           when the cursor reaches the lower back or a channel is hovered */}
       <g className="ov-body">
-        <image href="/myoguard/body-back-calm.webp" {...BODY_IMG} preserveAspectRatio="none" />
+        <image href={BODY_SRC} {...BODY_IMG} preserveAspectRatio="none" />
         <image
           href="/myoguard/body-back.webp"
           {...BODY_IMG}
@@ -381,8 +425,8 @@ export default function OverviewFigure({
       {/* ---------------- cursor crosshair */}
       {cursor && (
         <g pointerEvents="none">
-          <line x1={VB.x} x2={VB.x + VB.w} y1={cursor[1]} y2={cursor[1]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
-          <line y1={VB.y} y2={VB.y + VB.h} x1={cursor[0]} x2={cursor[0]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
+          <line x1={BODY_IMG.x} x2={BODY_IMG.x + BODY_IMG.width} y1={cursor[1]} y2={cursor[1]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
+          <line y1={BODY_IMG.y} y2={BODY_IMG.y + BODY_IMG.height} x1={cursor[0]} x2={cursor[0]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
           <circle cx={cursor[0]} cy={cursor[1]} r={10} fill="none" stroke="#2F7F78" strokeWidth={2} />
           <g transform={`translate(${Math.min(cursor[0] + 18, VB.x + VB.w - 390)} ${Math.max(cursor[1] - 18, VB.y + 30)})`}>
             <text x={4} y={0} fontSize={24} fill="#1F2A28" className="tabular-nums">
