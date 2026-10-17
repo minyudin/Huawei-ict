@@ -4,7 +4,7 @@
 // session drifts from it; BaselineDev_norm in the risk score comes from here. No cards.
 //   1 current baseline figures   2 current session vs baseline (diverging bars)   3 rebuild from finished sessions
 // =============================================================================
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { api, errMsg } from '@/lib/api'
@@ -12,12 +12,12 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { DISCLAIMER, dateTime, duration, fmt, isNum, pct } from '@/lib/format'
-import type { BaselineComparison } from '@/lib/types'
+import type { BaselineChangeKey, BaselineComparison } from '@/lib/types'
 import { Button, EmptyState, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
 import LumbarFigure from '@/components/workspace/LumbarFigure'
 import { sessionHref, sessionName, shortId } from '@/components/workspace/context'
 
-const ROWS: { key: string; label: string; cmp: keyof BaselineComparison & string; fmt: (v: unknown) => string; unit?: string }[] = [
+const ROWS: { key: string; label: string; cmp: BaselineChangeKey; fmt: (v: unknown) => string; unit?: string }[] = [
   { key: 'rms', label: 'RMS 幅值', cmp: 'rmsChangePercent', fmt: (v) => fmt(v, 3), unit: 'mV' },
   { key: 'mdf', label: '中值频率 MDF', cmp: 'mdfChangePercent', fmt: (v) => fmt(v, 1), unit: 'Hz' },
   { key: 'multiPeakRatio', label: '多峰比例', cmp: 'multiPeakChangePercent', fmt: (v) => pct(v) },
@@ -89,16 +89,11 @@ export default function BaselinePage() {
   const comp = useApi(() => (sessionId ? api.sessions.baselineComparison(sessionId) : null), [sessionId, baseline.data?.baselineId], {
     interval: session?.status === 'RUNNING' ? 10000 : 0
   })
-  const latest = useApi(() => (sessionId ? api.sessions.analysisLatest(sessionId) : null), [sessionId])
-  const realtime = useApi(() => (sessionId ? api.sessions.realtime(sessionId).catch(() => null) : null), [sessionId])
   const [picked, setPicked] = useState<string[]>([])
   const [building, setBuilding] = useState(false)
   const [buildMsg, setBuildMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
-  const current: Record<string, number | undefined> = useMemo(
-    () => ({ ...(latest.data?.features || {}), ...(realtime.data?.features || {}) }),
-    [latest.data, realtime.data]
-  )
+  const current = comp.data?.current ?? {}
   const b = baseline.data
   const bm = (b?.metrics || {}) as Record<string, number | undefined>
   const records = finished.data?.records ?? []
@@ -158,7 +153,7 @@ export default function BaselinePage() {
 
       <Section
         title="当前会话与基线对比"
-        meta={sessionId ? `会话 ${shortId(sessionId)}${session?.status === 'RUNNING' ? ' · 每 10 秒更新' : ''}` : undefined}
+        meta={sessionId ? `会话 ${shortId(sessionId)} · 当前取最近 ${comp.data?.current?.windowCount ?? 10} 个窗口均值${session?.status === 'RUNNING' ? ' · 每 10 秒更新' : ''}` : undefined}
       >
         {!sessionId ? (
           <p className="text-[13px] text-ink/45">

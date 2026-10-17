@@ -13,7 +13,7 @@ import clsx from 'clsx'
 import LumbarFigure from '@/components/workspace/LumbarFigure'
 import { riskLevelOf } from '@/components/workspace/ui'
 import { api, asList, errMsg } from '@/lib/api'
-import type { BaselineComparison, FatigueStage, FatigueTimelinePoint, Intervention, RiskEvent, SessionReport } from '@/lib/types'
+import type { BaselineChangeKey, BaselineComparison, FatigueStage, FatigueTimelinePoint, Intervention, RiskEvent, SessionReport } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
 import { useCurrentSession } from '@/context/SessionContext'
 import { pct } from '@/lib/format'
@@ -64,7 +64,7 @@ function stageSegments(points: FatigueTimelinePoint[]) {
   return segs
 }
 
-const CHANGE_ROWS: { key: keyof BaselineComparison; label: string }[] = [
+const CHANGE_ROWS: { key: BaselineChangeKey; label: string }[] = [
   { key: 'rmsChangePercent', label: 'RMS 幅值' },
   { key: 'mdfChangePercent', label: '中值频率 MDF' },
   { key: 'multiPeakChangePercent', label: '多峰比例' },

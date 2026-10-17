@@ -362,12 +362,17 @@ export interface BaselineBuildRequest {
   sessionIds: ID[]
   strategy: 'AVERAGE_NORMAL_WINDOWS' | string
 }
+export type BaselineChangeKey = 'rmsChangePercent' | 'mdfChangePercent' | 'multiPeakChangePercent' | 'symmetryChangePercent'
+
 export interface BaselineComparison {
   rmsChangePercent?: number | null
   mdfChangePercent?: number | null
   multiPeakChangePercent?: number | null
   symmetryChangePercent?: number | null
-  [k: string]: number | null | undefined
+  hasBaseline?: boolean
+  baselineVersion?: number
+  current?: Record<string, number | undefined>
+  baseline?: Record<string, number | undefined>
 }
 
 // ---- Fatigue timeline --------------------------------------------------------
