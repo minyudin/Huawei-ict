@@ -22,7 +22,9 @@ public class SchemaPatcher implements ApplicationRunner {
             {"emg_session", "title", "VARCHAR(64)"},
             {"emg_session", "pinned", "TINYINT(1) NOT NULL DEFAULT 0"},
             {"emg_session", "archived", "TINYINT(1) NOT NULL DEFAULT 0"},
-            {"sys_user", "consent_at", "DATETIME(3)"}
+            {"sys_user", "consent_at", "DATETIME(3)"},
+            {"notification", "repeat_count", "INT NOT NULL DEFAULT 1"},
+            {"notification", "updated_at", "DATETIME(3)"}
     };
 
     private final JdbcTemplate jdbc;

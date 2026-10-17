@@ -18,6 +18,9 @@ public class NotificationEntity {
     private String message;
     private Long sessionId;
     private LocalDateTime readAt;
+    /** RISK notifications of one session are merged while unread: count of alerts folded into this row */
+    private Integer repeatCount;
+    private LocalDateTime updatedAt;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 }

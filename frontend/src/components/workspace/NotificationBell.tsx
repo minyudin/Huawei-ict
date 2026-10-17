@@ -196,7 +196,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
                             {n.title}
                           </span>
                           <span className="shrink-0 text-[11px] text-ink/35">
-                            {ago(n.createdAt)}
+                            {ago(n.updatedAt ?? n.createdAt)}
                           </span>
                         </span>
                         {n.message && (

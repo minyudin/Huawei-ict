@@ -27,7 +27,30 @@ public class NotificationService {
     public void notify(Long userId, String type, String level, String title, String message, Long sessionId) {
         if (userId == null) return;
         try {
+            LocalDateTime now = LocalDateTime.now(JacksonConfig.ZONE);
+            if (RISK.equals(type) && sessionId != null) {
+                NotificationEntity open = repository.lambdaQuery()
+                        .eq(NotificationEntity::getUserId, userId)
+                        .eq(NotificationEntity::getType, RISK)
+                        .eq(NotificationEntity::getSessionId, sessionId)
+                        .isNull(NotificationEntity::getReadAt)
+                        .orderByDesc(NotificationEntity::getCreatedAt)
+                        .last("LIMIT 1")
+                        .one();
+                if (open != null) {
+                    int count = (open.getRepeatCount() == null ? 1 : open.getRepeatCount()) + 1;
+                    open.setRepeatCount(count);
+                    open.setLevel(level);
+                    open.setTitle("风险持续偏高，已提醒 " + count + " 次");
+                    open.setMessage(message);
+                    open.setUpdatedAt(now);
+                    repository.updateById(open);
+                    return;
+                }
+            }
             NotificationEntity n = new NotificationEntity();
+            n.setRepeatCount(1);
+            n.setUpdatedAt(now);
             n.setUserId(userId);
             n.setType(type);
             n.setLevel(level);
@@ -45,6 +68,7 @@ public class NotificationService {
         Page<NotificationEntity> p = repository.lambdaQuery()
                 .eq(NotificationEntity::getUserId, uid)
                 .isNull(unreadOnly, NotificationEntity::getReadAt)
+                .orderByDesc(NotificationEntity::getUpdatedAt)
                 .orderByDesc(NotificationEntity::getCreatedAt)
                 .page(new Page<>(Math.max(1, page), Math.min(100, Math.max(1, pageSize))));
         return PageResult.of(p, this::toVO);
@@ -77,6 +101,8 @@ public class NotificationService {
                 .message(n.getMessage())
                 .sessionId(n.getSessionId() == null ? null : String.valueOf(n.getSessionId()))
                 .read(n.getReadAt() != null)
+                .repeatCount(n.getRepeatCount() == null ? 1 : n.getRepeatCount())
+                .updatedAt(n.getUpdatedAt() == null ? n.getCreatedAt() : n.getUpdatedAt())
                 .createdAt(n.getCreatedAt())
                 .build();
     }

@@ -15,5 +15,7 @@ public class NotificationVO {
     private String message;
     private String sessionId;
     private boolean read;
+    private int repeatCount;
+    private LocalDateTime updatedAt;
     private LocalDateTime createdAt;
 }

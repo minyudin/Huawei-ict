@@ -786,6 +786,8 @@ export interface AppNotification {
   message?: string
   sessionId?: ID | null
   read: boolean
+  repeatCount?: number
+  updatedAt?: string
   createdAt?: string
 }
 

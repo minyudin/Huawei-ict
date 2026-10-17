@@ -309,6 +309,8 @@ CREATE TABLE IF NOT EXISTS notification (
     message     VARCHAR(512),
     session_id  BIGINT,
     read_at     DATETIME(3),
+    repeat_count INT NOT NULL DEFAULT 1,
+    updated_at  DATETIME(3),
     created_at  DATETIME(3),
     KEY idx_notification_user (user_id, read_at, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
