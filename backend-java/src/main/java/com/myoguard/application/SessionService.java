@@ -115,6 +115,7 @@ public class SessionService {
             if (!u.isPrivileged() && d.getBoundUserId() != null && !d.getBoundUserId().equals(userId)) {
                 throw new BizException(ErrorCode.FORBIDDEN, "device " + d.getDeviceCode() + " is bound to another user");
             }
+            requireDeviceFree(source, req.getDeviceId(), null);
         }
         SessionEntity s = new SessionEntity();
         s.setUserId(userId);
@@ -227,6 +228,17 @@ public class SessionService {
 
     // ---------------------------------------------------------------- lifecycle
 
+    private void requireDeviceFree(String sourceType, Long deviceId, Long sessionId) {
+        if (!SourceType.DEVICE.name().equals(sourceType)) {
+            return;
+        }
+        SessionEntity other = sessionRepository.activeOnDevice(deviceId, sessionId);
+        if (other != null) {
+            String id = String.valueOf(other.getId());
+            throw new BizException(ErrorCode.DEVICE_BUSY, "设备正在被会话 #" + id.substring(Math.max(0, id.length() - 6)) + " 使用");
+        }
+    }
+
     public SessionStateVO start(Long sessionId) {
         SessionEntity s = guard.session(sessionId);
         return startInternal(s);
@@ -246,6 +258,7 @@ public class SessionService {
         if (SourceType.FILE_IMPORT.name().equals(s.getSourceType())) {
             throw new BizException(ErrorCode.INVALID_SESSION_STATUS, "FILE_IMPORT sessions are started by POST /emg/import");
         }
+        requireDeviceFree(s.getSourceType(), s.getDeviceId(), s.getId());
         s.setStatus(SessionStatus.RUNNING.name());
         s.setStartTime(LocalDateTime.now(JacksonConfig.ZONE));
         s.setStorageKey(storage.open(s.getId(), SessionRuntimeRegistry.parseChannels(s.getChannels()), s.getSamplingRate()));
@@ -286,6 +299,7 @@ public class SessionService {
         if (!SessionStatus.PAUSED.name().equals(s.getStatus())) {
             throw new BizException(ErrorCode.INVALID_SESSION_STATUS, "only PAUSED sessions can be resumed (current " + s.getStatus() + ")");
         }
+        requireDeviceFree(s.getSourceType(), s.getDeviceId(), s.getId());
         SessionRuntime rt = registry.getOrCreate(s);
         synchronized (rt.getIngestLock()) {
             rt.setStatus(SessionStatus.RUNNING);

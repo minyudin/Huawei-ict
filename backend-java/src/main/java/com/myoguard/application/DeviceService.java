@@ -14,7 +14,9 @@ import com.myoguard.entity.DeviceEntity;
 import com.myoguard.entity.UserEntity;
 import com.myoguard.infrastructure.redis.DeviceOnlineService;
 import com.myoguard.infrastructure.redis.DeviceOnlineService.DeviceLiveStatus;
+import com.myoguard.entity.SessionEntity;
 import com.myoguard.repository.DeviceRepository;
+import com.myoguard.repository.SessionRepository;
 import com.myoguard.repository.UserRepository;
 import com.myoguard.security.CurrentUser;
 import com.myoguard.security.PasswordService;
@@ -34,6 +36,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DeviceService {
     private final DeviceRepository deviceRepository;
+    private final SessionRepository sessionRepository;
     private final UserRepository userRepository;
     private final DeviceOnlineService online;
     private final PasswordService passwordService;
@@ -57,14 +60,20 @@ public class DeviceService {
         return ms == null ? null : LocalDateTime.ofInstant(Instant.ofEpochMilli(ms), JacksonConfig.ZONE);
     }
 
+    private static String statusOf(DeviceLiveStatus live, SessionEntity active) {
+        if (active != null) return DeviceStatus.BUSY.name();
+        return live.online() ? DeviceStatus.ONLINE.name() : DeviceStatus.OFFLINE.name();
+    }
+
     private DeviceVO toVO(DeviceEntity d) {
         DeviceLiveStatus live = online.get(d.getId());
+        SessionEntity active = sessionRepository.activeOnDevice(d.getId(), null);
         return DeviceVO.builder().deviceId(d.getId()).deviceCode(d.getDeviceCode()).name(d.getName())
                 .deviceType(d.getDeviceType()).firmwareVersion(live.firmwareVersion() != null ? live.firmwareVersion() : d.getFirmwareVersion())
                 .channelCount(d.getChannelCount()).defaultSamplingRate(d.getDefaultSamplingRate())
-                .status(live.online() ? DeviceStatus.ONLINE.name() : DeviceStatus.OFFLINE.name())
+                .status(statusOf(live, active))
                 .battery(live.battery() != null ? live.battery() : d.getBattery())
-                .boundUserId(d.getBoundUserId()).currentSessionId(live.currentSessionId())
+                .boundUserId(d.getBoundUserId()).currentSessionId(active != null ? active.getId() : live.currentSessionId())
                 .lastSeen(live.lastSeenMs() != null ? toTime(live.lastSeenMs()) : d.getLastSeen())
                 .createdAt(d.getCreatedAt()).build();
     }
@@ -178,12 +187,13 @@ public class DeviceService {
         DeviceEntity d = require(id);
         checkVisible(guard.user(), d);
         DeviceLiveStatus live = online.get(id);
+        SessionEntity active = sessionRepository.activeOnDevice(id, null);
         return DeviceStatusVO.builder().deviceId(id)
-                .status(live.online() ? DeviceStatus.ONLINE.name() : DeviceStatus.OFFLINE.name())
+                .status(statusOf(live, active))
                 .battery(live.battery() != null ? live.battery() : d.getBattery())
                 .signal(live.signal())
                 .firmwareVersion(live.firmwareVersion() != null ? live.firmwareVersion() : d.getFirmwareVersion())
-                .currentSessionId(live.currentSessionId())
+                .currentSessionId(active != null ? active.getId() : live.currentSessionId())
                 .lastSeen(live.lastSeenMs() != null ? toTime(live.lastSeenMs()) : d.getLastSeen())
                 .build();
     }

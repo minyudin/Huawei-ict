@@ -7,13 +7,12 @@
 // =============================================================================
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { api, asList, errMsg } from '@/lib/api'
+import { api, errMsg } from '@/lib/api'
 import { PATCH_CHANNELS } from '@/lib/channels'
-import type { Device } from '@/lib/types'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 
-export const QUICK_STEPS = ['获取设备', '创建会话', '启动会话', '启动模拟数据', '打开会话']
+export const QUICK_STEPS = ['准备虚拟设备', '创建会话', '启动会话', '启动模拟数据', '打开会话']
 
 interface WorkspaceCtx {
   /** -1 = idle, otherwise index into QUICK_STEPS */
@@ -41,14 +40,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setQuickError(null)
     try {
       setQuickStep(0)
-      const devices = asList<Device>(await api.devices.list({ page: 1, pageSize: 20 }))
-      const device = devices.find((d) => d.status === 'ONLINE') || devices[0]
-      if (!device) throw new Error('没有可用设备，请先在「设备」中注册设备')
       setQuickStep(1)
       const created = await api.sessions.create({
         userId: user.userId,
         subjectId: null,
-        deviceId: device.deviceId,
+        deviceId: null,
         protocol: 'PROLONGED_SITTING',
         samplingRate: 1000,
         channels: PATCH_CHANNELS,

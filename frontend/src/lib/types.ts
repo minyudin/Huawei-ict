@@ -121,6 +121,7 @@ export interface Device {
   status: DeviceStatus
   battery?: number
   boundUserId?: ID | null
+  currentSessionId?: ID | null
   userId?: ID | null
   lastSeen?: string
   createdAt?: string
@@ -169,7 +170,7 @@ export type SubjectInput = Omit<Subject, 'subjectId' | 'createdAt'>
 export interface CreateSessionRequest {
   userId: ID
   subjectId: ID | null
-  deviceId: ID
+  deviceId: ID | null
   protocol: string
   samplingRate: number
   channels: ChannelType[]

@@ -16,7 +16,7 @@ import { PATCH_CHANNELS } from '@/lib/channels'
 import { dateTime } from '@/lib/format'
 import type { ChannelType, Device } from '@/lib/types'
 import { Button, ButtonLink, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner, TextTabs } from '@/components/workspace/ui'
-import { QUICK_STEPS, useWorkspace } from '@/components/workspace/context'
+import { QUICK_STEPS, shortId, useWorkspace } from '@/components/workspace/context'
 
 type Mode = 'device' | 'csv' | 'sim'
 const TABS: { key: Mode; label: string }[] = [
@@ -32,11 +32,11 @@ function apiOrigin() {
   return API_BASE.startsWith('/') ? `${window.location.origin}${API_BASE}` : API_BASE
 }
 
-function Dot({ online }: { online: boolean }) {
+function Dot({ online, inUse }: { online: boolean; inUse?: string }) {
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', online ? 'text-teal' : 'text-ink/45')}>
-      <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', online && 'animate-pulse-dot')} />
-      {online ? '在线' : '离线'}
+    <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', inUse ? 'text-[#B08A2E]' : online ? 'text-teal' : 'text-ink/45')}>
+      <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', online && !inUse && 'animate-pulse-dot')} />
+      {inUse ? `使用中 · 会话 ${inUse}` : online ? '在线' : '离线'}
     </span>
   )
 }
@@ -64,8 +64,9 @@ function DeviceMode() {
   const [picked, setPicked] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const device = devices.find((d) => d.deviceId === picked) ?? devices.find((d) => d.status === 'ONLINE' || d.status === 'BUSY') ?? devices[0]
-  const online = device ? device.status === 'ONLINE' || device.status === 'BUSY' : false
+  const free = devices.filter((d) => d.status !== 'BUSY')
+  const device = free.find((d) => d.deviceId === picked) ?? free.find((d) => d.status === 'ONLINE') ?? free[0]
+  const online = device?.status === 'ONLINE'
 
   const start = async () => {
     if (!user || !device) return
@@ -102,15 +103,20 @@ function DeviceMode() {
       <Section title="选择设备" meta="每 5 秒刷新在线状态">
         <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
           {devices.map((d) => {
-            const on = d.status === 'ONLINE' || d.status === 'BUSY'
+            const inUse = d.status === 'BUSY'
+            const on = d.status === 'ONLINE' || inUse
             const sel = d.deviceId === device?.deviceId
             return (
               <li key={d.deviceId}>
                 <button
                   type="button"
                   onClick={() => setPicked(d.deviceId)}
+                  disabled={inUse}
                   aria-pressed={sel}
-                  className={clsx('flex w-full items-center gap-4 px-3 py-3.5 text-left transition-colors', sel ? 'bg-[#F0EEE7]' : 'hover:bg-[#F5F3EE]')}
+                  className={clsx(
+                    'flex w-full items-center gap-4 px-3 py-3.5 text-left transition-colors',
+                    inUse ? 'cursor-not-allowed opacity-55' : sel ? 'bg-[#F0EEE7]' : 'hover:bg-[#F5F3EE]'
+                  )}
                 >
                   <span className={clsx('h-3.5 w-3.5 shrink-0 rounded-full border', sel ? 'border-[4px] border-teal' : 'border-ink/25')} />
                   <span className="min-w-0 flex-1">
@@ -120,7 +126,7 @@ function DeviceMode() {
                       {d.channelCount ?? 12} 通道 · {d.defaultSamplingRate ?? 1000} Hz{d.lastSeen ? ` · 最近心跳 ${dateTime(d.lastSeen)}` : ''}
                     </span>
                   </span>
-                  <Dot online={on} />
+                  <Dot online={on} inUse={inUse ? shortId(d.currentSessionId) : undefined} />
                 </button>
               </li>
             )
@@ -130,7 +136,9 @@ function DeviceMode() {
 
       <Section title="开始采集">
         <p className="text-[14px] leading-relaxed text-ink/65">
-          {online
+          {!device
+            ? '所有设备都在使用中。请先结束对应的会话，或者换一台设备。'
+            : online
             ? '设备在线。开始后贴片的下一次心跳会拿到本次会话编号，随后自动上传 12 通道数据，实时页面会出现波形。'
             : '设备当前离线。打开贴片电源并连上 Wi-Fi 后会自动上线；也可以先开始，设备上线后会自动接入这次会话。'}
         </p>
@@ -170,8 +178,6 @@ function CsvMode() {
   const { user } = useAuth()
   const { setSessionId } = useCurrentSession()
   const { bumpSessions } = useWorkspace()
-  const list = useApi(() => api.devices.list({ page: 1, pageSize: 50 }), [])
-  const devices = asList<Device>(list.data)
   const [file, setFile] = useState<File | null>(null)
   const [fs, setFs] = useState(1000)
   const [step, setStep] = useState(-1)
@@ -194,7 +200,7 @@ function CsvMode() {
       const created = await api.sessions.create({
         userId: user.userId,
         subjectId: null,
-        deviceId: devices[0]?.deviceId ?? '',
+        deviceId: null,
         protocol: 'PROLONGED_SITTING',
         samplingRate: fs,
         channels,
