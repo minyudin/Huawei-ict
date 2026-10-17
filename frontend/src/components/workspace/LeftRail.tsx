@@ -7,7 +7,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import clsx from 'clsx'
-import { Activity, BookOpen, Boxes, Cloud, Cpu, FlaskConical, History, LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, X, type LucideIcon } from 'lucide-react'
+import { Activity, BookOpen, Boxes, CircleHelp, Cloud, Cpu, FlaskConical, History, LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, X, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import type { Role } from '@/lib/types'
 import SessionList from './SessionList'
@@ -30,6 +30,7 @@ const ENTRIES: Entry[] = [
   { href: '/devices', label: '设备', icon: Cpu },
   { href: '/baseline', label: '个人基线', icon: Activity },
   { href: '/knowledge', label: '知识助手', icon: BookOpen },
+  { href: '/guide', label: '使用说明', icon: CircleHelp },
   { href: '/research', label: '科研实验', icon: FlaskConical, roles: ['RESEARCHER', 'ADMIN'] },
   { href: '/models', label: '模型管理', icon: Boxes, roles: ['RESEARCHER', 'ADMIN'] },
   { href: '/cloud', label: '云架构与运维', icon: Cloud, roles: ['ADMIN'] }

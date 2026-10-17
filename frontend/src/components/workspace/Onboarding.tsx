@@ -4,6 +4,7 @@
 // can be reopened from 健康档案). Decided from a fresh /auth/me so a stale cached user never flashes the dialog.
 // =============================================================================
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import clsx from 'clsx'
 import { api, errMsg } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
@@ -148,6 +149,11 @@ export default function Onboarding() {
         </div>
         <h2 className="mt-4 text-[22px] font-medium text-ink">{s.title}</h2>
         <p className="mt-3 min-h-[72px] text-[14px] leading-[1.8] text-ink/70">{s.text}</p>
+        {last && (
+          <Link href="/guide" onClick={finish} className="mt-2 inline-block text-[13px] text-teal underline-offset-4 hover:underline">
+            查看完整使用说明 →
+          </Link>
+        )}
         <div className="mt-8 flex items-center justify-between">
           <div className="flex gap-1.5">
             {STEPS.map((_, i) => (
