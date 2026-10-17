@@ -137,6 +137,13 @@ export default function LeftRail({
         </div>
       </div>
 
+      {folded && (
+        <div className="group relative hidden justify-center pb-3 lg:flex">
+          <NotificationBell folded />
+          <Tip>通知</Tip>
+        </div>
+      )}
+
       <div className={clsx('group relative px-4', folded && 'lg:px-0')}>
         <button
           type="button"

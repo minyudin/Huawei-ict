@@ -1,6 +1,6 @@
 "use client";
 // =============================================================================
-// Inbox: bell in the left rail with an unread badge; the panel lists high-risk events and finished sessions
+// Inbox: bell in the left rail (also kept in the folded icon column) with an unread badge; the panel lists high-risk events and finished sessions
 // (stored by the backend, so read state follows the account). Polls every 20 s and on every live alert.
 // =============================================================================
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +27,7 @@ function ago(v?: string) {
   return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
-export default function NotificationBell() {
+export default function NotificationBell({ folded = false }: { folded?: boolean }) {
   const router = useRouter();
   const live = useLive();
   const [open, setOpen] = useState(false);
@@ -122,7 +122,10 @@ export default function NotificationBell() {
         createPortal(
           <div
             ref={panelRef}
-            className="font-hmos fixed left-3 top-14 z-[70] w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-[#EAE7DF] bg-white shadow-[0_12px_36px_rgba(20,20,20,0.10)] lg:left-[252px] lg:top-3"
+            className={clsx(
+              "font-hmos fixed left-3 top-14 z-[70] w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-[#EAE7DF] bg-white shadow-[0_12px_36px_rgba(20,20,20,0.10)] lg:top-3",
+              folded ? "lg:left-[80px]" : "lg:left-[252px]",
+            )}
           >
             <div className="flex items-center justify-between px-4 pb-1 pt-3">
               <p className="text-[14px] font-medium text-ink">通知</p>
