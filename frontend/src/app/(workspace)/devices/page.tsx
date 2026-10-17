@@ -237,6 +237,29 @@ export default function DevicesPage() {
         </Stats>
       )}
 
+      <Section title="柔性电极贴片" meta="FES · 论文实物">
+        <figure className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_260px]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static paper figure crop */}
+          <img src="/paper/fes-patch-forearm.webp" alt="FES 柔性电极贴片贴附在前臂上的实物照片" className="w-full rounded-[14px] border border-[#EAE7DF] bg-white" />
+          <figcaption>
+            <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF] text-[13px]">
+              {[
+                ['电极', '12 个单极电极，两排各 6 个'],
+                ['结构', '岛桥式网格，蛇形互连可拉伸'],
+                ['界面', '原位凝胶水凝胶层，贴合皮肤'],
+                ['佩戴', '腰部 L4–L5，脊柱两侧各 6 通道']
+              ].map(([k, v]) => (
+                <li key={k} className="grid grid-cols-[48px_1fr] gap-3 py-2.5">
+                  <span className="text-ink/45">{k}</span>
+                  <span className="text-ink">{v}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[11px] leading-[1.7] text-ink/40">图源：InfoMat 2025 论文 Fig.3(G)，贴片贴附于前臂的实物照片。电极规格按论文 Fig.S19 的腰部 12 电极贴片，本系统中贴片佩戴于腰部。</p>
+          </figcaption>
+        </figure>
+      </Section>
+
       <Section
         title="设备列表"
         meta={list.data ? `${devices.length} 台` : undefined}

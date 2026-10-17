@@ -17,7 +17,8 @@ export const ARTWORK = [
   '/myoguard/pose-stand.webp',
   '/myoguard/act-walk.webp',
   '/myoguard/act-sidebend.webp',
-  '/myoguard/act-extension.webp'
+  '/myoguard/act-extension.webp',
+  '/paper/fes-patch-forearm.webp'
 ]
 
 const held = new Map<string, HTMLImageElement>()
