@@ -53,7 +53,7 @@
    - 验收：评委看页面能分清哪些已经上云。
 2. **推送 `7fb130f`**：`docker-compose.backend.yml` 把 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`、`LLM_TIMEOUT` 传给 knowledge 服务。需要新的 GitHub PAT（旧的已明文出现在聊天里，必须撤销）。
 3. **大模型配置持久化**
-   - 在 `deploy/docker/.env`（**不入库**，加进 `.gitignore`）中写入：
+   - 在 `deploy/docker/.env`（**不入库**，`.gitignore` 已忽略 `.env`）中写入：
      ```
      LLM_BASE_URL=https://api.modelarts-maas.com/v1
      LLM_API_KEY=<华为云 API Key>
