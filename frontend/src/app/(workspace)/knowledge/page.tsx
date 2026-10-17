@@ -15,12 +15,14 @@ import { DISCLAIMER, dateTime } from '@/lib/format'
 import type { Conversation, KnowledgeDocument, KnowledgeSource } from '@/lib/types'
 import { Button, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
+import Typewriter, { generatedByLabel } from '@/components/workspace/Typewriter'
 
 interface Msg {
   role: 'user' | 'assistant'
   content: string
   sources?: KnowledgeSource[]
   generatedBy?: string
+  animate?: boolean
 }
 
 const SUGGESTED = ['什么是 RMS？', 'MDF 为什么会随着疲劳下降？', '多峰弱肌电是什么意思？', '这篇 InfoMat 论文发现了什么？', '信号质量低应该怎么处理？']
@@ -181,7 +183,7 @@ export default function KnowledgePage() {
     try {
       const r = await api.knowledge.chat({ conversationId: cid, question, sessionId: sessionId || null, includeSessionContext: withCtx && !!sessionId })
       setCid(r.conversationId)
-      setMsgs((m) => [...m, { role: 'assistant', content: r.answer, sources: r.sources, generatedBy: r.generatedBy }])
+      setMsgs((m) => [...m, { role: 'assistant', content: r.answer, sources: r.sources, generatedBy: r.generatedBy, animate: true }])
       if (!cid) void convs.reload()
     } catch (e) {
       setErr(errMsg(e))
@@ -196,7 +198,7 @@ export default function KnowledgePage() {
     setCid(id)
     try {
       const c = await api.knowledge.conversation(id)
-      setMsgs((c.messages || []).map((x) => ({ role: x.role, content: x.content, sources: x.sources })))
+      setMsgs((c.messages || []).map((x) => ({ role: x.role, content: x.content, sources: x.sources, generatedBy: x.generatedBy })))
     } catch (e) {
       setErr(errMsg(e))
     } finally {
@@ -298,8 +300,13 @@ export default function KnowledgePage() {
                   </div>
                 ) : (
                   <div key={i}>
-                    <p className="whitespace-pre-wrap text-[14px] leading-[1.8] text-ink/85">{m.content}</p>
-                    {m.generatedBy && <p className="mt-1.5 text-[11px] text-ink/35">{m.generatedBy}</p>}
+                    <Typewriter
+                      text={m.content}
+                      animate={m.animate}
+                      onTick={() => endRef.current?.scrollIntoView({ block: 'nearest' })}
+                      className="whitespace-pre-wrap text-[14px] leading-[1.8] text-ink/85"
+                    />
+                    {m.generatedBy && <p className="mt-1.5 text-[11px] text-ink/35">由 {generatedByLabel(m.generatedBy)} 生成</p>}
                     {m.sources && m.sources.length > 0 && <Sources items={m.sources} />}
                   </div>
                 )

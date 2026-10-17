@@ -682,6 +682,7 @@ export interface ConversationMessage {
   role: 'user' | 'assistant'
   content: string
   sources?: KnowledgeSource[]
+  generatedBy?: string
   createdAt?: string
 }
 export interface Conversation {

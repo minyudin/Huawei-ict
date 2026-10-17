@@ -12,11 +12,13 @@ import { ArrowUp, PanelRightClose, SquarePen } from 'lucide-react'
 import { api, errMsg } from '@/lib/api'
 import { Spinner } from './ui'
 import { shortId } from './context'
+import Typewriter from './Typewriter'
 
 interface Msg {
   role: 'user' | 'assistant'
   text: string
   sources?: number
+  animate?: boolean
 }
 
 const SESSION_QUICK = ['这次会话的风险为什么升高？', '我现在应该做什么？', '左右两侧有差异吗？']
@@ -48,7 +50,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
     try {
       const r = await api.knowledge.chat({ conversationId: conv.current, question: text, sessionId, includeSessionContext: !!sessionId })
       conv.current = r.conversationId
-      setMsgs((x) => [...x, { role: 'assistant', text: r.answer, sources: r.sources?.length }])
+      setMsgs((x) => [...x, { role: 'assistant', text: r.answer, sources: r.sources?.length, animate: true }])
     } catch (e) {
       setErr(errMsg(e))
     } finally {
@@ -119,7 +121,12 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
                 </div>
               ) : (
                 <div key={i}>
-                  <p className="whitespace-pre-wrap text-[14px] leading-[1.75] text-ink/85">{msg.text}</p>
+                  <Typewriter
+                    text={msg.text}
+                    animate={msg.animate}
+                    onTick={() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight })}
+                    className="whitespace-pre-wrap text-[14px] leading-[1.75] text-ink/85"
+                  />
                   {!!msg.sources && <p className="mt-1.5 text-[12px] text-ink/40">参考 {msg.sources} 条资料</p>}
                 </div>
               )
