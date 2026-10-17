@@ -15,7 +15,7 @@ import { DISCLAIMER, dateTime } from '@/lib/format'
 import type { Conversation, KnowledgeDocument, KnowledgeSource } from '@/lib/types'
 import { Button, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
-import Typewriter, { generatedByLabel } from '@/components/workspace/Typewriter'
+import Typewriter from '@/components/workspace/Typewriter'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -305,12 +305,7 @@ export default function KnowledgePage() {
                       animate={m.animate}
                       onTick={() => endRef.current?.scrollIntoView({ block: 'nearest' })}
                       className="whitespace-pre-wrap text-[14px] leading-[1.8] text-ink/85"
-                      after={
-                        <>
-                          {m.generatedBy && <p className="mt-1.5 text-[11px] text-ink/35">由 {generatedByLabel(m.generatedBy)} 生成</p>}
-                          {m.sources && m.sources.length > 0 && <Sources items={m.sources} />}
-                        </>
-                      }
+                      after={m.sources && m.sources.length > 0 && <Sources items={m.sources} />}
                     />
                   </div>
                 )
@@ -371,7 +366,10 @@ export default function KnowledgePage() {
 
       {hasRole('RESEARCHER', 'ADMIN') && <Documents />}
 
-      <p className="text-[12px] text-ink/35">{DISCLAIMER}</p>
+      <p className="text-[12px] text-ink/35">
+        {msgs.some((m) => m.generatedBy === 'HUAWEI_LLM') && '由华为云提供服务 · '}
+        {DISCLAIMER}
+      </p>
     </div>
   )
 }

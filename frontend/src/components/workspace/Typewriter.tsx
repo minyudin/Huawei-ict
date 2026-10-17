@@ -54,14 +54,3 @@ export default function Typewriter({
     </>
   )
 }
-
-const GENERATED_BY: Record<string, string> = {
-  HUAWEI_LLM: '华为云盘古',
-  RETRIEVAL_TEMPLATE: '知识库检索',
-  TEMPLATE: '规则模板',
-  MAXKB: 'MaxKB'
-}
-
-export function generatedByLabel(v?: string | null): string | undefined {
-  return v ? GENERATED_BY[v] || v : undefined
-}

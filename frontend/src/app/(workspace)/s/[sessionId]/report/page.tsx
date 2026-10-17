@@ -17,7 +17,7 @@ import { useCurrentSession } from '@/context/SessionContext'
 import { pct } from '@/lib/format'
 import { ArrowLink, Button, ErrorState, LoadingState, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
 import RiskChart from '@/components/workspace/RiskChart'
-import Typewriter, { generatedByLabel } from '@/components/workspace/Typewriter'
+import Typewriter from '@/components/workspace/Typewriter'
 import { buildMarkers } from '@/components/workspace/marks'
 import { clock, spoken, timeOf } from '@/components/workspace/context'
 
@@ -220,7 +220,7 @@ function AiInterpretation({ id }: { id: string }) {
         <div>
           <Typewriter text={text} className="whitespace-pre-wrap text-[15px] leading-[1.85] text-ink/85" />
           <p className="mt-3 text-[12px] text-ink/40">
-            {meta.by ? `由 ${generatedByLabel(meta.by)} 生成 · ` : ''}
+            {meta.by === 'HUAWEI_LLM' ? '由华为云提供服务 · ' : ''}
             {meta.disclaimer || '仅供健康管理参考，不作为诊断依据。'}
           </p>
         </div>
