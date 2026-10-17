@@ -1,12 +1,24 @@
 'use client'
 // Reveals a finished answer character by character, ChatGPT-style. Answers arrive whole (no streaming), so the
 // pace adapts to length: short replies type out naturally, long ones still finish in about four seconds.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 const TICK_MS = 18
 const MAX_TICKS = 220
 
-export default function Typewriter({ text, animate = true, className, onTick }: { text: string; animate?: boolean; className?: string; onTick?: () => void }) {
+export default function Typewriter({
+  text,
+  animate = true,
+  className,
+  onTick,
+  after
+}: {
+  text: string
+  animate?: boolean
+  className?: string
+  onTick?: () => void
+  after?: ReactNode
+}) {
   const [n, setN] = useState(animate ? 0 : text.length)
 
   useEffect(() => {
@@ -33,10 +45,13 @@ export default function Typewriter({ text, animate = true, className, onTick }: 
 
   const typing = n < text.length
   return (
-    <p className={className}>
-      {text.slice(0, n)}
-      {typing && <span aria-hidden className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse-dot bg-teal print:hidden" />}
-    </p>
+    <>
+      <p className={className}>
+        {text.slice(0, n)}
+        {typing && <span aria-hidden className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse-dot bg-teal print:hidden" />}
+      </p>
+      {!typing && after}
+    </>
   )
 }
 

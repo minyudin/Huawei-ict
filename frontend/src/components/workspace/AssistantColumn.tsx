@@ -126,8 +126,8 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
                     animate={msg.animate}
                     onTick={() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight })}
                     className="whitespace-pre-wrap text-[14px] leading-[1.75] text-ink/85"
+                    after={!!msg.sources && <p className="mt-1.5 text-[12px] text-ink/40">参考 {msg.sources} 条资料</p>}
                   />
-                  {!!msg.sources && <p className="mt-1.5 text-[12px] text-ink/40">参考 {msg.sources} 条资料</p>}
                 </div>
               )
             )}

@@ -305,9 +305,13 @@ export default function KnowledgePage() {
                       animate={m.animate}
                       onTick={() => endRef.current?.scrollIntoView({ block: 'nearest' })}
                       className="whitespace-pre-wrap text-[14px] leading-[1.8] text-ink/85"
+                      after={
+                        <>
+                          {m.generatedBy && <p className="mt-1.5 text-[11px] text-ink/35">由 {generatedByLabel(m.generatedBy)} 生成</p>}
+                          {m.sources && m.sources.length > 0 && <Sources items={m.sources} />}
+                        </>
+                      }
                     />
-                    {m.generatedBy && <p className="mt-1.5 text-[11px] text-ink/35">由 {generatedByLabel(m.generatedBy)} 生成</p>}
-                    {m.sources && m.sources.length > 0 && <Sources items={m.sources} />}
                   </div>
                 )
               )}
