@@ -32,6 +32,7 @@ public class SessionVO {
     private String latestRiskLevel;
     private Double latestFatigueProbability;
     private Double timeScale;
+    private Integer plannedDurationSeconds;
     private long sampleCount;
     private String storageType;
     private String analysisStatus;

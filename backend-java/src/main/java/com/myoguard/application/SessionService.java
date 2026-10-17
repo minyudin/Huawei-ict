@@ -35,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -117,7 +118,12 @@ public class SessionService {
             }
             requireDeviceFree(source, req.getDeviceId(), null);
         }
+        Integer planned = SourceType.FILE_IMPORT.name().equals(source) ? null : req.getPlannedDurationSeconds();
+        if (planned != null && (planned < 60 || planned > 86_400)) {
+            throw new BizException(ErrorCode.INVALID_PARAM, "plannedDurationSeconds must be within 60-86400");
+        }
         SessionEntity s = new SessionEntity();
+        s.setPlannedDurationSeconds(planned);
         s.setUserId(userId);
         s.setSubjectId(req.getSubjectId());
         s.setDeviceId(req.getDeviceId());
@@ -208,6 +214,7 @@ public class SessionService {
                 .sourceType(s.getSourceType())
                 .status(s.getStatus())
                 .remarks(s.getRemarks())
+                .plannedDurationSeconds(s.getPlannedDurationSeconds())
                 .durationSeconds(duration)
                 .startTime(s.getStartTime())
                 .endTime(s.getEndTime())
@@ -498,6 +505,33 @@ public class SessionService {
             return rt.elapsedSeconds();
         }
         return s.getDurationSeconds() == null ? 0 : s.getDurationSeconds();
+    }
+
+    /** Sessions with a planned duration finish on their own once the virtual clock reaches it. */
+    @Scheduled(fixedDelay = 1000, initialDelay = 10_000)
+    public void finishDueSessions() {
+        List<SessionEntity> due;
+        try {
+            due = sessionRepository.lambdaQuery()
+                    .eq(SessionEntity::getStatus, SessionStatus.RUNNING.name())
+                    .isNotNull(SessionEntity::getPlannedDurationSeconds)
+                    .list();
+        } catch (Exception e) {
+            return;
+        }
+        for (SessionEntity s : due) {
+            SessionRuntime rt = registry.get(s.getId());
+            if (rt == null || rt.elapsedSeconds() < s.getPlannedDurationSeconds()) continue;
+            try {
+                terminate(s, SessionStatus.FINISHED);
+                if (s.getUserId() != null) {
+                    baselineService.refineAfterFinish(s.getUserId());
+                }
+                log.info("Session {} reached its planned {} s and was finished", s.getId(), s.getPlannedDurationSeconds());
+            } catch (Exception e) {
+                log.warn("auto-finish failed for session {}: {}", s.getId(), e.getMessage());
+            }
+        }
     }
 
     /** After a restart no runtime exists: RUNNING sessions are paused so they can be resumed or finished. */

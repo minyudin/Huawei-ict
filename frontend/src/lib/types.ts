@@ -177,6 +177,8 @@ export interface CreateSessionRequest {
   channels: ChannelType[]
   sourceType: SourceType
   remarks?: string
+  /** virtual seconds; null = until stopped */
+  plannedDurationSeconds?: number | null
 }
 
 export interface EmgImportResult {
@@ -215,6 +217,7 @@ export interface SessionDetail {
   simulationRunning?: boolean | null
   analysisStatus?: string | null
   timeScale?: number | null
+  plannedDurationSeconds?: number | null
   experimentId?: ID | null
   title?: string | null
   pinned?: boolean

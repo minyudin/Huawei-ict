@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS emg_session (
     end_time                     DATETIME(3),
     duration_seconds             DOUBLE DEFAULT 0,
     time_scale                   DOUBLE DEFAULT 1,
+    planned_duration_seconds     INT,
     sample_count                 BIGINT DEFAULT 0,
     latest_risk_score            DOUBLE,
     latest_risk_level            VARCHAR(16),

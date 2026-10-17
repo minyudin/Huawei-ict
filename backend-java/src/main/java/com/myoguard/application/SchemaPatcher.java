@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 public class SchemaPatcher implements ApplicationRunner {
     private static final String[][] COLUMNS = {
             {"emg_session", "title", "VARCHAR(64)"},
+            {"emg_session", "planned_duration_seconds", "INT"},
             {"emg_session", "pinned", "TINYINT(1) NOT NULL DEFAULT 0"},
             {"emg_session", "archived", "TINYINT(1) NOT NULL DEFAULT 0"},
             {"sys_user", "consent_at", "DATETIME(3)"},

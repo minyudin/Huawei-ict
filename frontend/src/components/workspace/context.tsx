@@ -18,7 +18,8 @@ interface WorkspaceCtx {
   /** -1 = idle, otherwise index into QUICK_STEPS */
   quickStep: number
   quickError: string | null
-  startQuick: () => Promise<void>
+  /** planned virtual duration in seconds; null = until stopped (default 1 h) */
+  startQuick: (plannedDurationSeconds?: number | null) => Promise<void>
   sessionsVersion: number
   bumpSessions: () => void
 }
@@ -35,7 +36,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const bumpSessions = useCallback(() => setVersion((v) => v + 1), [])
 
-  const startQuick = useCallback(async () => {
+  const startQuick = useCallback(async (plannedDurationSeconds: number | null = 3600) => {
     if (!user || quickStep >= 0) return
     setQuickError(null)
     try {
@@ -49,7 +50,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         samplingRate: 1000,
         channels: PATCH_CHANNELS,
         sourceType: 'SIMULATION',
-        remarks: '工作台 · 一键仿真监测'
+        remarks: '工作台 · 一键仿真监测',
+        plannedDurationSeconds
       })
       setQuickStep(2)
       await api.sessions.start(created.sessionId)

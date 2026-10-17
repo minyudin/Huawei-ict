@@ -24,6 +24,7 @@ public class SessionEntity {
     private LocalDateTime endTime;
     private Double durationSeconds;
     private Double timeScale;
+    private Integer plannedDurationSeconds;
     private Long sampleCount;
     private Double latestRiskScore;
     private String latestRiskLevel;

@@ -80,7 +80,7 @@ export default function SessionHeader({ id }: { id: string }) {
         }
         subtitle={
           session
-            ? `${timeOf(session.startTime || session.createdAt)} 开始 · ${session.status === 'RUNNING' ? '已进行' : '时长'} ${duration(session.durationSeconds)} · ${SOURCE_LABEL[session.sourceType ?? ''] ?? '—'}`
+            ? `${timeOf(session.startTime || session.createdAt)} 开始 · ${session.status === 'RUNNING' ? '已进行' : '时长'} ${duration(session.durationSeconds)}${session.plannedDurationSeconds ? ` / 计划 ${duration(session.plannedDurationSeconds)}` : ''} · ${SOURCE_LABEL[session.sourceType ?? ''] ?? '—'}`
             : undefined
         }
         actions={controls}

@@ -24,4 +24,6 @@ public class CreateSessionRequest {
     private List<String> channels;
     private String sourceType;
     private @Size(max = 500) String remarks;
+    /** virtual seconds; the session finishes automatically once reached (null = until stopped) */
+    private Integer plannedDurationSeconds;
 }

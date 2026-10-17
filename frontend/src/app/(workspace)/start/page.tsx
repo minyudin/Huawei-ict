@@ -54,6 +54,37 @@ function Steps({ steps, at }: { steps: string[]; at: number }) {
   )
 }
 
+const DURATIONS: { v: number | null; label: string }[] = [
+  { v: 1800, label: '30 分钟' },
+  { v: 3600, label: '1 小时' },
+  { v: 7200, label: '2 小时' },
+  { v: null, label: '不限' }
+]
+
+function DurationPicker({ value, onChange, disabled, hint }: { value: number | null; onChange: (v: number | null) => void; disabled?: boolean; hint: string }) {
+  return (
+    <div className="mt-5">
+      <p className="mb-2 text-[12px] text-ink/50">监测时长</p>
+      <div role="radiogroup" aria-label="监测时长" className="inline-flex rounded-full border border-[#E2DED4] bg-white/60 p-0.5 text-[13px]">
+        {DURATIONS.map((d) => (
+          <button
+            key={String(d.v)}
+            type="button"
+            role="radio"
+            aria-checked={value === d.v}
+            disabled={disabled}
+            onClick={() => onChange(d.v)}
+            className={clsx('rounded-full px-3.5 py-1.5 transition-colors', value === d.v ? 'bg-teal text-white' : 'text-ink/55 hover:text-ink')}
+          >
+            {d.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[12px] leading-relaxed text-ink/45">{hint}</p>
+    </div>
+  )
+}
+
 function DeviceMode() {
   const router = useRouter()
   const { user } = useAuth()
@@ -62,6 +93,7 @@ function DeviceMode() {
   const list = useApi(() => api.devices.list({ page: 1, pageSize: 50 }), [], { interval: 5000, keepPrevious: true })
   const devices = asList<Device>(list.data)
   const [picked, setPicked] = useState<string | null>(null)
+  const [planned, setPlanned] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const free = devices.filter((d) => d.status !== 'BUSY')
@@ -81,7 +113,8 @@ function DeviceMode() {
         samplingRate: device.defaultSamplingRate ?? 1000,
         channels: PATCH_CHANNELS,
         sourceType: 'DEVICE',
-        remarks: `工作台 · 设备 ${device.deviceCode}`
+        remarks: `工作台 · 设备 ${device.deviceCode}`,
+        plannedDurationSeconds: planned
       })
       await api.sessions.start(created.sessionId)
       setSessionId(created.sessionId)
@@ -142,6 +175,7 @@ function DeviceMode() {
             ? '设备在线。开始后贴片的下一次心跳会拿到本次会话编号，随后自动上传 12 通道数据，实时页面会出现波形。'
             : '设备当前离线。打开贴片电源并连上 Wi-Fi 后会自动上线；也可以先开始，设备上线后会自动接入这次会话。'}
         </p>
+        <DurationPicker value={planned} onChange={setPlanned} disabled={busy} hint="到时间自动结束并生成报告；选「不限」时需要手动结束。" />
         <div className="mt-5 flex items-center gap-3">
           <Button onClick={() => void start()} disabled={busy || !device}>
             {busy && <Spinner className="h-3.5 w-3.5" />}
@@ -265,11 +299,13 @@ function CsvMode() {
 function SimMode() {
   const { startQuick, quickStep, quickError } = useWorkspace()
   const busy = quickStep >= 0
+  const [planned, setPlanned] = useState<number | null>(3600)
   return (
     <Section title="仿真监测" meta="12 通道 · 久坐协议 · 20 倍速">
       <p className="text-[14px] leading-relaxed text-ink/65">没有贴片时，用内置虚拟设备生成久坐疲劳信号，数据走与真实设备相同的入口，用于演示和联调。</p>
+      <DurationPicker value={planned} onChange={setPlanned} disabled={busy} hint="按仿真时间计，20 倍速下 1 小时约 3 分钟跑完，到时间自动结束并生成报告。" />
       <div className="mt-5 flex items-center gap-3">
-        <Button onClick={() => void startQuick()} disabled={busy}>
+        <Button onClick={() => void startQuick(planned)} disabled={busy}>
           {busy && <Spinner className="h-3.5 w-3.5" />}
           {busy ? `${QUICK_STEPS[quickStep]}…` : '开始仿真'}
         </Button>
