@@ -447,6 +447,20 @@ export default function HomePage() {
   const latestIv = [...(ivList as Iv[])].sort((a, b) => (b.createdElapsedSecond ?? 0) - (a.createdElapsedSecond ?? 0))[0]
   const moves = latestIv ? MOVES.filter((m) => m.words.some((w) => latestIv.content?.includes(w))) : []
   const ivDone = ivList.filter((x) => x.status === 'COMPLETED').length
+  const ivExpired = ivList.filter((x) => x.status === 'EXPIRED').length
+  const [ivBusy, setIvBusy] = useState(false)
+  const actIv = async () => {
+    const iv = ivList.find((x) => x.status === 'SUGGESTED' || x.status === 'IN_PROGRESS')
+    if (!iv || ivBusy) return
+    setIvBusy(true)
+    try {
+      if (iv.status === 'SUGGESTED') await api.interventions.start(iv.interventionId)
+      else await api.interventions.complete(iv.interventionId)
+      await ivs.reload()
+    } finally {
+      setIvBusy(false)
+    }
+  }
   const alertGroups = (() => {
     const m = new Map<string, RiskEvent[]>()
     for (const e of evList) {
@@ -517,7 +531,7 @@ export default function HomePage() {
   const elapsed = target?.durationSeconds ?? null
   const sitF = factors.find((f) => f.name === 'SITTING_DURATION')
   const sitLoad = isNum(sitF?.normalized) ? Math.max(0, Math.min(1, sitF!.normalized!)) : null
-  const openIv = ivList.find((x) => x.status !== 'COMPLETED')
+  const openIv = ivList.find((x) => x.status === 'SUGGESTED' || x.status === 'IN_PROGRESS')
   const lastEv = evList[0]
   const sinceAlert = isNum(elapsed) && isNum(lastEv?.elapsedSecond) ? Math.max(0, Math.round((elapsed - lastEv!.elapsedSecond!) / 60)) : null
   const nowText = new Date(now).toLocaleTimeString('zh-CN', { hour12: false })
@@ -659,7 +673,7 @@ export default function HomePage() {
                 <li key={f.name} className="text-[12px]">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-ink/65">{RISK_FACTOR_TEXT[f.name] ?? f.name}</span>
-                    {f.name === 'BASELINE_DEVIATION' && !f.weight ? <span className="shrink-0 text-ink/40">未建立基线</span> : <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>}
+                    {f.name === 'BASELINE_DEVIATION' && !f.weight ? <span className="shrink-0 text-ink/40">{target?.status === 'RUNNING' ? '基线校准中' : '未建立基线'}</span> : <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>}
                   </div>
                   <div className="mt-1.5">
                     <Meter value={(f.normalized ?? 0) * 100} color={(f.normalized ?? 0) >= 0.6 ? 'bg-[#B8625C]' : 'bg-teal'} />
@@ -759,7 +773,16 @@ export default function HomePage() {
         </section>
 
         <section className="min-w-0 md:col-span-2 xl:col-span-1">
-          <Eyebrow title={latestIv?.title ?? '干预建议'} meta={ivList.length ? `建议 ${ivList.length} 次 · 完成 ${ivDone}` : undefined} />
+          <Eyebrow title={latestIv?.title ?? '干预建议'} meta={
+              latestIv && (latestIv.status === 'SUGGESTED' || latestIv.status === 'IN_PROGRESS') ? (
+                <button type="button" disabled={ivBusy} onClick={() => void actIv()} className="rounded-full border border-[#B8625C]/50 px-2.5 py-px text-[11px] text-[#B8625C] transition-colors hover:bg-[#B8625C] hover:text-white disabled:opacity-50">
+                  {latestIv.status === 'SUGGESTED' ? '开始干预' : '完成干预'}
+                </button>
+              ) : ivList.length ? (
+                `完成 ${ivDone} · 过期 ${ivExpired}`
+              ) : undefined
+            }
+          />
           {moves.length ? (
             <ol className="flex items-end gap-4">
               {moves.map((m) => (

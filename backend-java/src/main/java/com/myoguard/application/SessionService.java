@@ -69,6 +69,7 @@ public class SessionService {
     private final DeviceOnlineService deviceOnline;
     private final SessionSummaryService summaryService;
     private final JsonCodec json;
+    private final BaselineService baselineService;
 
     // ---------------------------------------------------------------- CRUD
 
@@ -307,7 +308,11 @@ public class SessionService {
         if (st == SessionStatus.CREATED) {
             throw new BizException(ErrorCode.SESSION_NOT_RUNNING, "session has not been started");
         }
-        return terminate(s, SessionStatus.FINISHED);
+        SessionStateVO vo = terminate(s, SessionStatus.FINISHED);
+        if (s.getUserId() != null) {
+            baselineService.refineAfterFinish(s.getUserId());
+        }
+        return vo;
     }
 
     public SessionStateVO cancel(Long sessionId) {

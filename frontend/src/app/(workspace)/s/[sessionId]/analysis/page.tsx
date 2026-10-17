@@ -112,7 +112,17 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
   const ongoing = session?.status === 'RUNNING' || session?.status === 'PAUSED'
   const poll = { interval: ongoing ? 15000 : 0, keepPrevious: true }
 
-  const windows = useApi(() => api.sessions.analysis(id, { page: 1, pageSize: 1000 }), [id], poll)
+  const windows = useApi(
+    () =>
+      api.sessions.analysis(id, { page: 1, pageSize: 1 }).then((head) => {
+        const pages = Math.max(1, Math.ceil((head?.total ?? 0) / 500))
+        return Promise.all(
+          [pages - 1, pages].filter((n) => n >= 1).map((n) => api.sessions.analysis(id, { page: n, pageSize: 500 }))
+        ).then((parts) => parts.flatMap((x) => asList<AnalysisWindow>(x)))
+      }),
+    [id],
+    poll
+  )
   const summary = useApi(() => api.sessions.analysisSummary(id), [id], poll)
   const quality = useApi(() => api.sessions.signalQualityTimeline(id), [id], poll)
   const [shown, setShown] = useState(PAGE)

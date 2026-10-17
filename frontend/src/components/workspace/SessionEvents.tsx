@@ -19,7 +19,8 @@ const IV_STATUS: Record<string, string> = {
   IN_PROGRESS: '进行中',
   STARTED: '进行中',
   COMPLETED: '已完成',
-  CANCELLED: '已取消'
+  CANCELLED: '已取消',
+  EXPIRED: '已过期'
 }
 
 export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: string; liveAlerts: LiveAlert[] }) {

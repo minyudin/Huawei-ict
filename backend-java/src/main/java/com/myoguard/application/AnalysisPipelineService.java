@@ -59,6 +59,7 @@ public class AnalysisPipelineService implements WindowResultHandler {
     private final SessionStateWriter stateWriter;
     private final RealtimePublisher publisher;
     private final JsonCodec json;
+    private final BaselineService baselineService;
 
     /** AI_RESULT payload (primitive longs keep window times numeric). */
     public record AiResultMessage(Long analysisId, String windowId, int windowIndex, String label,
@@ -152,6 +153,10 @@ public class AnalysisPipelineService implements WindowResultHandler {
         }
         signalQualityRepository.save(sq);
 
+        if (rt.getBaseline() == null && !low && rt.getUserId() != null && job.windowIndex() % 10 == 0) {
+            baselineService.autoCalibrate(rt.getUserId(), rt.getSessionId());
+        }
+
         // consecutive HIGH counter (low-confidence windows neither count nor reset)
         AlertMessage alert = null;
         if (!low && risk != null) {
@@ -237,6 +242,9 @@ public class AnalysisPipelineService implements WindowResultHandler {
         iv.setStatus(InterventionStatus.SUGGESTED.name());
         iv.setSource("AUTO");
         iv.setCreatedElapsedSecond(a.getElapsedSecond());
+        interventionRepository.lambdaUpdate().set(InterventionEntity::getStatus, InterventionStatus.EXPIRED.name())
+                .eq(InterventionEntity::getSessionId, rt.getSessionId())
+                .eq(InterventionEntity::getStatus, InterventionStatus.SUGGESTED.name()).update();
         interventionRepository.save(iv);
 
         riskEventRepository.lambdaUpdate().set(RiskEventEntity::getInterventionId, iv.getId())

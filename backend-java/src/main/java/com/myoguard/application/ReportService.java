@@ -231,7 +231,7 @@ public class ReportService {
         List<Map<String, Object>> points = new ArrayList<>();
         for (int i = 0; i < days; i++) {
             LocalDate d = from.plusDays(i);
-            List<SessionEntity> day = sessions.stream().filter(s -> s.getCreatedAt() != null && s.getCreatedAt().toLocalDate().equals(d)).toList();
+            List<SessionEntity> day = sessions.stream().filter(s -> overlaps(s, d.atStartOfDay(), d.plusDays(1).atStartOfDay())).toList();
             Map<String, Object> p = aggregate(day, stats);
             p.put("date", d.toString());
             points.add(p);
@@ -247,8 +247,21 @@ public class ReportService {
 
     private List<SessionEntity> sessionsBetween(Long userId, LocalDateTime from, LocalDateTime to) {
         return sessionRepository.lambdaQuery().eq(SessionEntity::getUserId, userId)
-                .ge(SessionEntity::getCreatedAt, from).lt(SessionEntity::getCreatedAt, to)
+                .lt(SessionEntity::getCreatedAt, to)
+                .and(w -> w.ge(SessionEntity::getCreatedAt, from).or().ge(SessionEntity::getEndTime, from)
+                        .or(x -> x.isNull(SessionEntity::getEndTime).in(SessionEntity::getStatus, "RUNNING", "PAUSED")))
                 .orderByAsc(SessionEntity::getCreatedAt).list();
+    }
+
+    /** A session counts for a day when its span (created → ended, or still running) overlaps that day. */
+    private static boolean overlaps(SessionEntity s, LocalDateTime from, LocalDateTime to) {
+        if (s.getCreatedAt() == null || !s.getCreatedAt().isBefore(to)) {
+            return false;
+        }
+        if (s.getEndTime() != null) {
+            return !s.getEndTime().isBefore(from);
+        }
+        return !s.getCreatedAt().isBefore(from) || "RUNNING".equals(s.getStatus()) || "PAUSED".equals(s.getStatus());
     }
 
     private Map<String, Object> aggregate(List<SessionEntity> sessions, Map<Long, SessionStats> stats) {

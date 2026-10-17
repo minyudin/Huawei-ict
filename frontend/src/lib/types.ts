@@ -421,7 +421,7 @@ export interface RiskEvent {
 }
 
 // ---- Intervention ---------------------------------------------------------------
-export type InterventionStatus = 'SUGGESTED' | 'PENDING' | 'IN_PROGRESS' | 'STARTED' | 'COMPLETED' | 'CANCELLED' | string
+export type InterventionStatus = 'SUGGESTED' | 'PENDING' | 'IN_PROGRESS' | 'STARTED' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED' | string
 export interface Intervention {
   interventionId: ID
   sessionId?: ID

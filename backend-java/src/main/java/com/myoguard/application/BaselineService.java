@@ -1,5 +1,8 @@
 package com.myoguard.application;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import com.myoguard.application.realtime.SessionRuntimeRegistry;
 import com.myoguard.application.support.AccessGuard;
 import com.myoguard.application.support.Views;
@@ -24,10 +27,14 @@ import java.util.*;
  * Strategies: AVERAGE_NORMAL_WINDOWS (mean of good-quality windows labelled NORMAL; default) and
  * EARLY_WINDOWS (mean of good-quality windows of the first 600 virtual seconds).
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BaselineService {
     public static final String AVERAGE_NORMAL_WINDOWS = "AVERAGE_NORMAL_WINDOWS";
+    public static final String AUTO_CALIBRATION = "AUTO_CALIBRATION";
+    /** good-quality NORMAL windows needed before the first-use calibration produces a provisional baseline */
+    public static final int CALIBRATION_WINDOWS = 30;
     public static final String EARLY_WINDOWS = "EARLY_WINDOWS";
     private static final int COMPARISON_WINDOWS = 10;
 
@@ -36,6 +43,7 @@ public class BaselineService {
     private final AnalysisResultRepository analysisRepository;
     private final SessionRuntimeRegistry registry;
     private final AccessGuard guard;
+    private final Set<Long> calibrating = ConcurrentHashMap.newKeySet();
 
     public BaselineEntity latest(Long userId) {
         return baselineRepository.lambdaQuery().eq(BaselineEntity::getUserId, userId)
@@ -146,4 +154,66 @@ public class BaselineService {
                 .sessionIds(b.getSessionIds() == null || b.getSessionIds().isBlank() ? List.of() : Arrays.asList(b.getSessionIds().split(",")))
                 .windowCount(b.getWindowCount()).createdAt(b.getCreatedAt()).metrics(m).build();
     }
+
+    /** First-use calibration: once the running session has enough good NORMAL windows, build a provisional baseline. */
+    public void autoCalibrate(Long userId, Long sessionId) {
+        if (!calibrating.add(userId)) {
+            return;
+        }
+        try {
+            if (latest(userId) == null) {
+                List<AnalysisResultEntity> w = goodNormalWindows(List.of(sessionId));
+                if (w.size() >= CALIBRATION_WINDOWS) {
+                    persist(userId, AUTO_CALIBRATION, List.of(sessionId), w);
+                    log.info("Auto baseline calibrated: user={} session={} windows={}", userId, sessionId, w.size());
+                }
+            }
+            registry.refreshBaseline(userId);
+        } catch (Exception e) {
+            log.warn("auto baseline calibration failed for user {}: {}", userId, e.getMessage());
+        } finally {
+            calibrating.remove(userId);
+        }
+    }
+
+    /** After a session finishes, refine the baseline with the user's latest finished sessions. */
+    public void refineAfterFinish(Long userId) {
+        try {
+            List<Long> ids = sessionRepository.lambdaQuery().eq(SessionEntity::getUserId, userId)
+                    .eq(SessionEntity::getStatus, "FINISHED").orderByDesc(SessionEntity::getCreatedAt).last("LIMIT 5")
+                    .list().stream().map(SessionEntity::getId).toList();
+            List<AnalysisResultEntity> w = ids.isEmpty() ? List.of() : goodNormalWindows(ids);
+            if (w.size() >= CALIBRATION_WINDOWS) {
+                persist(userId, AVERAGE_NORMAL_WINDOWS, ids, w);
+            }
+        } catch (Exception e) {
+            log.warn("baseline refinement failed for user {}: {}", userId, e.getMessage());
+        }
+    }
+
+    private List<AnalysisResultEntity> goodNormalWindows(List<Long> sessionIds) {
+        return analysisRepository.lambdaQuery()
+                .in(AnalysisResultEntity::getSessionId, sessionIds)
+                .and(w -> w.eq(AnalysisResultEntity::getLowConfidence, false).or().isNull(AnalysisResultEntity::getLowConfidence))
+                .eq(AnalysisResultEntity::getLabel, "NORMAL")
+                .list();
+    }
+
+    private void persist(Long userId, String strategy, List<Long> sessionIds, List<AnalysisResultEntity> windows) {
+        BaselineEntity prev = latest(userId);
+        BaselineEntity b = new BaselineEntity();
+        b.setUserId(userId);
+        b.setVersion(prev == null ? 1 : prev.getVersion() + 1);
+        b.setStrategy(strategy);
+        b.setSessionIds(String.join(",", sessionIds.stream().map(String::valueOf).toList()));
+        b.setRms(SessionSummaryService.avg(windows, AnalysisResultEntity::getRms));
+        b.setMdf(SessionSummaryService.avg(windows, AnalysisResultEntity::getMdf));
+        b.setMultiPeakRatio(SessionSummaryService.avg(windows, AnalysisResultEntity::getMultiPeakRatio));
+        b.setSymmetryIndex(SessionSummaryService.avg(windows, AnalysisResultEntity::getSymmetryIndex));
+        b.setFatigueProbability(SessionSummaryService.avg(windows, AnalysisResultEntity::getFatigueProbability));
+        b.setWindowCount(windows.size());
+        baselineRepository.save(b);
+        registry.refreshBaseline(userId);
+    }
+
 }
