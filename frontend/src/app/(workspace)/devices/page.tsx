@@ -11,7 +11,7 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { dateTime } from '@/lib/format'
 import type { Device, DeviceRealtimeStatus, DeviceRegisterRequest, DeviceRegisterResult, DeviceStatus } from '@/lib/types'
-import { Button, EmptyState, Field, INPUT_CLS as INPUT, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
+import { Button, TextTabs, EmptyState, Field, INPUT_CLS as INPUT, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
 
 const EMPTY: DeviceRegisterRequest = {
@@ -172,7 +172,12 @@ export default function DevicesPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [actionErr, setActionErr] = useState<string | null>(null)
 
+  const privileged = user?.role === 'RESEARCHER' || user?.role === 'ADMIN'
+  const [view, setView] = useState<'mine' | 'all'>('mine')
   const boundOf = (d: Device) => d.boundUserId ?? d.userId
+  const isMine = (d: Device) => !!user && String(boundOf(d)) === String(user.userId)
+  const shown = view === 'all' ? devices : devices.filter(isMine)
+  const bindable = view === 'mine' ? everything.filter((d) => !boundOf(d)) : []
   const mineCount = everything.filter((d) => user && String(boundOf(d)) === String(user.userId)).length
   const onlineCount = everything.filter((d) => d.status === 'ONLINE' || d.status === 'BUSY').length
 
@@ -204,93 +209,7 @@ export default function DevicesPage() {
     }
   }
 
-  return (
-    <div className="space-y-14">
-      <PageHeading
-        title="设备"
-        subtitle="柔性 sEMG 贴片与采集端。绑定到你名下的设备，可以在“开始监测”时直接使用。"
-        actions={
-          !registering &&
-          !secret && (
-            <Button onClick={() => setRegistering(true)}>注册设备</Button>
-          )
-        }
-      />
-
-      {registering && (
-        <RegisterForm
-          onCancel={() => setRegistering(false)}
-          onDone={(r) => {
-            setRegistering(false)
-            setSecret(r)
-            reload()
-          }}
-        />
-      )}
-      {secret && <SecretNote result={secret} onClose={() => setSecret(null)} />}
-
-      {all.data && (
-        <Stats cols={3}>
-          <Stat label="全部设备" value={everything.length} unit="台" />
-          <Stat label="在线" value={onlineCount} unit="台" tone={onlineCount ? 'live' : 'default'} />
-          <Stat label="绑定到我" value={mineCount} unit="台" />
-        </Stats>
-      )}
-
-      <Section title="柔性电极贴片" meta="FES · 论文实物">
-        <figure className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_260px]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static paper figure crop */}
-          <img src="/paper/fes-patch-forearm.webp" alt="FES 柔性电极贴片贴附在前臂上的实物照片" className="w-full rounded-[14px] border border-[#EAE7DF] bg-white" />
-          <figcaption>
-            <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF] text-[13px]">
-              {[
-                ['电极', '12 个单极电极，两排各 6 个'],
-                ['结构', '岛桥式网格，蛇形互连可拉伸'],
-                ['界面', '原位凝胶水凝胶层，贴合皮肤'],
-                ['佩戴', '腰部 L4–L5，脊柱两侧各 6 通道']
-              ].map(([k, v]) => (
-                <li key={k} className="grid grid-cols-[48px_1fr] gap-3 py-2.5">
-                  <span className="text-ink/45">{k}</span>
-                  <span className="text-ink">{v}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[11px] leading-[1.7] text-ink/40">图源：InfoMat 2025 论文 Fig.3(G)，贴片贴附于前臂的实物照片。电极规格按论文 Fig.S19 的腰部 12 电极贴片，本系统中贴片佩戴于腰部。</p>
-          </figcaption>
-        </figure>
-      </Section>
-
-      <Section
-        title="设备列表"
-        meta={list.data ? `${devices.length} 台` : undefined}
-        actions={
-          <div className="flex gap-5 text-[13px]">
-            {FILTERS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                onClick={() => setStatus(f.key)}
-                className={clsx('relative pb-1 transition-colors', status === f.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
-              >
-                {f.label}
-                {status === f.key && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        {actionErr && <ErrorState message={actionErr} />}
-        {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
-        {list.loading && !list.data && <LoadingState />}
-        {list.data && devices.length === 0 && (
-          <EmptyState
-            title={status ? '没有这个状态的设备' : '还没有设备'}
-            hint={status ? undefined : '注册一台设备并绑定到自己，之后就能一键开始监测。'}
-          />
-        )}
-        {devices.length > 0 && (
-          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
-            {devices.map((d) => {
+  const renderItem = (d: Device) => {
               const id = String(d.deviceId)
               const bound = boundOf(d)
               const mine = !!bound && !!user && String(bound) === String(user.userId)
@@ -361,10 +280,124 @@ export default function DevicesPage() {
                   )}
                 </li>
               )
-            })}
+  }
+
+  return (
+    <div className="space-y-14">
+      <PageHeading
+        title="设备"
+        subtitle="柔性 sEMG 贴片与采集端。绑定到你名下的设备，可以在“开始监测”时直接使用。"
+        actions={
+          privileged &&
+          view === 'all' &&
+          !registering &&
+          !secret && (
+            <Button onClick={() => setRegistering(true)}>注册设备</Button>
+          )
+        }
+      />
+
+      {registering && (
+        <RegisterForm
+          onCancel={() => setRegistering(false)}
+          onDone={(r) => {
+            setRegistering(false)
+            setSecret(r)
+            reload()
+          }}
+        />
+      )}
+      {secret && <SecretNote result={secret} onClose={() => setSecret(null)} />}
+
+      {privileged && (
+        <TextTabs
+          tabs={[
+            { key: 'mine', label: '我的设备' },
+            { key: 'all', label: '全部设备（管理）' }
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      )}
+
+      {all.data &&
+        (view === 'all' ? (
+          <Stats cols={3}>
+            <Stat label="全部设备" value={everything.length} unit="台" />
+            <Stat label="在线" value={onlineCount} unit="台" tone={onlineCount ? 'live' : 'default'} />
+            <Stat label="绑定到我" value={mineCount} unit="台" />
+          </Stats>
+        ) : (
+          <Stats cols={3}>
+            <Stat label="我的设备" value={mineCount} unit="台" />
+            <Stat label="在线" value={everything.filter((d) => isMine(d) && (d.status === 'ONLINE' || d.status === 'BUSY')).length} unit="台" />
+            <Stat label="可绑定" value={bindable.length} unit="台" />
+          </Stats>
+        ))}
+
+      <Section title="柔性电极贴片" meta="FES · 论文实物">
+        <figure className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_260px]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static paper figure crop */}
+          <img src="/paper/fes-patch-forearm.webp" alt="FES 柔性电极贴片贴附在前臂上的实物照片" className="w-full rounded-[14px] border border-[#EAE7DF] bg-white" />
+          <figcaption>
+            <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF] text-[13px]">
+              {[
+                ['电极', '12 个单极电极，两排各 6 个'],
+                ['结构', '岛桥式网格，蛇形互连可拉伸'],
+                ['界面', '原位凝胶水凝胶层，贴合皮肤'],
+                ['佩戴', '腰部 L4–L5，脊柱两侧各 6 通道']
+              ].map(([k, v]) => (
+                <li key={k} className="grid grid-cols-[48px_1fr] gap-3 py-2.5">
+                  <span className="text-ink/45">{k}</span>
+                  <span className="text-ink">{v}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[11px] leading-[1.7] text-ink/40">图源：InfoMat 2025 论文 Fig.3(G)，贴片贴附于前臂的实物照片。电极规格按论文 Fig.S19 的腰部 12 电极贴片，本系统中贴片佩戴于腰部。</p>
+          </figcaption>
+        </figure>
+      </Section>
+
+      <Section
+        title={view === 'all' ? '设备列表' : '我的设备'}
+        meta={list.data ? `${shown.length} 台` : undefined}
+        actions={
+          <div className="flex gap-5 text-[13px]">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setStatus(f.key)}
+                className={clsx('relative pb-1 transition-colors', status === f.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+              >
+                {f.label}
+                {status === f.key && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        {actionErr && <ErrorState message={actionErr} />}
+        {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
+        {list.loading && !list.data && <LoadingState />}
+        {list.data && shown.length === 0 && (
+          <EmptyState
+            title={status ? '没有这个状态的设备' : view === 'all' ? '还没有设备' : '还没有绑定设备'}
+            hint={status ? undefined : view === 'all' ? '注册一台设备，之后可以绑定给用户。' : bindable.length ? '在下面选一台绑定到你名下，之后就能一键开始监测。' : '请联系管理员登记设备。'}
+          />
+        )}
+        {shown.length > 0 && (
+          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+            {shown.map(renderItem)}
           </ul>
         )}
       </Section>
+
+      {bindable.length > 0 && (
+        <Section title="可以绑定的设备" meta="已登记、还没有绑定给任何人">
+          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">{bindable.map(renderItem)}</ul>
+        </Section>
+      )}
     </div>
   )
 }

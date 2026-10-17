@@ -79,7 +79,7 @@ public class DeviceService {
     }
 
     public DeviceVO register(DeviceCreateRequest req) {
-        CurrentUser u = guard.user();
+        CurrentUser u = guard.requirePrivileged();
         if (deviceRepository.lambdaQuery().eq(DeviceEntity::getDeviceCode, req.getDeviceCode()).count() > 0) {
             throw new BizException(ErrorCode.RESOURCE_CONFLICT, "deviceCode already registered");
         }

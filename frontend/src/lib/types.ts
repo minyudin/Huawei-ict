@@ -157,6 +157,13 @@ export interface DeviceRealtimeStatus {
 export interface Subject {
   subjectId: ID
   subjectCode: string
+  sessionCount?: number
+  windowCount?: number
+  totalDurationSeconds?: number
+  lastSessionId?: ID | null
+  lastSessionAt?: string | null
+  meanRiskScore?: number | null
+  highRiskRatio?: number | null
   gender?: Gender | string
   age?: number
   heightCm?: number

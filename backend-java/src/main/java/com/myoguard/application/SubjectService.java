@@ -6,11 +6,23 @@ import com.myoguard.common.BizException;
 import com.myoguard.common.ErrorCode;
 import com.myoguard.common.PageResult;
 import com.myoguard.dto.SubjectRequest;
+import com.myoguard.application.support.Views;
+import com.myoguard.entity.AnalysisResultEntity;
+import com.myoguard.entity.SessionEntity;
 import com.myoguard.entity.SubjectEntity;
+import com.myoguard.repository.AnalysisResultRepository;
+import com.myoguard.repository.SessionRepository;
 import com.myoguard.repository.SubjectRepository;
 import com.myoguard.security.CurrentUser;
 import com.myoguard.vo.SubjectVO;
 import lombok.RequiredArgsConstructor;
+import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.List;
+import java.util.HashMap;
+import java.util.DoubleSummaryStatistics;
+import java.util.Comparator;
+import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 
 /** Research subjects (contract section 6); RESEARCHER / ADMIN only. */
@@ -18,6 +30,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class SubjectService {
     private final SubjectRepository subjectRepository;
+    private final SessionRepository sessionRepository;
+    private final AnalysisResultRepository analysisRepository;
     private final AccessGuard guard;
 
     public static SubjectVO toVO(SubjectEntity s) {
@@ -73,7 +87,8 @@ public class SubjectService {
                 .eq(experimentId != null, SubjectEntity::getExperimentId, experimentId)
                 .orderByAsc(SubjectEntity::getSubjectCode)
                 .page(new Page<>(Math.max(1, page), Math.min(200, Math.max(1, pageSize))));
-        return PageResult.of(p, SubjectService::toVO);
+        Map<Long, SubjectVO> stats = stats(p.getRecords());
+        return PageResult.of(p, s -> stats.getOrDefault(s.getId(), toVO(s)));
     }
 
     public SubjectVO detail(Long id) {
@@ -103,5 +118,42 @@ public class SubjectService {
         guard.requirePrivileged();
         guard.checkSubject(require(id));
         subjectRepository.removeById(id);
+    }
+
+    /** Per-subject research summary: linked sessions, recorded time and window-level risk. */
+    private Map<Long, SubjectVO> stats(List<SubjectEntity> subjects) {
+        Map<Long, SubjectVO> out = new HashMap<>();
+        if (subjects.isEmpty()) return out;
+        List<SessionEntity> sessions = sessionRepository.lambdaQuery()
+                .in(SessionEntity::getSubjectId, subjects.stream().map(SubjectEntity::getId).toList()).list();
+        Map<Long, List<AnalysisResultEntity>> windows = sessions.isEmpty() ? Map.of() : analysisRepository.lambdaQuery()
+                .select(AnalysisResultEntity::getSessionId, AnalysisResultEntity::getRiskScore, AnalysisResultEntity::getRiskLevel)
+                .in(AnalysisResultEntity::getSessionId, sessions.stream().map(SessionEntity::getId).toList())
+                .list().stream().collect(Collectors.groupingBy(AnalysisResultEntity::getSessionId));
+        Map<Long, List<SessionEntity>> bySubject = sessions.stream().collect(Collectors.groupingBy(SessionEntity::getSubjectId));
+        for (SubjectEntity sub : subjects) {
+            SubjectVO vo = toVO(sub);
+            List<SessionEntity> list = bySubject.getOrDefault(sub.getId(), List.of());
+            vo.setSessionCount(list.size());
+            vo.setTotalDurationSeconds(Views.round(list.stream().mapToDouble(x -> x.getDurationSeconds() == null ? 0 : x.getDurationSeconds()).sum(), 1));
+            list.stream().max(Comparator.comparing(SubjectService::startOf, Comparator.nullsFirst(Comparator.<LocalDateTime>naturalOrder())))
+                    .ifPresent(last -> {
+                        vo.setLastSessionId(last.getId());
+                        vo.setLastSessionAt(startOf(last));
+                    });
+            List<AnalysisResultEntity> ws = list.stream().flatMap(x -> windows.getOrDefault(x.getId(), List.of()).stream()).toList();
+            vo.setWindowCount((long) ws.size());
+            DoubleSummaryStatistics risk = ws.stream().filter(w -> w.getRiskScore() != null).mapToDouble(AnalysisResultEntity::getRiskScore).summaryStatistics();
+            if (risk.getCount() > 0) {
+                vo.setMeanRiskScore(Views.round(risk.getAverage(), 1));
+                vo.setHighRiskRatio(Views.round(ws.stream().filter(w -> "HIGH".equals(w.getRiskLevel())).count() / (double) ws.size(), 3));
+            }
+            out.put(sub.getId(), vo);
+        }
+        return out;
+    }
+
+    private static LocalDateTime startOf(SessionEntity s) {
+        return s.getStartTime() != null ? s.getStartTime() : s.getCreatedAt();
     }
 }

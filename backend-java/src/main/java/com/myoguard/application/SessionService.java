@@ -20,12 +20,14 @@ import com.myoguard.dto.UpdateSessionFlagsRequest;
 import com.myoguard.dto.SimulationRequest;
 import com.myoguard.entity.DeviceEntity;
 import com.myoguard.entity.SessionEntity;
+import com.myoguard.entity.SubjectEntity;
 import com.myoguard.entity.UserEntity;
 import com.myoguard.infrastructure.realtime.RealtimePublisher;
 import com.myoguard.infrastructure.redis.DeviceOnlineService;
 import com.myoguard.integration.storage.SignalStorage;
 import com.myoguard.repository.DeviceRepository;
 import com.myoguard.repository.SessionRepository;
+import com.myoguard.repository.SubjectRepository;
 import com.myoguard.repository.UserRepository;
 import com.myoguard.security.CurrentUser;
 import com.myoguard.vo.AnalysisSummaryVO;
@@ -59,6 +61,7 @@ public class SessionService {
     private final SessionRepository sessionRepository;
     private final UserRepository userRepository;
     private final DeviceRepository deviceRepository;
+    private final SubjectRepository subjectRepository;
     private final AccessGuard guard;
     private final NotificationService notificationService;
     private final SessionRuntimeRegistry registry;
@@ -80,8 +83,21 @@ public class SessionService {
         if (!u.isPrivileged() && !userId.equals(u.userId())) {
             throw new BizException(ErrorCode.FORBIDDEN, "cannot create a session for another user");
         }
-        if (!userId.equals(u.userId())) {
-            guard.checkResearchTarget(u, req.getExperimentId(), req.getSubjectId());
+        Long experimentId = req.getExperimentId();
+        if (req.getSubjectId() != null) {
+            SubjectEntity subject = subjectRepository.getById(req.getSubjectId());
+            if (subject == null) {
+                throw new BizException(ErrorCode.RESOURCE_NOT_FOUND, "subject " + req.getSubjectId() + " not found");
+            }
+            if (experimentId == null) {
+                experimentId = subject.getExperimentId();
+            }
+        }
+        if (!userId.equals(u.userId()) || req.getSubjectId() != null || experimentId != null) {
+            if (!u.isPrivileged()) {
+                throw new BizException(ErrorCode.FORBIDDEN, "only researchers can link a session to a subject or experiment");
+            }
+            guard.checkResearchTarget(u, experimentId, req.getSubjectId());
         }
         UserEntity owner = userRepository.getById(userId);
         if (owner == null) {
@@ -127,7 +143,7 @@ public class SessionService {
         s.setUserId(userId);
         s.setSubjectId(req.getSubjectId());
         s.setDeviceId(req.getDeviceId());
-        s.setExperimentId(req.getExperimentId());
+        s.setExperimentId(experimentId);
         s.setProtocol(req.getProtocol() == null ? "PROLONGED_SITTING" : req.getProtocol());
         s.setSamplingRate(fs);
         s.setChannels(String.join(",", channels));

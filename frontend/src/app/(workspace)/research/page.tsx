@@ -6,6 +6,7 @@
 // =============================================================================
 import { useEffect, useMemo, useState } from 'react'
 import clsx from 'clsx'
+import Link from 'next/link'
 import { api, asList, asPage, errMsg } from '@/lib/api'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
@@ -399,7 +400,7 @@ function SubjectsTab() {
           <table className="w-full text-[14px]">
             <thead className="border-b border-[#EAE7DF]">
               <tr>
-                {['编号', '性别', '年龄', '身高', '体重', '分组', '备注', ''].map((h, i) => (
+                {['编号', '性别 / 年龄', '身高 / 体重', '分组', '会话', '累计时长', '平均风险', '高风险占比', '最近会话', ''].map((h, i) => (
                   <th key={i} className={TH}>
                     {h}
                   </th>
@@ -409,13 +410,23 @@ function SubjectsTab() {
             <tbody className="divide-y divide-[#EAE7DF] border-b border-[#EAE7DF]">
               {p.records.map((s) => (
                 <tr key={s.subjectId} className="transition-colors hover:bg-[#F5F3EE]">
-                  <td className={clsx(TD, 'tabular-nums text-ink')}>{s.subjectCode}</td>
-                  <td className={clsx(TD, 'text-ink/70')}>{GENDER[s.gender ?? ''] ?? s.gender ?? '—'}</td>
-                  <td className={clsx(TD, 'tabular-nums text-ink/70')}>{s.age ?? '—'}</td>
-                  <td className={clsx(TD, 'tabular-nums text-ink/70')}>{s.heightCm ?? '—'}</td>
-                  <td className={clsx(TD, 'tabular-nums text-ink/70')}>{s.weightKg ?? '—'}</td>
+                  <td className={clsx(TD, 'tabular-nums text-ink')} title={s.remarks || undefined}>{s.subjectCode}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap text-ink/70')}>{GENDER[s.gender ?? ''] ?? s.gender ?? '—'} · {s.age ?? '—'}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap tabular-nums text-ink/70')}>{s.heightCm ?? '—'} cm · {s.weightKg ?? '—'} kg</td>
                   <td className={clsx(TD, 'text-ink/70')}>{s.groupName || '—'}</td>
-                  <td className={clsx(TD, 'max-w-[180px] truncate text-[13px] text-ink/50')}>{s.remarks}</td>
+                  <td className={clsx(TD, 'tabular-nums text-ink')}>{s.sessionCount ?? 0}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap tabular-nums text-ink/70')}>{s.totalDurationSeconds ? duration(s.totalDurationSeconds) : '—'}</td>
+                  <td className={clsx(TD, 'tabular-nums text-ink/70')}>{isNum(s.meanRiskScore) ? fmt(s.meanRiskScore, 1) : '—'}</td>
+                  <td className={clsx(TD, 'tabular-nums', (s.highRiskRatio ?? 0) >= 0.3 ? 'text-[#9E4A44]' : 'text-ink/70')}>{isNum(s.highRiskRatio) ? pct(s.highRiskRatio) : '—'}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap text-[13px]')}>
+                    {s.lastSessionId ? (
+                      <Link href={`/s/${s.lastSessionId}/report`} className="tabular-nums text-teal hover:underline">
+                        {dateTime(s.lastSessionAt ?? undefined).slice(5, 16)}
+                      </Link>
+                    ) : (
+                      <span className="text-ink/35">—</span>
+                    )}
+                  </td>
                   <td className={clsx(TD, 'whitespace-nowrap text-right')}>
                     <span className="inline-flex gap-4">
                       <RowAction

@@ -19,7 +19,7 @@ interface WorkspaceCtx {
   quickStep: number
   quickError: string | null
   /** planned virtual duration in seconds; null = until stopped (default 1 h) */
-  startQuick: (plannedDurationSeconds?: number | null) => Promise<void>
+  startQuick: (opts?: { plannedDurationSeconds?: number | null; subjectId?: string | null }) => Promise<void>
   sessionsVersion: number
   bumpSessions: () => void
 }
@@ -36,7 +36,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const bumpSessions = useCallback(() => setVersion((v) => v + 1), [])
 
-  const startQuick = useCallback(async (plannedDurationSeconds: number | null = 3600) => {
+  const startQuick = useCallback(async (opts: { plannedDurationSeconds?: number | null; subjectId?: string | null } = {}) => {
+    const plannedDurationSeconds = opts.plannedDurationSeconds === undefined ? 3600 : opts.plannedDurationSeconds
     if (!user || quickStep >= 0) return
     setQuickError(null)
     try {
@@ -44,7 +45,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setQuickStep(1)
       const created = await api.sessions.create({
         userId: user.userId,
-        subjectId: null,
+        subjectId: opts.subjectId ?? null,
         deviceId: null,
         protocol: 'PROLONGED_SITTING',
         samplingRate: 1000,

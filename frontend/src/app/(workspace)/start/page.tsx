@@ -14,7 +14,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { PATCH_CHANNELS } from '@/lib/channels'
 import { dateTime } from '@/lib/format'
-import type { ChannelType, Device } from '@/lib/types'
+import type { ChannelType, Device, Subject } from '@/lib/types'
 import { Button, ButtonLink, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner, TextTabs } from '@/components/workspace/ui'
 import { QUICK_STEPS, shortId, useWorkspace } from '@/components/workspace/context'
 
@@ -85,6 +85,32 @@ function DurationPicker({ value, onChange, disabled, hint }: { value: number | n
   )
 }
 
+function SubjectPicker({ value, onChange, disabled }: { value: string | null; onChange: (v: string | null) => void; disabled?: boolean }) {
+  const { user } = useAuth()
+  const privileged = user?.role === 'RESEARCHER' || user?.role === 'ADMIN'
+  const list = useApi(() => (privileged ? api.subjects.list({ page: 1, pageSize: 200 }) : null), [privileged])
+  if (!privileged) return null
+  const subjects = asList<Subject>(list.data)
+  return (
+    <div className="mt-5 max-w-sm">
+      <Field label="受试者（科研）">
+        <select className={INPUT_CLS} value={value ?? ''} disabled={disabled} onChange={(e) => onChange(e.target.value || null)}>
+          <option value="">不关联受试者</option>
+          {subjects.map((s) => (
+            <option key={s.subjectId} value={s.subjectId}>
+              {s.subjectCode}
+              {s.groupName ? ` · ${s.groupName}` : ''}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p className="mt-2 text-[12px] leading-relaxed text-ink/45">
+        {list.data && !subjects.length ? '还没有受试者，可以在「科研实验 → 受试者」里新增。' : '关联后，这次会话会计入该受试者和所属实验的统计。'}
+      </p>
+    </div>
+  )
+}
+
 function DeviceMode() {
   const router = useRouter()
   const { user } = useAuth()
@@ -94,6 +120,7 @@ function DeviceMode() {
   const devices = asList<Device>(list.data)
   const [picked, setPicked] = useState<string | null>(null)
   const [planned, setPlanned] = useState<number | null>(null)
+  const [subject, setSubject] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const free = devices.filter((d) => d.status !== 'BUSY')
@@ -107,7 +134,7 @@ function DeviceMode() {
     try {
       const created = await api.sessions.create({
         userId: user.userId,
-        subjectId: null,
+        subjectId: subject,
         deviceId: device.deviceId,
         protocol: 'PROLONGED_SITTING',
         samplingRate: device.defaultSamplingRate ?? 1000,
@@ -176,6 +203,7 @@ function DeviceMode() {
             : '设备当前离线。打开贴片电源并连上 Wi-Fi 后会自动上线；也可以先开始，设备上线后会自动接入这次会话。'}
         </p>
         <DurationPicker value={planned} onChange={setPlanned} disabled={busy} hint="到时间自动结束并生成报告；选「不限」时需要手动结束。" />
+        <SubjectPicker value={subject} onChange={setSubject} disabled={busy} />
         <div className="mt-5 flex items-center gap-3">
           <Button onClick={() => void start()} disabled={busy || !device}>
             {busy && <Spinner className="h-3.5 w-3.5" />}
@@ -300,12 +328,14 @@ function SimMode() {
   const { startQuick, quickStep, quickError } = useWorkspace()
   const busy = quickStep >= 0
   const [planned, setPlanned] = useState<number | null>(3600)
+  const [subject, setSubject] = useState<string | null>(null)
   return (
     <Section title="仿真监测" meta="12 通道 · 久坐协议 · 20 倍速">
       <p className="text-[14px] leading-relaxed text-ink/65">没有贴片时，用内置虚拟设备生成久坐疲劳信号，数据走与真实设备相同的入口，用于演示和联调。</p>
       <DurationPicker value={planned} onChange={setPlanned} disabled={busy} hint="按仿真时间计，20 倍速下 1 小时约 3 分钟跑完，到时间自动结束并生成报告。" />
+      <SubjectPicker value={subject} onChange={setSubject} disabled={busy} />
       <div className="mt-5 flex items-center gap-3">
-        <Button onClick={() => void startQuick(planned)} disabled={busy}>
+        <Button onClick={() => void startQuick({ plannedDurationSeconds: planned, subjectId: subject })} disabled={busy}>
           {busy && <Spinner className="h-3.5 w-3.5" />}
           {busy ? `${QUICK_STEPS[quickStep]}…` : '开始仿真'}
         </Button>
