@@ -38,6 +38,8 @@ import { clock, sessionHref, sessionName, shortId, timeOf } from '@/components/w
 import OverviewFigure from '@/components/workspace/OverviewFigure'
 import type { WaveSeries } from '@/hooks/useSessionSocket'
 
+let introPlayed = false
+
 const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined || s.error !== null
 const SOURCE_LABEL: Record<string, string> = { SIMULATION: '仿真数据', DEVICE: '设备实测', FILE_IMPORT: 'CSV 导入', REPLAY: '回放' }
 const LEVEL_TEXT: Record<RiskLevel, string> = { LOW: '低风险', MEDIUM: '中风险', HIGH: '高风险' }
@@ -480,13 +482,14 @@ export default function HomePage() {
   if (baseline.data === null || (baseline.data && !(baseline.data as Baseline).baselineId)) todos.push({ text: '建立个人基线，让评分更准确', href: '/baseline' })
   if (s && !s.todaySessions) todos.push({ text: '完成今天的第一次监测', href: '/start' })
 
-  // ---------------------------------------------------------------- entrance choreography
+  // ---------------------------------------------------------------- entrance choreography (first visit in a tab only;
+  // coming back to the overview shows it as it was, without the plate flying in again)
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = rootRef.current
-    if (!el || !ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!el || !ready || introPlayed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => void (introPlayed = true) })
       tl.from('.ov-stage-bg', { scale: 1.08, opacity: 0, duration: 1.1 })
         .from('.ov-body', { opacity: 0, y: 40, duration: 0.9 }, 0.15)
         .from('.ov-gauge', { opacity: 0, scale: 0.94, transformOrigin: '50% 100%', duration: 0.9 }, 0.25)

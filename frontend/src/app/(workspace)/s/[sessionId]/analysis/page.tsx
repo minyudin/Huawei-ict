@@ -195,7 +195,10 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
             const vals = ws.map((w) => w.features?.[f.key]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
             const first = vals[0]
             const last = vals[vals.length - 1]
-            const change = typeof first === 'number' && typeof last === 'number' && first !== 0 ? ((last - first) / Math.abs(first)) * 100 : null
+            // a start value near zero (e.g. 5–10 Hz power before any tremor) makes a relative change meaningless
+            const scale = Math.max(0, ...vals.map(Math.abs))
+            const change =
+              typeof first === 'number' && typeof last === 'number' && Math.abs(first) > scale * 0.05 ? ((last - first) / Math.abs(first)) * 100 : null
             return (
               <li key={f.key} className="grid grid-cols-[110px_1fr_88px_64px] items-center gap-5 py-3 text-[14px] md:grid-cols-[130px_1fr_96px_72px]">
                 <span className="text-ink/70">{f.label}</span>

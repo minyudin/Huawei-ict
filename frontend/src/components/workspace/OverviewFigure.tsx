@@ -10,6 +10,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChannelFeatures, ChannelType, RiskLevel, SignalQuality } from '@/lib/types'
 import { BODY_OUTLINE } from '@/components/site/bodyBack'
+import { artwork } from '@/lib/assets'
 
 export const VB = { x: 434, y: -70, w: 1300, h: 1450 }
 const SPINE_X = 1083.5
@@ -172,11 +173,17 @@ export default function OverviewFigure({
     hover !== null || (cursor !== null && Math.abs(cursor[0] - SPINE_X) < 130 && cursor[1] > SPINE_IMG.y && cursor[1] < SPINE_IMG.y + SPINE_IMG.height)
 
   useEffect(() => {
-    const img = new Image()
-    img.onload = () => {
-      maskRef.current = buildBodyMask(img)
+    let live = true
+    const img = artwork(BODY_SRC)
+    img
+      .decode()
+      .then(() => {
+        if (live) maskRef.current = buildBodyMask(img)
+      })
+      .catch(() => {})
+    return () => {
+      live = false
     }
-    img.src = BODY_SRC
   }, [])
 
   const onMove = (e: React.MouseEvent<SVGSVGElement>) => {

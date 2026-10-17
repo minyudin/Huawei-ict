@@ -20,6 +20,7 @@ import LeftRail from './LeftRail'
 import AssistantColumn from './AssistantColumn'
 import CommandPalette from './CommandPalette'
 import { RouteSpinner, useNavPending } from './NavPending'
+import { warmArtwork } from '@/lib/assets'
 
 const XL = '(min-width: 1280px)'
 const ASSIST_KEY = 'myoguard.assistant'
@@ -115,6 +116,10 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   }, [ready, token, refresh])
 
   useEffect(() => {
+    if (ready && token) warmArtwork()
+  }, [ready, token])
+
+  useEffect(() => {
     if (window.matchMedia(XL).matches && localStorage.getItem(ASSIST_KEY) === 'open') setAssistOpen(true)
   }, [])
 
@@ -149,7 +154,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   // calm entrance: blocks marked data-reveal rise in one after another
   useEffect(() => {
     const el = contentRef.current
-    if (!el || !token || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!el || !token || !el.querySelector('[data-reveal]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
       gsap.from('[data-reveal]', { opacity: 0, y: 10, duration: 0.4, stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' })
     }, el)
