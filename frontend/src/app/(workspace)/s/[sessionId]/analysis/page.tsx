@@ -10,6 +10,7 @@
 // =============================================================================
 import { useState } from 'react'
 import clsx from 'clsx'
+import MdfShift from '@/components/workspace/MdfShift'
 import { api, asList } from '@/lib/api'
 import type { AnalysisWindow, FatigueLabel, SignalQualityPoint } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
@@ -139,6 +140,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
 
   const total = ws.length ? sec(ws[ws.length - 1]) - sec(ws[0]) || 1 : 1
   const recent = [...ws].reverse()
+  const mdfs = ws.map((w) => w.features?.mdf).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0)
 
   return (
     <div className="space-y-14">
@@ -213,6 +215,12 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
         </ul>
       </Section>
 
+
+      {mdfs.length > 1 && (
+        <Section title="频谱移位" meta="中值频率 MDF · 开始 vs 当前">
+          <MdfShift first={mdfs[0]} last={mdfs[mdfs.length - 1]} />
+        </Section>
+      )}
       {/* 4 signal quality */}
       <Section
         title="信号质量"

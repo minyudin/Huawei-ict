@@ -14,6 +14,10 @@ import LiveWaveform from '@/components/workspace/LiveWaveform'
 import RiskChart, { type RiskPoint } from '@/components/workspace/RiskChart'
 import ElectrodeStrip from '@/components/workspace/ElectrodeStrip'
 import SessionEvents from '@/components/workspace/SessionEvents'
+import PatchMap from '@/components/workspace/PatchMap'
+import SignalChecks from '@/components/workspace/SignalChecks'
+import { useState } from 'react'
+import type { ChannelType } from '@/lib/types'
 
 const STAGE: Partial<Record<FatigueStage, { label: string; n: number }>> = {
   NORMAL: { label: '非疲劳期', n: 1 },
@@ -27,6 +31,7 @@ export default function SessionLivePage({ params }: { params: { sessionId: strin
   const id = decodeURIComponent(params.sessionId)
   const { sessionId, session: current } = useCurrentSession()
   const liveAll = useLive()
+  const [activeCh, setActiveCh] = useState<ChannelType | null>(null)
 
   const mine = sessionId === id
   const session = mine && current?.sessionId === id ? current : null
@@ -67,7 +72,14 @@ export default function SessionLivePage({ params }: { params: { sessionId: strin
       <Section title="肌电信号" meta={live?.state === 'open' ? `实时 · ${live.frameRate || 0} 帧/秒` : running ? '连接中…' : '未在采集'}>
         {live ? <LiveWaveform getWaveform={live.getWaveform} height={380} /> : <LoadingState />}
         <div className="mt-5">
-          <ElectrodeStrip quality={sqi} />
+          <ElectrodeStrip quality={sqi} active={activeCh} onActive={setActiveCh} />
+        </div>
+      </Section>
+
+      <Section title="信号质量" meta={sqi?.level ? `SQI ${Math.round(sqi.sqi)} · ${sqi.level === 'GOOD' ? '良好' : sqi.level === 'FAIR' ? '一般' : '较差'}` : undefined}>
+        <div className="grid items-start gap-10 md:grid-cols-[minmax(0,300px)_1fr]">
+          <PatchMap quality={sqi} active={activeCh} onActive={setActiveCh} />
+          <SignalChecks quality={sqi} />
         </div>
       </Section>
 

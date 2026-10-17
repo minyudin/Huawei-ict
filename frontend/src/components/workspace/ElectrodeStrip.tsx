@@ -3,7 +3,7 @@
 // reduced to what matters while monitoring.
 import clsx from 'clsx'
 import { LEFT_GROUP, RIGHT_GROUP } from '@/lib/channels'
-import type { SignalQuality } from '@/lib/types'
+import type { ChannelType, SignalQuality } from '@/lib/types'
 
 function tone(sqi?: number) {
   if (typeof sqi !== 'number') return 'bg-[#ECE9E1]'
@@ -12,7 +12,15 @@ function tone(sqi?: number) {
   return 'bg-[#E3B8B2]'
 }
 
-export default function ElectrodeStrip({ quality }: { quality: SignalQuality | null }) {
+export default function ElectrodeStrip({
+  quality,
+  active,
+  onActive
+}: {
+  quality: SignalQuality | null
+  active?: ChannelType | null
+  onActive?: (ch: ChannelType | null) => void
+}) {
   const per = quality?.perChannel ?? {}
   const good = quality?.goodChannels
   const total = quality?.totalChannels ?? 12
@@ -28,7 +36,9 @@ export default function ElectrodeStrip({ quality }: { quality: SignalQuality | n
                 <span
                   key={ch}
                   title={typeof sqi === 'number' ? `${ch} · SQI ${Math.round(sqi)}` : `${ch} · 无数据`}
-                  className={clsx('h-2 flex-1 rounded-full', tone(sqi))}
+                  onMouseEnter={() => onActive?.(ch)}
+                  onMouseLeave={() => onActive?.(null)}
+                  className={clsx('h-2 flex-1 rounded-full transition-transform', tone(sqi), active === ch && 'scale-y-[1.8] ring-1 ring-teal/60')}
                 />
               )
             })}

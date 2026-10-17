@@ -23,6 +23,7 @@ import {
   Section,
   Spinner
 } from '@/components/workspace/ui'
+import MultiViewDiagram from '@/components/workspace/MultiViewDiagram'
 
 const METRICS = [
   { k: 'accuracy', label: 'Acc' },
@@ -228,6 +229,10 @@ export default function ModelsPage() {
           </>
         }
       />
+
+      <Section title="主模型结构" meta="论文多视图分支网络 · 结构示意，线上使用的模型以下方列表为准">
+        <MultiViewDiagram />
+      </Section>
 
       {open && (
         <Section title="注册模型">

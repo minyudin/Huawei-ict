@@ -10,6 +10,8 @@
 // =============================================================================
 import { useState } from 'react'
 import clsx from 'clsx'
+import LumbarFigure from '@/components/workspace/LumbarFigure'
+import { riskLevelOf } from '@/components/workspace/ui'
 import { api, asList, errMsg } from '@/lib/api'
 import type { BaselineComparison, FatigueStage, FatigueTimelinePoint, Intervention, RiskEvent, SessionReport } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
@@ -261,12 +263,15 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
     <div className="space-y-14">
       {/* 1 summary */}
       <div data-reveal className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-[640px]">
+        <div className="flex items-start gap-6">
+          <LumbarFigure level={riskLevelOf(null, r.maxRisk ?? null)} className="hidden w-[88px] shrink-0 sm:block print:block" />
+          <div className="max-w-[640px]">
           <p className="text-[22px] leading-[1.6] text-ink">{headline(r)}</p>
           <p className="mt-2 text-[13px] text-ink/45">
             {r.startTime ? new Date(r.startTime).toLocaleString('zh-CN', { hour12: false }) : '—'}
             {r.endTime ? ` 至 ${timeOf(r.endTime)}` : ongoing ? ' · 仍在进行，报告会随监测更新' : ''}
           </p>
+          </div>
         </div>
         <Button variant="secondary" onClick={() => window.print()} className="shrink-0 print:hidden">
           打印 / 导出 PDF

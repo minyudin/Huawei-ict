@@ -14,6 +14,7 @@ import { useCurrentSession } from '@/context/SessionContext'
 import { DISCLAIMER, dateTime, duration, fmt, isNum, pct } from '@/lib/format'
 import type { BaselineComparison } from '@/lib/types'
 import { Button, EmptyState, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
+import LumbarFigure from '@/components/workspace/LumbarFigure'
 import { sessionHref, sessionName, shortId } from '@/components/workspace/context'
 
 const ROWS: { key: string; label: string; cmp: keyof BaselineComparison & string; fmt: (v: unknown) => string; unit?: string }[] = [
@@ -135,6 +136,8 @@ export default function BaselinePage() {
         )}
         {b && (
           <>
+            <div className="flex items-start gap-10">
+            <div className="min-w-0 flex-1">
             <Stats cols={5}>
               <Stat label="RMS 幅值" value={fmt(b.metrics.rms, 3)} unit="mV" />
               <Stat label="中值频率 MDF" value={fmt(b.metrics.mdf, 1)} unit="Hz" />
@@ -146,6 +149,9 @@ export default function BaselinePage() {
               建立于 {dateTime(b.createdAt)} · 取非疲劳窗口平均
               {b.sessionIds?.length ? ` · 来自 ${b.sessionIds.length} 次会话` : ''}
             </p>
+            </div>
+            <LumbarFigure level="LOW" label="基线 = 不疲劳时的你" className="-mt-4 hidden w-[112px] shrink-0 lg:block" />
+            </div>
           </>
         )}
       </Section>
