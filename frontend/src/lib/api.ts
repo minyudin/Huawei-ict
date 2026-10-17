@@ -139,6 +139,38 @@ export async function request<R>(method: string, path: string, opts: RequestOpts
   return json.data
 }
 
+/** GET a file (CSV etc.) with the bearer token and hand it to the browser as a download. */
+export async function download(path: string, filename: string, query?: Query) {
+  const t = getToken()
+  let res: Response
+  try {
+    res = await fetch(buildUrl(path, query), { headers: t ? { Authorization: `Bearer ${t}` } : {}, cache: 'no-store' })
+  } catch {
+    throw new ApiError(-1, '无法连接后端服务（Java :8080），请确认后端已启动')
+  }
+  if (!res.ok || (res.headers.get('content-type') || '').includes('application/json')) {
+    let code = res.status
+    let msg = `HTTP ${res.status}`
+    try {
+      const j = (await res.json()) as T.ApiEnvelope<unknown>
+      code = j.code
+      msg = j.message || ERROR_TEXT[j.code] || msg
+    } catch {
+      /* not json */
+    }
+    if (code === 1002 || res.status === 401) redirectToLogin()
+    throw new ApiError(code, msg, res.status)
+  }
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
 const get = <R>(p: string, query?: Query, auth = true) => request<R>('GET', p, { query, auth })
 const post = <R>(p: string, body?: unknown, auth = true) => request<R>('POST', p, { body: body ?? {}, auth })
 const put = <R>(p: string, body?: unknown) => request<R>('PUT', p, { body: body ?? {} })
@@ -174,7 +206,10 @@ export const api = {
       post<T.LoginResult>('/auth/login', { username, password }, false),
     register: (body: T.RegisterRequest) => post<T.RegisterResult>('/auth/register', body, false),
     me: () => get<T.UserBrief>('/auth/me'),
-    logout: () => post<unknown>('/auth/logout')
+    logout: () => post<unknown>('/auth/logout'),
+    changePassword: (oldPassword: string, newPassword: string) => post<void>('/auth/password', { oldPassword, newPassword }),
+    resetPassword: (username: string) => post<{ username: string; temporaryPassword: string }>('/auth/password/reset', { username }),
+    consent: () => post<T.UserBrief>('/auth/consent')
   },
   users: {
     get: (userId: string) => get<T.UserProfile>(`/users/${s(userId)}`),
@@ -218,6 +253,9 @@ export const api = {
     resume: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/resume`),
     finish: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/finish`),
     cancel: (id: string) => post<T.SessionStatusResult>(`/sessions/${s(id)}/cancel`),
+    exportWindows: (id: string) => download(`/sessions/${s(id)}/export/windows.csv`, `session-${id}-windows.csv`),
+    exportRaw: (id: string, downsample = 1) =>
+      download(`/sessions/${s(id)}/export/raw.csv`, `session-${id}-raw${downsample > 1 ? `-ds${downsample}` : ''}.csv`, { downsample }),
     remove: (id: string) => del<unknown>(`/sessions/${s(id)}`),
     get: (id: string) => get<T.SessionDetail>(`/sessions/${s(id)}`),
     list: (q: { page?: number; pageSize?: number; status?: string; userId?: string; pinned?: boolean; archived?: boolean } = {}) =>

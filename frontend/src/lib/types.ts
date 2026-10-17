@@ -65,6 +65,7 @@ export interface UserBrief {
   nickname?: string
   role: Role
   email?: string
+  consentAt?: string | null
 }
 
 export interface LoginResult {
@@ -461,6 +462,9 @@ export interface InterventionComparison {
   before: InterventionSnapshot
   after: InterventionSnapshot
   improvement: InterventionSnapshot
+  beforeWindows?: number
+  afterWindows?: number
+  afterSource?: 'AFTER_COMPLETION_60S' | 'LATEST_AVAILABLE' | 'NONE' | string
 }
 
 // ---- Report -----------------------------------------------------------------------

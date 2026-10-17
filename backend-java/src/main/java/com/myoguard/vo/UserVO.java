@@ -24,5 +24,6 @@ public class UserVO {
     private Double heightCm;
     private Double weightKg;
     private String occupation;
+    private LocalDateTime consentAt;
     private LocalDateTime createdAt;
 }

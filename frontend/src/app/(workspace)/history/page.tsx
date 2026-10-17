@@ -308,6 +308,24 @@ function shiftDate(d: string, days: number) {
   return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`
 }
 
+/** a session across midnight only counts its share of the day; the full length stays in the tooltip */
+function DayDuration({ s }: { s: SessionDetail & { durationInDaySeconds?: number | null } }) {
+  const inDay = s.durationInDaySeconds
+  const cross = typeof inDay === 'number' && typeof s.durationSeconds === 'number' && s.durationSeconds - inDay > 1
+  return (
+    <span className="tabular-nums text-ink/60" title={cross ? `跨天会话，总时长 ${duration(s.durationSeconds)}` : undefined}>
+      {cross ? (
+        <>
+          <span className="mr-1.5 text-[12px] text-ink/40">当天</span>
+          {duration(inDay)}
+        </>
+      ) : (
+        duration(s.durationSeconds)
+      )}
+    </span>
+  )
+}
+
 function DailyView() {
   const { user } = useAuth()
   const [date, setDate] = useState(today())
@@ -394,7 +412,7 @@ function DailyView() {
                         {sessionName(s)}
                         <span className="ml-2 text-[13px] tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
                       </span>
-                      <span className="tabular-nums text-ink/60">{duration(s.durationSeconds)}</span>
+                      <DayDuration s={s} />
                       <span className="w-24 text-right">
                         <RiskText score={s.latestRiskScore} />
                       </span>

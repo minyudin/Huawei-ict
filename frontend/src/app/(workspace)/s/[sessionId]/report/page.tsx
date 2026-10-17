@@ -150,11 +150,57 @@ function BaselineRows({ data }: { data: BaselineComparison | null | undefined })
   )
 }
 
+function ExportActions({ id }: { id: string }) {
+  const [busy, setBusy] = useState<'w' | 'r' | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const run = async (k: 'w' | 'r') => {
+    setBusy(k)
+    setErr(null)
+    setNote(null)
+    try {
+      if (k === 'w') await api.sessions.exportWindows(id)
+      else {
+        // keep the CSV under ~100 MB: ~11 bytes per value
+        const m = await api.sessions.emgMetadata(id)
+        const bytes = (m.sampleCount || 0) * ((m.channels?.length || 1) * 11 + 10)
+        const ds = Math.max(1, Math.ceil(bytes / 100e6))
+        await api.sessions.exportRaw(id, ds)
+        if (ds > 1) setNote(`原始信号较长，已按每 ${ds} 个点取平均降采样导出（${Math.round(m.samplingRate / ds)} Hz）。`)
+      }
+    } catch (e) {
+      setErr(errMsg(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+  return (
+    <div className="flex shrink-0 flex-col items-start gap-2 md:items-end print:hidden">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" onClick={() => void run('w')} disabled={busy !== null} title="每个分析窗口的特征、疲劳概率和风险评分">
+          {busy === 'w' && <Spinner className="h-3 w-3" />}窗口特征 CSV
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => void run('r')} disabled={busy !== null} title="按采样率保存的各通道原始肌电信号">
+          {busy === 'r' && <Spinner className="h-3 w-3" />}原始信号 CSV
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => window.print()} disabled={busy !== null}>
+          打印 / PDF
+        </Button>
+      </div>
+      {err && <p className="text-[12px] text-[#9E4A44]">{err}</p>}
+      {note && <p className="max-w-[360px] text-[12px] text-ink/45 md:text-right">{note}</p>}
+    </div>
+  )
+}
+
 function EffectRow({ iv }: { iv: Intervention }) {
   const cmp = useApi(() => api.interventions.comparison(iv.interventionId), [iv.interventionId])
   const b = cmp.data?.before
   const a = cmp.data?.after
   const delta = typeof b?.riskScore === 'number' && typeof a?.riskScore === 'number' ? a.riskScore - b.riskScore : null
+  const bw = cmp.data?.beforeWindows ?? 0
+  const aw = cmp.data?.afterWindows ?? 0
+  const few = bw < 3 || aw < 3
   return (
     <li className="grid gap-2 py-4 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
       <div>
@@ -178,6 +224,14 @@ function EffectRow({ iv }: { iv: Intervention }) {
           </span>
           <span className="text-ink/55">
             疲劳概率 <span className="text-ink">{pct(b?.fatigueProbability, 0)} → {pct(a?.fatigueProbability, 0)}</span>
+          </span>
+          <span
+            className={clsx('basis-full text-[12px] md:text-right', few ? 'text-[#9E4A44]/80' : 'text-ink/40')}
+            title="干预前取开始前 60 秒内的有效窗口；干预后取完成后 60 秒内的有效窗口"
+          >
+            样本：干预前 {bw} 个窗口 · 干预后 {aw} 个窗口
+            {cmp.data.afterSource === 'LATEST_AVAILABLE' ? '（取最近的窗口）' : ''}
+            {few ? ' · 样本较少，仅供参考' : ''}
           </span>
         </div>
       ) : (
@@ -273,9 +327,7 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
           </p>
           </div>
         </div>
-        <Button variant="secondary" onClick={() => window.print()} className="shrink-0 print:hidden">
-          打印 / 导出 PDF
-        </Button>
+        <ExportActions id={id} />
       </div>
 
       {/* 2 key figures */}

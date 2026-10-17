@@ -180,12 +180,13 @@ public class ReportService {
             m.put("sourceType", s.getSourceType());
             m.put("startTime", s.getStartTime());
             m.put("durationSeconds", s.getDurationSeconds());
+            m.put("durationInDaySeconds", Views.round(durationWithin(s, d.atStartOfDay(), d.plusDays(1).atStartOfDay()), 1));
             m.put("averageRisk", st == null ? null : Views.round(st.avgRisk(), 1));
             m.put("maxRisk", st == null ? null : Views.round(st.maxRisk(), 1));
             m.put("averageFatigueProbability", st == null ? null : Views.round(st.avgProbability(), 4));
             rows.add(m);
         }
-        Map<String, Object> out = aggregate(sessions, stats);
+        Map<String, Object> out = aggregate(sessions, stats, d.atStartOfDay(), d.plusDays(1).atStartOfDay());
         out.put("userId", uid);
         out.put("date", d.toString());
         out.put("sessions", rows);
@@ -232,11 +233,11 @@ public class ReportService {
         for (int i = 0; i < days; i++) {
             LocalDate d = from.plusDays(i);
             List<SessionEntity> day = sessions.stream().filter(s -> overlaps(s, d.atStartOfDay(), d.plusDays(1).atStartOfDay())).toList();
-            Map<String, Object> p = aggregate(day, stats);
+            Map<String, Object> p = aggregate(day, stats, d.atStartOfDay(), d.plusDays(1).atStartOfDay());
             p.put("date", d.toString());
             points.add(p);
         }
-        Map<String, Object> out = aggregate(sessions, stats);
+        Map<String, Object> out = aggregate(sessions, stats, from.atStartOfDay(), today.plusDays(1).atStartOfDay());
         out.put("userId", uid);
         out.put("range", days + "d");
         out.put("from", from.toString());
@@ -264,12 +265,33 @@ public class ReportService {
         return !s.getCreatedAt().isBefore(from) || "RUNNING".equals(s.getStatus()) || "PAUSED".equals(s.getStatus());
     }
 
-    private Map<String, Object> aggregate(List<SessionEntity> sessions, Map<Long, SessionStats> stats) {
+    /**
+     * Part of the session's (virtual) duration that falls inside [from, to): the duration is split in proportion to
+     * the wall-clock span start → end (or now, while still running), so a session across midnight counts on both days.
+     */
+    static double durationWithin(SessionEntity s, LocalDateTime from, LocalDateTime to) {
+        double total = s.getDurationSeconds() == null ? 0 : s.getDurationSeconds();
+        LocalDateTime start = s.getStartTime() != null ? s.getStartTime() : s.getCreatedAt();
+        if (start == null || total <= 0) {
+            return total;
+        }
+        LocalDateTime end = s.getEndTime() != null ? s.getEndTime() : LocalDateTime.now(JacksonConfig.ZONE);
+        long span = java.time.Duration.between(start, end).toMillis();
+        if (span <= 0) {
+            return !start.isBefore(from) && start.isBefore(to) ? total : 0;
+        }
+        LocalDateTime a = start.isAfter(from) ? start : from;
+        LocalDateTime b = end.isBefore(to) ? end : to;
+        long overlap = Math.max(0, java.time.Duration.between(a, b).toMillis());
+        return total * Math.min(1.0, overlap / (double) span);
+    }
+
+    private Map<String, Object> aggregate(List<SessionEntity> sessions, Map<Long, SessionStats> stats, LocalDateTime from, LocalDateTime to) {
         double dur = 0, riskSum = 0, pSum = 0;
         long riskN = 0;
         Double maxRisk = null;
         for (SessionEntity s : sessions) {
-            dur += s.getDurationSeconds() == null ? 0 : s.getDurationSeconds();
+            dur += durationWithin(s, from, to);
             SessionStats st = stats.get(s.getId());
             if (st != null && st.windows() > 0 && st.avgRisk() != null) {
                 riskSum += st.avgRisk() * st.windows();

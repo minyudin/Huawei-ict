@@ -2,7 +2,9 @@ package com.myoguard.controller;
 
 import com.myoguard.application.AuthService;
 import com.myoguard.common.ApiResponse;
+import com.myoguard.dto.ChangePasswordRequest;
 import com.myoguard.dto.LoginRequest;
+import com.myoguard.dto.ResetPasswordRequest;
 import com.myoguard.dto.RegisterRequest;
 import com.myoguard.vo.LoginVO;
 import com.myoguard.vo.UserVO;
@@ -31,6 +33,22 @@ public class AuthController {
     @GetMapping("/me")
     public ApiResponse<UserVO> me() {
         return ApiResponse.ok(authService.me());
+    }
+
+    @PostMapping("/password")
+    public ApiResponse<Void> changePassword(@Valid @RequestBody ChangePasswordRequest req) {
+        authService.changePassword(req);
+        return ApiResponse.ok();
+    }
+
+    @PostMapping("/password/reset")
+    public ApiResponse<Map<String, Object>> resetPassword(@Valid @RequestBody ResetPasswordRequest req) {
+        return ApiResponse.ok(authService.resetPassword(req.getUsername()));
+    }
+
+    @PostMapping("/consent")
+    public ApiResponse<UserVO> consent() {
+        return ApiResponse.ok(authService.consent());
     }
 
     @PostMapping("/logout")

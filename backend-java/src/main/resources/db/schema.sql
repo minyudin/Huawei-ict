@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS sys_user (
     height_cm       DOUBLE,
     weight_kg       DOUBLE,
     occupation      VARCHAR(64),
+    consent_at      DATETIME(3),
     created_at      DATETIME(3),
     updated_at      DATETIME(3),
     UNIQUE KEY uk_user_username (username)

@@ -20,6 +20,7 @@ public class UserEntity {
     private Double heightCm;
     private Double weightKg;
     private String occupation;
+    private LocalDateTime consentAt;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     @TableField(fill = FieldFill.INSERT_UPDATE)

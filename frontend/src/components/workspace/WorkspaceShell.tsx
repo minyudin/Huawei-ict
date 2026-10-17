@@ -19,6 +19,7 @@ import { WorkspaceProvider } from './context'
 import LeftRail from './LeftRail'
 import AssistantColumn from './AssistantColumn'
 import CommandPalette from './CommandPalette'
+import Onboarding from './Onboarding'
 import { RouteSpinner, useNavPending } from './NavPending'
 import { warmArtwork } from '@/lib/assets'
 
@@ -215,6 +216,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
 
           <LiveAlertNotes folded={folded} />
           <CommandPalette />
+          <Onboarding />
         </div>
       </WorkspaceProvider>
     </SessionProvider>

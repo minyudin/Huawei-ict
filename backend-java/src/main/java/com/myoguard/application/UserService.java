@@ -29,7 +29,7 @@ public class UserService {
     public static UserVO toVO(UserEntity u) {
         return UserVO.builder().userId(u.getId()).username(u.getUsername()).nickname(u.getNickname()).email(u.getEmail())
                 .role(u.getRole()).gender(u.getGender()).age(u.getAge()).heightCm(u.getHeightCm()).weightKg(u.getWeightKg())
-                .occupation(u.getOccupation()).createdAt(u.getCreatedAt()).build();
+                .occupation(u.getOccupation()).consentAt(u.getConsentAt()).createdAt(u.getCreatedAt()).build();
     }
 
     private UserEntity require(Long userId) {

@@ -11,6 +11,7 @@ import { useAuth } from '@/context/AuthContext'
 import { DISCLAIMER, isNum } from '@/lib/format'
 import type { HealthProfile, UserProfile } from '@/lib/types'
 import { Button, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
+import { TOUR_EVENT } from '@/components/workspace/Onboarding'
 
 const ROLE_LABEL: Record<string, string> = { USER: '普通用户', RESEARCHER: '科研人员', ADMIN: '管理员' }
 type Note = { ok: boolean; text: string } | null
@@ -23,6 +24,93 @@ function SaveRow({ onSave, busy, disabled, note }: { onSave: () => void; busy: b
       </Button>
       {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</span>}
     </div>
+  )
+}
+
+function Security({ admin }: { admin: boolean }) {
+  const [pw, setPw] = useState({ old: '', next: '', again: '' })
+  const [busy, setBusy] = useState<'pw' | 'reset' | null>(null)
+  const [note, setNote] = useState<Note>(null)
+  const [who, setWho] = useState('')
+  const [reset, setReset] = useState<{ ok: boolean; text: string; temp?: string } | null>(null)
+
+  const change = async () => {
+    if (pw.next.length < 6) return setNote({ ok: false, text: '新密码至少 6 位。' })
+    if (pw.next !== pw.again) return setNote({ ok: false, text: '两次输入的新密码不一致。' })
+    setBusy('pw')
+    setNote(null)
+    try {
+      await api.auth.changePassword(pw.old, pw.next)
+      setPw({ old: '', next: '', again: '' })
+      setNote({ ok: true, text: '密码已修改，下次登录请使用新密码。' })
+    } catch (e) {
+      setNote({ ok: false, text: errMsg(e) })
+    } finally {
+      setBusy(null)
+    }
+  }
+  const doReset = async () => {
+    setBusy('reset')
+    setReset(null)
+    try {
+      const r = await api.auth.resetPassword(who.trim())
+      setReset({ ok: true, text: `已为 ${r.username} 生成临时密码，请转告本人，登录后在这里修改：`, temp: r.temporaryPassword })
+      setWho('')
+    } catch (e) {
+      setReset({ ok: false, text: errMsg(e) })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <Section title="账号安全">
+      <div className="grid gap-x-6 gap-y-5 md:grid-cols-3">
+        <Field label="当前密码">
+          <input className={INPUT_CLS} type="password" autoComplete="current-password" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} />
+        </Field>
+        <Field label="新密码（至少 6 位）">
+          <input className={INPUT_CLS} type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+        </Field>
+        <Field label="再次输入新密码">
+          <input className={INPUT_CLS} type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} />
+        </Field>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <Button onClick={() => void change()} disabled={busy !== null || !pw.old || !pw.next || !pw.again}>
+          {busy === 'pw' && <Spinner className="h-3.5 w-3.5" />}修改密码
+        </Button>
+        {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</span>}
+      </div>
+
+      {admin && (
+        <div className="mt-10 border-t border-[#EAE7DF] pt-6">
+          <p className="text-[14px] text-ink">重置其他用户的密码</p>
+          <p className="mt-1 text-[12px] text-ink/45">用户忘记密码时，由管理员生成一个临时密码。临时密码只显示这一次。</p>
+          <div className="mt-4 flex flex-wrap items-end gap-3">
+            <Field label="用户名" className="w-full max-w-[280px]">
+              <input className={INPUT_CLS} value={who} onChange={(e) => setWho(e.target.value)} />
+            </Field>
+            <Button variant="secondary" onClick={() => void doReset()} disabled={busy !== null || !who.trim()}>
+              {busy === 'reset' && <Spinner className="h-3.5 w-3.5" />}生成临时密码
+            </Button>
+          </div>
+          {reset && (
+            <p className={clsx('mt-4 text-[13px]', reset.ok ? 'text-ink/70' : 'text-[#9E4A44]')}>
+              {reset.text}
+              {reset.temp && <code className="ml-2 select-all rounded-md bg-[#F0EEE7] px-2 py-1 font-mono text-[13px] text-ink">{reset.temp}</code>}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="mt-10 flex items-center justify-between border-t border-[#EAE7DF] pt-6 text-[13px]">
+        <span className="text-ink/55">首次使用引导</span>
+        <button type="button" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} className="text-ink/70 underline-offset-4 hover:text-ink hover:underline">
+          重新查看
+        </button>
+      </div>
+    </Section>
   )
 }
 
@@ -174,6 +262,8 @@ export default function ProfilePage() {
           </>
         )}
       </Section>
+
+      <Security admin={user?.role === 'ADMIN'} />
 
       <p className="text-[12px] text-ink/35">{DISCLAIMER}</p>
     </div>
