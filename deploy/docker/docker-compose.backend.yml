@@ -40,6 +40,11 @@ services:
       context: ../..
       dockerfile: knowledge-service/Dockerfile
     restart: unless-stopped
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-60}
     volumes:
       - knowledge_data:/data/knowledge
 
