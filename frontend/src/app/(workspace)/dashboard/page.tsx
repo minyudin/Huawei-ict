@@ -63,12 +63,6 @@ type Cmp = BaselineComparison & { hasBaseline?: boolean; current?: Record<string
 const num = (v: number | null | undefined, d = 1) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—')
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
-const changeOf = (xs: number[], n = 8) => {
-  if (xs.length < n * 2) return null
-  const a = mean(xs.slice(0, n))
-  const b = mean(xs.slice(-n))
-  return a && b !== null ? ((b - a) / a) * 100 : null
-}
 function thin<T>(xs: T[], n: number) {
   if (xs.length <= n) return xs
   const step = xs.length / n
@@ -165,6 +159,135 @@ function Meter({ value, color = 'bg-teal' }: { value: number; color?: string }) 
 
 
 /** the live 12-channel sEMG overlaid as one ribbon (last 3 s); CH1–CH6 mint, CH7–CH12 lime */
+// same rule as backend detect_multipeak (paper 4.7), run on the live display stream
+function lowpass(x: number[], fs: number, fc: number) {
+  const k = Math.tan((Math.PI * fc) / fs)
+  const q = Math.SQRT1_2
+  const nrm = 1 / (1 + k / q + k * k)
+  const b0 = k * k * nrm
+  const a1 = 2 * (k * k - 1) * nrm
+  const a2 = (1 - k / q + k * k) * nrm
+  const run = (src: number[]) => {
+    const y = new Array<number>(src.length)
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0
+    for (let i = 0; i < src.length; i++) {
+      const v = b0 * src[i] + 2 * b0 * x1 + b0 * x2 - a1 * y1 - a2 * y2
+      x2 = x1
+      x1 = src[i]
+      y2 = y1
+      y1 = v
+      y[i] = v
+    }
+    return y
+  }
+  return run(run(x).reverse()).reverse()
+}
+const median = (a: number[]) => {
+  const v = [...a].sort((p, q) => p - q)
+  return v.length ? v[v.length >> 1] : 0
+}
+function multiPeaks(low: number[], fs: number) {
+  const base = median(low.map(Math.abs))
+  const mad = median(low.map((v) => Math.abs(Math.abs(v) - base))) + 1e-12
+  const thr = base + 5 * 1.4826 * mad
+  const prom = 2 * 1.4826 * mad
+  const dist = Math.max(1, Math.round(0.06 * fs))
+  const peaks: number[] = []
+  for (let i = 1; i < low.length - 1; i++) {
+    if (low[i] < thr || low[i] < low[i - 1] || low[i] < low[i + 1]) continue
+    if (low[i] - Math.min(...low.slice(Math.max(0, i - dist), i + dist + 1)) < prom) continue
+    const last = peaks[peaks.length - 1]
+    if (last !== undefined && i - last < dist) {
+      if (low[i] > low[last]) peaks[peaks.length - 1] = i
+      continue
+    }
+    peaks.push(i)
+  }
+  const gap = Math.round(0.25 * fs)
+  const events: number[][] = []
+  for (const pk of peaks) {
+    const e = events[events.length - 1]
+    if (e && pk - e[e.length - 1] <= gap) e.push(pk)
+    else events.push([pk])
+  }
+  return { peaks, multi: events.filter((e) => e.length >= 2) }
+}
+
+function PeakTrace({ getWaveform }: { getWaveform: () => WaveSeries }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const getRef = useRef(getWaveform)
+  getRef.current = getWaveform
+  useEffect(() => {
+    const cv = ref.current
+    const g = cv?.getContext('2d')
+    if (!cv || !g) return
+    let raf = 0
+    let last = 0
+    const draw = (t: number) => {
+      raf = requestAnimationFrame(draw)
+      if (t - last < 120) return
+      last = t
+      const dpr = window.devicePixelRatio || 1
+      const w = cv.clientWidth
+      const h = cv.clientHeight
+      if (cv.width !== Math.round(w * dpr)) {
+        cv.width = Math.round(w * dpr)
+        cv.height = Math.round(h * dpr)
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0)
+      g.clearRect(0, 0, w, h)
+      const mid = h * 0.62
+      g.strokeStyle = 'rgba(31,42,40,0.12)'
+      g.lineWidth = 1
+      g.beginPath()
+      g.moveTo(0, mid)
+      g.lineTo(w, mid)
+      g.stroke()
+      const { rate, channels } = getRef.current()
+      const keys = Object.keys(channels)
+      const shown = Math.round(rate * 3)
+      const len = keys.length ? Math.min(...keys.map((k) => channels[k].length)) : 0
+      if (len < shown) return
+      const m = Math.min(len, Math.round(rate * 4))
+      const avg = new Array<number>(m).fill(0)
+      for (const k of keys) {
+        const a = channels[k]
+        for (let i = 0; i < m; i++) avg[i] += a[a.length - m + i][1] / keys.length
+      }
+      const low = lowpass(avg, rate, 20).slice(-shown)
+      const { peaks, multi } = multiPeaks(low, rate)
+      const top = Math.max(1e-12, ...low.map(Math.abs))
+      const X = (i: number) => (i / (shown - 1)) * w
+      const Y = (v: number) => mid - (v / top) * h * 0.5
+      g.fillStyle = 'rgba(184,98,92,0.12)'
+      for (const e of multi) {
+        const x0 = X(e[0] - rate * 0.05)
+        g.fillRect(x0, 0, X(e[e.length - 1] + rate * 0.05) - x0, h)
+      }
+      g.strokeStyle = '#2F7F78'
+      g.lineWidth = 1.2
+      g.beginPath()
+      low.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))))
+      g.stroke()
+      const inMulti = new Set(multi.flat())
+      for (const pk of peaks) {
+        const x = X(pk)
+        const y = Math.max(5, Y(low[pk]) - 3)
+        g.fillStyle = inMulti.has(pk) ? '#B8625C' : 'rgba(47,127,120,0.55)'
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x - 3, y - 5)
+        g.lineTo(x + 3, y - 5)
+        g.closePath()
+        g.fill()
+      }
+    }
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return <canvas ref={ref} aria-hidden className="h-full w-full" />
+}
+
 function SignalRibbon({ getWaveform }: { getWaveform: () => WaveSeries }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const getRef = useRef(getWaveform)
@@ -227,6 +350,13 @@ const MOVES: { key: string; text: string; words: string[] }[] = [
   { key: 'walk', text: '踏步', words: ['踏步', '走动', '步行'] }
 ]
 const MAX_CHAPTERS = 8
+// time share of 5–10 Hz multi-peak fatigue patterns per phase, InfoMat Fig.5J
+const MP_PHASES: { text: string; stages: FatigueStage[]; paper: number; paperText: string }[] = [
+  { text: '疲劳前', stages: ['NORMAL', 'STABLE'], paper: 0.06, paperText: '≈6%' },
+  { text: '累积期', stages: ['MILD_FATIGUE', 'FATIGUE_ACCUMULATION'], paper: 0.155, paperText: '15–16%' },
+  { text: '后期', stages: ['HIGH_RISK'], paper: 0.12, paperText: '≈12%' }
+]
+const MP_MAX = 0.2
 
 // ------------------------------------------------------------------ page
 export default function HomePage() {
@@ -269,6 +399,7 @@ export default function HomePage() {
     [id],
     slow
   )
+  const early = useApi(() => (id ? api.sessions.analysis(id, { page: 1, pageSize: 1000 }) : null), [id])
   const asum = useApi(() => (id ? api.sessions.analysisSummary(id) : null), [id], slow)
   const events = useApi(() => (id ? api.sessions.riskEvents(id) : null), [id], slow)
   const ivs = useApi(() => (id ? api.sessions.interventions(id) : null), [id], slow)
@@ -289,6 +420,9 @@ export default function HomePage() {
   const shown = useCountUp(ready ? score : null)
 
   const wins = asList<Win>(windows.data)
+  const mpWins = [...new Map([...asList<Win>(early.data), ...wins].map((w) => [w.analysisId, w])).values()]
+  const mpPhase = MP_PHASES.map((ph) => mean(mpWins.filter((w) => w.stage && ph.stages.includes(w.stage)).map((w) => w.features?.multiPeakRatio).filter(isNum)))
+  const mpNow = mean(wins.slice(-10).map((w) => w.features?.multiPeakRatio).filter(isNum))
   const tlRaw = riskTl.data
   const tl: RiskTimelinePoint[] = Array.isArray(tlRaw) ? tlRaw : tlRaw?.points ?? []
   const sum = asum.data as (AnalysisSummary & { averageRisk?: number; maxRisk?: number; lowConfidenceWindows?: number }) | null | undefined
@@ -298,10 +432,6 @@ export default function HomePage() {
   const deviceList = asList<Device>(devices.data)
   const online = deviceList.filter((d) => d.status === 'ONLINE')
 
-  const mdfL = wins.map((w) => w.features?.mdfLeft).filter(isNum)
-  const mdfR = wins.map((w) => w.features?.mdfRight).filter(isNum)
-  const rmsL = wins.map((w) => w.features?.rmsLeft).filter(isNum).map((v) => v * 1000)
-  const rmsR = wins.map((w) => w.features?.rmsRight).filter(isNum).map((v) => v * 1000)
   const riskSeries = tl.map((p) => p.riskScore).filter(isNum)
   const latency = mean(wins.slice(-20).map((w) => w.latencyMs).filter(isNum))
 
@@ -492,7 +622,7 @@ export default function HomePage() {
             <p className={clsx('mt-1 text-[13px] leading-snug', openIv || level === 'HIGH' ? 'text-[#B8625C]' : 'text-ink/60')}>
               {openIv?.title ?? (level === 'HIGH' ? '建议起身活动' : '暂无')}
             </p>
-            {sinceAlert !== null && <p className="mt-1 text-[11px] tabular-nums text-ink/45">距上次提醒 {sinceAlert} 分钟</p>}
+            {sinceAlert !== null && <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-ink/45">距上次提醒 {sinceAlert} 分钟</p>}
           </div>
 
           <div className="pointer-events-none absolute right-8 top-7 text-right">
@@ -541,21 +671,34 @@ export default function HomePage() {
           </section>
 
           <section>
-            <Eyebrow title="肌电趋势" meta={changeOf(mdfL) !== null ? `MDF ${num(changeOf(mdfL), 0)}%` : undefined} />
-            <Spark series={[thin(mdfL, 140), thin(mdfR, 140)]} colors={['#50B9AF', '#2F7F78']} height={36} />
-            <div className="mb-2.5 mt-1 flex justify-between text-[11px] tabular-nums text-ink/50">
-              <span>MDF</span>
-              <span>
-                左 <span className="text-ink/80">{num(features?.mdfLeft, 0)}</span> · 右 <span className="text-ink/80">{num(features?.mdfRight, 0)}</span> Hz
-              </span>
+            <Eyebrow title="多峰疲劳指纹" meta="5–10 Hz" />
+            <div className="h-[34px]">
+              <PeakTrace getWaveform={live.getWaveform} />
             </div>
-            <Spark series={[thin(rmsL, 140), thin(rmsR, 140)]} colors={['#50B9AF', '#2F7F78']} height={36} />
-            <div className="mt-1 flex justify-between text-[11px] tabular-nums text-ink/50">
-              <span>RMS</span>
-              <span>
-                左 <span className="text-ink/80">{num(isNum(features?.rmsLeft) ? features!.rmsLeft! * 1000 : null)}</span> · 右{' '}
-                <span className="text-ink/80">{num(isNum(features?.rmsRight) ? features!.rmsRight! * 1000 : null)}</span> µV
-              </span>
+            <div className="mt-2 flex items-baseline justify-between gap-2">
+              <p className="text-[24px] font-extralight leading-none tabular-nums text-ink">
+                {isNum(mpNow) ? num(mpNow * 100, 1) : '—'}
+                <span className="ml-1 text-[11px] text-ink/45">% 多峰占比</span>
+              </p>
+              <p className="truncate text-[10px] text-ink/40">柱 本会话 · 虚线 论文 Fig.5J</p>
+            </div>
+            <div className="mt-2.5 grid grid-cols-3 gap-3">
+              {MP_PHASES.map((ph, i) => {
+                const v = mpPhase[i]
+                const cur = !!stage && ph.stages.includes(stage)
+                return (
+                  <div key={ph.text} className="min-w-0">
+                    <div className="relative h-[28px] border-b border-[#E2DED4]">
+                      {isNum(v) && <span className={clsx('absolute bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-t-[2px]', cur ? 'bg-[#B8625C]' : 'bg-[#94D4C6]')} style={{ height: `${Math.min(1, v / MP_MAX) * 100}%` }} />}
+                      <span className="absolute left-[16%] right-[16%] border-t border-dashed border-ink/45" style={{ bottom: `${(ph.paper / MP_MAX) * 100}%` }} />
+                    </div>
+                    <p className={clsx('mt-1 text-center text-[11px]', cur ? 'text-ink' : 'text-ink/45')}>{ph.text}</p>
+                    <p className="text-center text-[10px] tabular-nums text-ink/40">
+                      {isNum(v) ? `${num(v * 100, 1)}%` : '—'} / {ph.paperText}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
           </section>
 

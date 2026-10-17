@@ -101,7 +101,7 @@ export const LABEL_TEXT: Record<string, string> = {
 }
 
 export const RISK_FACTOR_TEXT: Record<string, string> = {
-  FATIGUE_PROBABILITY: 'CNN 疲劳概率 P_fatigue',
+  FATIGUE_PROBABILITY: '模型疲劳概率 P_fatigue',
   MULTI_PEAK_RATIO: '多峰事件比例 MPR',
   SITTING_DURATION: '连续久坐时长',
   BASELINE_DEVIATION: '个体基线偏离度'
