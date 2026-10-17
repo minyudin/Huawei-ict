@@ -16,19 +16,12 @@ export function buildMarkers(points: FatigueTimelinePoint[], events: RiskEvent[]
   const eventX = (e: RiskEvent) =>
     typeof e.elapsedSecond === 'number' ? e.elapsedSecond : nearestX(e.timestamp || Date.parse(e.createdAt || e.startTime || ''))
 
-  // repeated alerts are thinned to one per ~1/60 of the axis; only interventions the user acted on are marked
-  const xs = events.map(eventX).filter((x): x is number => x !== null)
-  const gap = xs.length ? (Math.max(...xs) - Math.min(...xs)) / 60 : 0
   const out: RiskMarker[] = []
-  let last = -Infinity
-  for (const e of [...events].sort((a, b) => (eventX(a) ?? 0) - (eventX(b) ?? 0))) {
+  for (const e of events) {
     const x = eventX(e)
-    if (x === null || x - last < gap) continue
-    last = x
-    out.push({ x, kind: 'alert', high: (e.riskLevel || e.level) === 'HIGH', label: e.title || '风险提醒' })
+    if (x !== null) out.push({ x, kind: 'alert', high: (e.riskLevel || e.level) === 'HIGH', label: e.title || '风险提醒' })
   }
   for (const iv of interventions) {
-    if (!['COMPLETED', 'IN_PROGRESS', 'STARTED'].includes(String(iv.status))) continue
     const ev = iv.riskEventId ? events.find((e) => String(e.riskEventId) === String(iv.riskEventId)) : undefined
     const x = ev ? eventX(ev) : nearestX(Date.parse(iv.createdAt || ''))
     if (x !== null) out.push({ x, kind: 'intervention', label: iv.title })
