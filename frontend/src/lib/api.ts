@@ -209,7 +209,12 @@ export const api = {
     logout: () => post<unknown>('/auth/logout'),
     changePassword: (oldPassword: string, newPassword: string) => post<void>('/auth/password', { oldPassword, newPassword }),
     resetPassword: (username: string) => post<{ username: string; temporaryPassword: string }>('/auth/password/reset', { username }),
-    consent: () => post<T.UserBrief>('/auth/consent')
+    consent: () => post<T.UserBrief>('/auth/consent'),
+    resetDemo: (body: { username: string; startSimulation: boolean; resetConsent: boolean }) =>
+      post<{ username: string; finishedSessions: string[]; clearedNotifications: number; consentReset: boolean; newSessionId: string | null }>(
+        '/admin/demo/reset',
+        body
+      )
   },
   users: {
     get: (userId: string) => get<T.UserProfile>(`/users/${s(userId)}`),
@@ -279,6 +284,8 @@ export const api = {
       get<T.Page<T.AnalysisWindow>>(`/sessions/${s(id)}/analysis`, { page: 1, pageSize: 100, ...q }),
     analysisLatest: (id: string) => get<T.AnalysisWindow | null>(`/sessions/${s(id)}/analysis/latest`),
     analysisSummary: (id: string) => get<T.AnalysisSummary>(`/sessions/${s(id)}/analysis/summary`),
+    spectrogram: (id: string, q: { channel?: string | null; columns?: number } = {}) =>
+      get<T.Spectrogram>(`/sessions/${s(id)}/spectrogram`, q),
     signalQualityLatest: (id: string) => get<T.SignalQuality | null>(`/sessions/${s(id)}/signal-quality/latest`),
     signalQualityTimeline: (id: string) =>
       get<T.SignalQualityPoint[] | { points: T.SignalQualityPoint[] }>(`/sessions/${s(id)}/signal-quality/timeline`),

@@ -151,7 +151,15 @@ const OVERVIEW_LABEL: Record<string, string> = {
   windowCount: '分析窗口',
   experimentCount: '实验',
   datasetCount: '数据集',
-  modelCount: '模型'
+  modelCount: '模型',
+  subjects: '受试者',
+  experiments: '实验',
+  sessions: '会话',
+  finishedSessions: '已完成会话',
+  analysisWindows: '分析窗口',
+  lowConfidenceWindows: '低置信窗口',
+  models: '模型',
+  datasets: '数据集'
 }
 const LABEL_TONE: Record<string, string> = { NORMAL: 'bg-teal', FATIGUE: 'bg-[#B8625C]' }
 

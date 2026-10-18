@@ -215,11 +215,11 @@ function DeviceMode() {
 
       {device && (
         <Section title="固件配置" meta="写入贴片（ESP32）的参数，见仓库 firmware/esp32-wifi">
-          <dl className="grid grid-cols-[120px_1fr] gap-x-6 gap-y-2.5 text-[13px]">
+          <dl className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-[13px] sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-x-6 [&_dd]:break-words">
             <dt className="text-ink/45">API 地址</dt>
             <dd className="break-all tabular-nums text-ink">{apiOrigin()}</dd>
             <dt className="text-ink/45">deviceId</dt>
-            <dd className="tabular-nums text-ink">{device.deviceId}</dd>
+            <dd className="break-all tabular-nums text-ink">{device.deviceId}</dd>
             <dt className="text-ink/45">设备密钥</dt>
             <dd className="text-ink/65">注册时显示一次（请求头 X-Device-Secret）</dd>
             <dt className="text-ink/45">心跳</dt>

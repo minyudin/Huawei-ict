@@ -27,6 +27,61 @@ function SaveRow({ onSave, busy, disabled, note }: { onSave: () => void; busy: b
   )
 }
 
+function DemoReset() {
+  const [who, setWho] = useState('demo')
+  const [opts, setOpts] = useState({ startSimulation: true, resetConsent: true })
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<Note>(null)
+
+  const run = async () => {
+    if (!window.confirm(`确定重置 ${who.trim()} 的演示数据吗？进行中的会话会被结束，未读通知会标为已读。`)) return
+    setBusy(true)
+    setNote(null)
+    try {
+      const r = await api.auth.resetDemo({ username: who.trim(), ...opts })
+      setNote({
+        ok: true,
+        text: [
+          `已结束 ${r.finishedSessions.length} 个进行中的会话`,
+          `${r.clearedNotifications} 条未读通知标为已读`,
+          r.consentReset ? '知情同意已清除，下次登录会重新弹出' : null,
+          r.newSessionId ? `已开始新的 1 小时仿真 #${r.newSessionId.slice(-6)}（×20，约 3 分钟跑完）` : null
+        ]
+          .filter(Boolean)
+          .join('；') + '。'
+      })
+    } catch (e) {
+      setNote({ ok: false, text: errMsg(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-10 border-t border-[#EAE7DF] pt-6">
+      <p className="text-[14px] text-ink">重置演示数据</p>
+      <p className="mt-1 text-[12px] text-ink/45">演示前使用：结束该账号进行中的会话，清掉未读通知。历史会话和报告都会保留，不会删除。</p>
+      <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <Field label="用户名" className="w-full max-w-[200px]">
+          <input className={INPUT_CLS} value={who} onChange={(e) => setWho(e.target.value)} />
+        </Field>
+        <label className="flex items-center gap-2 pb-2 text-[13px] text-ink/70">
+          <input type="checkbox" checked={opts.startSimulation} onChange={(e) => setOpts({ ...opts, startSimulation: e.target.checked })} />
+          重新跑一次 1 小时仿真
+        </label>
+        <label className="flex items-center gap-2 pb-2 text-[13px] text-ink/70">
+          <input type="checkbox" checked={opts.resetConsent} onChange={(e) => setOpts({ ...opts, resetConsent: e.target.checked })} />
+          清除知情同意
+        </label>
+        <Button variant="secondary" onClick={() => void run()} disabled={busy || !who.trim()}>
+          {busy && <Spinner className="h-3.5 w-3.5" />}一键重置
+        </Button>
+      </div>
+      {note && <p className={clsx('mt-4 text-[13px]', note.ok ? 'text-ink/70' : 'text-[#9E4A44]')}>{note.text}</p>}
+    </div>
+  )
+}
+
 function Security({ admin }: { admin: boolean }) {
   const [pw, setPw] = useState({ old: '', next: '', again: '' })
   const [busy, setBusy] = useState<'pw' | 'reset' | null>(null)
@@ -103,6 +158,8 @@ function Security({ admin }: { admin: boolean }) {
           )}
         </div>
       )}
+
+      {admin && <DemoReset />}
 
       <div className="mt-10 flex items-center justify-between border-t border-[#EAE7DF] pt-6 text-[13px]">
         <span className="text-ink/55">首次使用引导</span>

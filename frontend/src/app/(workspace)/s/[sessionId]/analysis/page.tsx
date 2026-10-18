@@ -11,6 +11,7 @@
 import { useState } from 'react'
 import clsx from 'clsx'
 import MdfShift from '@/components/workspace/MdfShift'
+import Spectrogram from '@/components/workspace/Spectrogram'
 import { api, asList } from '@/lib/api'
 import type { AnalysisWindow, FatigueLabel, SignalQualityPoint } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
@@ -221,6 +222,9 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
           <MdfShift first={mdfs[0]} last={mdfs[mdfs.length - 1]} />
         </Section>
       )}
+      <Section title="时频图" meta="STFT · 原始肌电">
+        <Spectrogram sessionId={id} poll={poll} />
+      </Section>
       {/* 4 signal quality */}
       <Section
         title="信号质量"

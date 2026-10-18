@@ -306,6 +306,25 @@ export interface AnalysisWindow {
   sqi?: number
 }
 
+export interface Spectrogram {
+  sessionId: ID
+  channel: string | null
+  channels: string[]
+  samplingRate: number
+  nfft: number
+  segmentsPerColumn: number
+  fromSecond: number
+  toSecond: number
+  times: number[]
+  freqs: number[]
+  power: number[][]
+  minDb: number
+  maxDb: number
+  mdf: number[]
+  mnf: number[]
+  sourceType?: string
+}
+
 export interface AnalysisSummary {
   averageFatigueProbability?: number
   maxFatigueProbability?: number
