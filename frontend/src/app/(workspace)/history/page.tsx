@@ -169,7 +169,7 @@ function SessionsView() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-[13px]">
             <thead>
-              <tr className="border-b border-rule text-[12px] text-ink/45">
+              <tr className="whitespace-nowrap border-b border-rule text-[12px] text-ink/45">
                 <th className="py-2.5 pr-4 font-normal">会话</th>
                 <th className="py-2.5 pr-4 font-normal">状态</th>
                 <th className="py-2.5 pr-4 font-normal">开始</th>
@@ -202,7 +202,7 @@ function SessionsView() {
                     )}
                     <span className="ml-2 tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
                     {s.pinned && <Flag aria-label="已标记" className="ml-2 inline h-3 w-3 fill-teal align-[-1px] text-teal" />}
-                    {s.sourceType === 'SIMULATION' && <span className="ml-2 text-[11px] text-ink/35">仿真</span>}
+                    {s.sourceType === 'SIMULATION' && <span className="ml-2 whitespace-nowrap text-[11px] text-ink/35">仿真</span>}
                   </td>
                   <td className="whitespace-nowrap py-3 pr-4">
                     <StatusText status={s.status} />
