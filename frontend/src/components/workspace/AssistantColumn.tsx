@@ -136,7 +136,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
                 <Spinner className="h-3 w-3 text-teal" /> 正在思考…
               </p>
             )}
-            {err && <p className="text-[13px] text-[#9E4A44]">{err}</p>}
+            {err && <p className="text-[13px] text-err">{err}</p>}
           </div>
         )}
       </div>

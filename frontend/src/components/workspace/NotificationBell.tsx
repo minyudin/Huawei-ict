@@ -149,7 +149,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
               />
             </div>
             {err && (
-              <p className="px-4 pt-2 text-[12px] text-[#9E4A44]">{err}</p>
+              <p className="px-4 pt-2 text-[12px] text-err">{err}</p>
             )}
             <ul className="max-h-[60vh] overflow-y-auto py-1">
               {list.loading && !list.data && (

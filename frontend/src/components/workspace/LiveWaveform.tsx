@@ -119,5 +119,9 @@ export default function LiveWaveform({ getWaveform, height = 420 }: { getWavefor
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  return <canvas ref={canvasRef} className="block w-full" style={{ height }} aria-label="12 通道实时肌电波形" role="img" />
+  return (
+    <div className="mg-reveal">
+      <canvas ref={canvasRef} className="block w-full" style={{ height }} aria-label="12 通道实时肌电波形" role="img" />
+    </div>
+  )
 }

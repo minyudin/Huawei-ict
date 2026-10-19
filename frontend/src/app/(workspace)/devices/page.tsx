@@ -35,7 +35,7 @@ const DEVICE_STATUS: Record<DeviceStatus, { label: string; cls: string; live?: b
   ONLINE: { label: '在线', cls: 'text-teal', live: true },
   BUSY: { label: '采集中', cls: 'text-[#2F7F78]', live: true },
   OFFLINE: { label: '离线', cls: 'text-ink/45' },
-  ERROR: { label: '异常', cls: 'text-[#9E4A44]' }
+  ERROR: { label: '异常', cls: 'text-err' }
 }
 
 function DeviceStatusText({ status }: { status?: DeviceStatus | null }) {
@@ -104,7 +104,7 @@ function RegisterForm({ onDone, onCancel }: { onDone: (r: DeviceRegisterResult) 
           <Button variant="ghost" onClick={onCancel}>
             取消
           </Button>
-          {err && <span className="text-[13px] text-[#9E4A44]">{err}</span>}
+          {err && <span className="text-[13px] text-err">{err}</span>}
         </div>
       </form>
     </Section>
@@ -138,14 +138,14 @@ function SecretNote({ result, onClose }: { result: DeviceRegisterResult; onClose
           我已保存
         </Button>
       </div>
-      {copied === false && <p className="mt-2 text-[12px] text-[#9E4A44]">复制失败，请手动选择复制。</p>}
+      {copied === false && <p className="mt-2 text-[12px] text-err">复制失败，请手动选择复制。</p>}
     </Section>
   )
 }
 
 function LiveStatusLine({ st }: { st: DeviceRealtimeStatus | 'loading' | string }) {
   if (st === 'loading') return <Spinner className="h-3 w-3 text-teal" />
-  if (typeof st === 'string') return <span className="text-[#9E4A44]">{st}</span>
+  if (typeof st === 'string') return <span className="text-err">{st}</span>
   return (
     <span className="flex flex-wrap gap-x-6 gap-y-1 tabular-nums">
       <span>
@@ -253,7 +253,7 @@ export default function DevicesPage() {
                           onClick={() => {
                             if (window.confirm(`确定解绑设备 ${d.deviceCode}？`)) void act(`u-${id}`, () => api.devices.unbind(id))
                           }}
-                          className="text-ink/45 transition-colors hover:text-[#9E4A44] disabled:opacity-50"
+                          className="text-ink/45 transition-colors hover:text-err disabled:opacity-50"
                         >
                           {busy === `u-${id}` ? <Spinner className="h-3 w-3" /> : '解绑'}
                         </button>
@@ -382,6 +382,7 @@ export default function DevicesPage() {
         {list.loading && !list.data && <SkeletonList rows={3} />}
         {list.data && shown.length === 0 && (
           <EmptyState
+            art="device"
             title={status ? '没有这个状态的设备' : view === 'all' ? '还没有设备' : '还没有绑定设备'}
             hint={status ? undefined : view === 'all' ? '注册一台设备，之后可以绑定给用户。' : bindable.length ? '在下面选一台绑定到你名下，之后就能一键开始监测。' : '请联系管理员登记设备。'}
           />

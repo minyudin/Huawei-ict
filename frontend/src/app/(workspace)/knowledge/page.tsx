@@ -129,10 +129,10 @@ function Documents() {
           </div>
         </form>
       )}
-      {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</p>}
+      {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</p>}
       {docs.error && !docs.data && <ErrorState message={docs.error.message} onRetry={docs.reload} />}
       {docs.loading && !docs.data && <LoadingState />}
-      {docs.data && list.length === 0 && <EmptyState title="暂无文档" />}
+      {docs.data && list.length === 0 && <EmptyState art="data" title="暂无文档" />}
       {list.length > 0 && (
         <ul className="divide-y divide-rule border-y border-rule">
           {list.map((d) => (
@@ -143,7 +143,7 @@ function Documents() {
                 type="button"
                 onClick={() => void remove(d)}
                 aria-label={`删除 ${d.title}`}
-                className="text-ink/35 opacity-100 transition-all hover:text-[#9E4A44] md:opacity-0 md:group-hover:opacity-100"
+                className="text-ink/35 opacity-100 transition-all hover:text-err md:opacity-0 md:group-hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -261,7 +261,7 @@ export default function KnowledgePage() {
                   type="button"
                   onClick={() => void removeConv(c.conversationId)}
                   aria-label="删除对话"
-                  className="absolute right-1.5 top-2.5 text-ink/35 opacity-100 transition-all hover:text-[#9E4A44] md:opacity-0 md:group-hover:opacity-100"
+                  className="absolute right-1.5 top-2.5 text-ink/35 opacity-100 transition-all hover:text-err md:opacity-0 md:group-hover:opacity-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -318,7 +318,7 @@ export default function KnowledgePage() {
               <div ref={endRef} />
             </div>
           )}
-          {err && <p className="mt-4 text-[13px] text-[#9E4A44]">{err}</p>}
+          {err && <p className="mt-4 text-[13px] text-err">{err}</p>}
 
           <form
             className="mt-8 rounded-2xl border border-rule bg-white px-3 pb-2 pt-2.5 transition-colors focus-within:border-ink/30"

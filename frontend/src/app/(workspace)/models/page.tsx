@@ -167,7 +167,7 @@ function RegisterForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
         <Button variant="ghost" type="button" onClick={onCancel}>
           取消
         </Button>
-        {err && <span className="text-[13px] text-[#9E4A44]">{err}</span>}
+        {err && <span className="text-[13px] text-err">{err}</span>}
       </div>
     </form>
   )
@@ -248,10 +248,10 @@ export default function ModelsPage() {
       )}
 
       <Section title="已注册模型" meta={list.data ? `${models.length} 个` : undefined}>
-        {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</p>}
+        {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</p>}
         {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
         {list.loading && !list.data && <LoadingState />}
-        {list.data && models.length === 0 && <EmptyState title="尚未注册任何模型" />}
+        {list.data && models.length === 0 && <EmptyState art="data" title="尚未注册任何模型" />}
         {models.length > 0 && (
           <ul className="divide-y divide-rule border-y border-rule">
             {models.map((m) => {

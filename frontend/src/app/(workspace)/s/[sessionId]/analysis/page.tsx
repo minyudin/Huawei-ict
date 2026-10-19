@@ -276,7 +276,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                 <tbody className="divide-y divide-rule">
                   {recent.slice(0, shown).map((w) => (
                     <tr key={w.analysisId} className="transition-colors hover:bg-[#F5F3EE]">
-                      <td className="py-2.5 pr-4 tabular-nums text-ink/55">{clock(sec(w))}</td>
+                      <td className="py-2.5 pr-4 tabular-nums text-ink/50">{clock(sec(w))}</td>
                       <td className="py-2.5 pr-4">
                         <span className="inline-flex items-center gap-1.5 text-ink/80">
                           <span className={clsx('h-1.5 w-1.5 rounded-full', LABEL[w.label]?.tone ?? 'bg-ink/20')} />
@@ -285,8 +285,8 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                         </span>
                       </td>
                       <td className="py-2.5 pr-4 text-right tabular-nums text-ink">{pct(w.fatigueProbability, 0)}</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums text-ink/60">{pct(w.confidence, 0)}</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums text-ink/60">{typeof w.sqi === 'number' ? Math.round(w.sqi) : '—'}</td>
+                      <td className="py-2.5 pr-4 text-right tabular-nums text-ink">{pct(w.confidence, 0)}</td>
+                      <td className="py-2.5 pr-4 text-right tabular-nums text-ink">{typeof w.sqi === 'number' ? Math.round(w.sqi) : '—'}</td>
                       <td className="py-2.5 text-ink/45">{w.modelVersion}</td>
                     </tr>
                   ))}

@@ -6,6 +6,7 @@
 // Type scale (px): 30 display numbers · 26 page title · 19 heading · 15 section title · 14/13 body · 12/11 caption.
 // The overview poster (dashboard) has its own larger scale on purpose.
 // =============================================================================
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
 import type { RiskLevel, SessionStatus } from '@/lib/types'
@@ -66,6 +67,41 @@ export function Stats({ children, cols = 4 }: { children: React.ReactNode; cols?
   )
 }
 
+/** Animates a number from its previous value to the new one (≈600 ms); instant when the user prefers reduced motion. */
+export function useCountUp(target: number | null, duration = 600): number | null {
+  const [shown, setShown] = useState<number | null>(target)
+  const from = useRef<number | null>(target)
+  useEffect(() => {
+    if (target === null || from.current === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      from.current = target
+      setShown(target)
+      return
+    }
+    const start = from.current
+    const t0 = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / duration)
+      const e = 1 - Math.pow(1 - k, 3)
+      setShown(start + (target - start) * e)
+      if (k < 1) raf = requestAnimationFrame(tick)
+      else from.current = target
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+  return shown
+}
+
+const NUMERIC = /^(-?\d+(?:\.\d+)?)(%?)$/
+function CountUpText({ value }: { value: string }) {
+  const m = value.match(NUMERIC)!
+  const target = Number(m[1])
+  const decimals = (m[1].split('.')[1] || '').length
+  const n = useCountUp(target)
+  return <>{(n ?? target).toFixed(decimals)}{m[2]}</>
+}
+
 export function Stat({
   label,
   value,
@@ -80,6 +116,8 @@ export function Stat({
   tone?: 'default' | 'live' | 'alert'
 }) {
   const wordy = typeof value === 'string' && /[^\d.%—\-\s]/.test(value) && value.length > 3
+  const text = typeof value === 'number' ? String(value) : typeof value === 'string' ? value : null
+  const shown = text !== null && NUMERIC.test(text) ? <CountUpText value={text} /> : value
   return (
     <div className="min-w-0">
       <dt className="text-[12px] text-ink/50">{label}</dt>
@@ -91,7 +129,7 @@ export function Stat({
             tone === 'live' ? 'text-teal' : tone === 'alert' ? 'text-[#9E4A44]' : 'text-ink'
           )}
         >
-          {value}
+          {shown}
         </span>
         {unit && <span className="text-[13px] text-ink/45">{unit}</span>}
       </dd>
@@ -187,7 +225,7 @@ const STATUS: Record<SessionStatus, { label: string; cls: string; live?: boolean
   CREATED: { label: '待开始', cls: 'text-ink/55' },
   FINISHED: { label: '已结束', cls: 'text-ink/45' },
   CANCELLED: { label: '已取消', cls: 'text-ink/45' },
-  ERROR: { label: '异常', cls: 'text-[#9E4A44]' }
+  ERROR: { label: '异常', cls: 'text-err' }
 }
 
 export function StatusText({ status }: { status?: SessionStatus | null }) {
@@ -275,12 +313,49 @@ export function PageSkeleton({ stats = true, chart = true, rows = 5 }: { stats?:
 }
 
 // ---------------------------------------------------------------- states
-export function EmptyState({ title, hint, action }: { title: string; hint?: React.ReactNode; action?: React.ReactNode }) {
+const ART = {
+  // an empty office chair with the patch resting on the seat
+  session: (
+    <svg viewBox="0 0 120 96" fill="none" stroke="#50B9AF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
+      <path d="M34 14h40a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4Z" />
+      <path d="M28 56h52a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H28a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3Z" />
+      <path d="M54 64v12M34 76h40M54 76l-20 14M54 76l20 14M54 76v14" />
+      <rect x="44" y="35" width="28" height="9" rx="3" fill="#FBFAF7" stroke="#A6DB50" />
+      <path d="M48 39.5h.01M52 39.5h.01M56 39.5h.01M60 39.5h.01M64 39.5h.01M68 39.5h.01" stroke="#2F7F78" strokeWidth="2" />
+      <path d="M8 90h104" stroke="#E8E4DB" />
+    </svg>
+  ),
+  // an unplugged patch with a loose cable
+  device: (
+    <svg viewBox="0 0 120 96" fill="none" stroke="#50B9AF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
+      <rect x="22" y="30" width="56" height="22" rx="6" fill="#FBFAF7" stroke="#A6DB50" />
+      <path d="M32 38h.01M40 38h.01M48 38h.01M56 38h.01M64 38h.01M72 38h.01M32 45h.01M40 45h.01M48 45h.01M56 45h.01M64 45h.01M72 45h.01" stroke="#2F7F78" strokeWidth="2" />
+      <path d="M78 41h8c6 0 8 6 8 10s-4 10-10 10-10 6-10 12" />
+      <path d="M100 30l6-6M104 36h6M98 26v-6" stroke="#B8625C" />
+      <path d="M8 90h104" stroke="#E8E4DB" />
+    </svg>
+  ),
+  // a flat line waiting to become a curve
+  data: (
+    <svg viewBox="0 0 120 96" fill="none" stroke="#50B9AF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
+      <path d="M16 70V22M16 70h88" stroke="#E8E4DB" />
+      <path d="M22 62h22l6-10 6 10h10" />
+      <path d="M66 62h30" strokeDasharray="3 4" />
+      <circle cx="96" cy="62" r="3" fill="#FBFAF7" />
+      <path d="M8 90h104" stroke="#E8E4DB" />
+    </svg>
+  )
+} as const
+
+export function EmptyState({ title, hint, action, art }: { title: string; hint?: React.ReactNode; action?: React.ReactNode; art?: keyof typeof ART }) {
   return (
-    <div className="py-10">
-      <p className="text-[15px] text-ink">{title}</p>
-      {hint && <p className="mt-1.5 max-w-[460px] text-[13px] leading-relaxed text-ink/50">{hint}</p>}
-      {action && <div className="mt-5">{action}</div>}
+    <div className={clsx('py-10', art && 'flex flex-col items-start gap-5 md:flex-row md:items-center md:gap-10')}>
+      {art && <div className="shrink-0">{ART[art]}</div>}
+      <div>
+        <p className="text-[15px] text-ink">{title}</p>
+        {hint && <p className="mt-1.5 max-w-[460px] text-[13px] leading-relaxed text-ink/50">{hint}</p>}
+        {action && <div className="mt-5">{action}</div>}
+      </div>
     </div>
   )
 }
@@ -296,7 +371,7 @@ export function LoadingState({ text = '加载中…' }: { text?: string }) {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <p role="alert" className="flex flex-wrap items-center gap-3 py-2 text-[13px] text-[#9E4A44]">
+    <p role="alert" className="flex flex-wrap items-center gap-3 py-2 text-[13px] text-err">
       <span>{message}</span>
       {onRetry && (
         <button type="button" onClick={onRetry} className="text-ink/55 underline-offset-4 hover:text-ink hover:underline">

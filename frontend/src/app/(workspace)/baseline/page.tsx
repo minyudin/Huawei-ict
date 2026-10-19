@@ -127,7 +127,7 @@ export default function BaselinePage() {
         {baseline.loading && !b && <SkeletonStats />}
         {baseline.error && !b && <ErrorState message={baseline.error.message} onRetry={baseline.reload} />}
         {!baseline.loading && !baseline.error && !b && (
-          <EmptyState title="还没有建立个人基线" hint="在下方勾选几次状态正常、已经结束的会话，用它们建立基线。" />
+          <EmptyState art="data" title="还没有建立个人基线" hint="在下方勾选几次状态正常、已经结束的会话，用它们建立基线。" />
         )}
         {b && (
           <>
@@ -231,7 +231,7 @@ export default function BaselinePage() {
               {building && <Spinner className="h-3.5 w-3.5" />}
               {picked.length ? `用 ${picked.length} 次会话建立基线` : '建立基线'}
             </Button>
-            {buildMsg && <span className={clsx('text-[13px]', buildMsg.ok ? 'text-ink/60' : 'text-[#9E4A44]')}>{buildMsg.text}</span>}
+            {buildMsg && <span className={clsx('text-[13px]', buildMsg.ok ? 'text-ink/60' : 'text-err')}>{buildMsg.text}</span>}
           </div>
         )}
       </Section>

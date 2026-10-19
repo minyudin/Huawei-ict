@@ -187,7 +187,7 @@ function ExportActions({ id }: { id: string }) {
           打印 / PDF
         </Button>
       </div>
-      {err && <p className="text-[12px] text-[#9E4A44]">{err}</p>}
+      {err && <p className="text-[12px] text-err">{err}</p>}
       {note && <p className="max-w-[360px] text-[12px] text-ink/45 md:text-right">{note}</p>}
     </div>
   )
@@ -226,7 +226,7 @@ function EffectRow({ iv }: { iv: Intervention }) {
             疲劳概率 <span className="text-ink">{pct(b?.fatigueProbability, 0)} → {pct(a?.fatigueProbability, 0)}</span>
           </span>
           <span
-            className={clsx('basis-full text-[12px] md:text-right', few ? 'text-[#9E4A44]/80' : 'text-ink/40')}
+            className={clsx('basis-full text-[12px] md:text-right', few ? 'text-err/80' : 'text-ink/40')}
             title="干预前取开始前 60 秒内的有效窗口；干预后取完成后 60 秒内的有效窗口"
           >
             样本：干预前 {bw} 个窗口 · 干预后 {aw} 个窗口

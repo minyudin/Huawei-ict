@@ -66,11 +66,11 @@ const SERVICE_LABEL: Record<string, string> = {
 }
 
 function stateOf(v: unknown, failed: boolean): { label: string; dot: string; text: string; live?: boolean } {
-  if (failed) return { label: '无法获取', dot: 'bg-[#B8625C]', text: 'text-[#9E4A44]' }
+  if (failed) return { label: '无法获取', dot: 'bg-err', text: 'text-err' }
   const s = String(v ?? 'UNKNOWN').toUpperCase() as ServiceState
   if (s === 'UP') return { label: '正常', dot: 'bg-teal', text: 'text-teal', live: true }
   if (s === 'DEGRADED') return { label: '降级', dot: 'bg-[#2F7F78]', text: 'text-[#2F7F78]' }
-  if (s === 'DOWN') return { label: '停止', dot: 'bg-[#B8625C]', text: 'text-[#9E4A44]' }
+  if (s === 'DOWN') return { label: '停止', dot: 'bg-err', text: 'text-err' }
   return { label: '未知', dot: 'bg-ink/30', text: 'text-ink/45' }
 }
 

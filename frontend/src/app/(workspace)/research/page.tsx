@@ -48,7 +48,7 @@ const SMALL_INPUT = clsx(INPUT_CLS.replace('w-full ', ''), 'h-8 text-[13px]')
 
 function NoteText({ note }: { note: Note }) {
   if (!note) return null
-  return <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</p>
+  return <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</p>
 }
 
 function FormActions({ busy, onCancel, label = '保存' }: { busy?: boolean; onCancel: () => void; label?: string }) {
@@ -70,7 +70,7 @@ function RowAction({ onClick, danger, children }: { onClick: () => void; danger?
     <button
       type="button"
       onClick={onClick}
-      className={clsx('text-[13px] transition-colors', danger ? 'text-ink/45 hover:text-[#9E4A44]' : 'text-ink/55 hover:text-ink')}
+      className={clsx('text-[13px] transition-colors', danger ? 'text-ink/45 hover:text-err' : 'text-ink/55 hover:text-ink')}
     >
       {children}
     </button>

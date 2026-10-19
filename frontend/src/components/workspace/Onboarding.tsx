@@ -121,7 +121,7 @@ export default function Onboarding() {
           <input type="checkbox" className="h-3.5 w-3.5 accent-[#50B9AF]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           我已阅读并同意以上内容
         </label>
-        {err && <p className="mt-3 text-[13px] text-[#9E4A44]">{err}</p>}
+        {err && <p className="mt-3 text-[13px] text-err">{err}</p>}
         <div className="mt-7 flex items-center justify-between gap-3">
           <button type="button" onClick={() => void logout()} className="text-[13px] text-ink/45 transition-colors hover:text-ink">
             不同意，退出登录

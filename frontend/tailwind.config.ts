@@ -27,6 +27,11 @@ const config: Config = {
         line: 'rgba(255,255,255,0.08)',
         // the one hairline used for every divider in the workspace
         rule: '#E8E4DB',
+        // workspace semantic colours: risk data stays coral; errors / destructive actions are a distinct clay orange
+        risk: '#B8625C',
+        'risk-ink': '#9E4A44',
+        err: '#B5562B',
+        'err-soft': '#F6E7DF',
         dim: '#7d8b90',
         soft: '#b9c6c9'
       },

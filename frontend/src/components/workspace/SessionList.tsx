@@ -179,7 +179,7 @@ function liveState(s: SessionDetail, deviceOnline: (id?: string | number) => boo
   return null
 }
 
-const LIVE_TEXT = { live: 'text-teal', warn: 'text-[#9E4A44]', muted: 'text-ink/50' } as const
+const LIVE_TEXT = { live: 'text-teal', warn: 'text-err', muted: 'text-ink/50' } as const
 
 function Row({
   s,
@@ -220,12 +220,16 @@ function Row({
           active ? 'bg-[#ECE9E2]' : 'hover:bg-[#EFECE6]'
         )}
       >
-        {active && <span aria-hidden className="absolute inset-y-[11px] left-0 w-[2px] rounded-full bg-teal" />}
+        {lv && typeof s.latestRiskScore === 'number' ? (
+          <span aria-hidden title={`风险 ${Math.round(s.latestRiskScore)}`} className={clsx('absolute inset-y-[9px] left-0 w-[2px] rounded-full', RISK_DOT[lv])} />
+        ) : (
+          active && <span aria-hidden className="absolute inset-y-[11px] left-0 w-[2px] rounded-full bg-teal" />
+        )}
         <span
           aria-hidden
           className={clsx(
             'mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full',
-            state?.tone === 'warn' ? 'bg-[#B8625C]' : running ? 'animate-pulse-dot bg-teal' : s.status === 'PAUSED' ? 'bg-ink/40' : 'bg-ink/20'
+            state?.tone === 'warn' ? 'bg-err' : running ? 'animate-pulse-dot bg-teal' : s.status === 'PAUSED' ? 'bg-ink/40' : 'bg-ink/20'
           )}
         />
         <span className="min-w-0 flex-1">
@@ -386,7 +390,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
         )}
       </div>
       {filtering && !sessions.length && <p className="px-3 py-1 text-[12px] text-ink/40">没有匹配的会话</p>}
-      {err && <p className="px-3 text-[12px] text-[#9E4A44]">{err}</p>}
+      {err && <p className="px-3 text-[12px] text-err">{err}</p>}
       {running.length > 0 && (
         <div>
           <p className="px-3 pb-1 text-[11px] text-ink/40">进行中</p>

@@ -156,7 +156,7 @@ function DeviceMode() {
   if (list.error && !list.data) return <ErrorState message={list.error.message} onRetry={list.reload} />
   if (!list.data) return <SkeletonList rows={2} title />
   if (!devices.length)
-    return <EmptyState title="还没有设备" hint="先在「设备」中注册贴片，保存好一次性设备密钥，再写入固件。" action={<ButtonLink href="/devices">去注册设备</ButtonLink>} />
+    return <EmptyState art="device" title="还没有设备" hint="先在「设备」中注册贴片，保存好一次性设备密钥，再写入固件。" action={<ButtonLink href="/devices">去注册设备</ButtonLink>} />
 
   return (
     <div className="space-y-12">
@@ -209,7 +209,7 @@ function DeviceMode() {
             {busy && <Spinner className="h-3.5 w-3.5" />}
             {busy ? '正在创建会话…' : '开始监测'}
           </Button>
-          {err && <span className="text-[13px] text-[#9E4A44]">{err}</span>}
+          {err && <span className="text-[13px] text-err">{err}</span>}
         </div>
       </Section>
 
@@ -325,7 +325,7 @@ function CsvMode() {
           </Button>
         </div>
         {busy && <Steps steps={CSV_STEPS} at={step} />}
-        {err && <p className="mt-3 text-[13px] text-[#9E4A44]">{err}</p>}
+        {err && <p className="mt-3 text-[13px] text-err">{err}</p>}
       </Section>
     </div>
   )
@@ -346,7 +346,7 @@ function SimMode() {
           {busy && <Spinner className="h-3.5 w-3.5" />}
           {busy ? `${QUICK_STEPS[quickStep]}…` : '开始仿真'}
         </Button>
-        {quickError && <span className="text-[13px] text-[#9E4A44]">{quickError}</span>}
+        {quickError && <span className="text-[13px] text-err">{quickError}</span>}
       </div>
     </Section>
   )

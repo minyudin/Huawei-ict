@@ -6,6 +6,7 @@
 // alerts (dot) and interventions (ring) happened. Width follows the container, so text never stretches.
 // =============================================================================
 import { useEffect, useId, useRef, useState } from 'react'
+import { CHART } from './chart'
 
 export interface RiskPoint {
   x: number
@@ -86,19 +87,19 @@ export default function RiskChart({
             <line key={v} x1={PAD.l} x2={PAD.l + plotW} y1={yOf(v)} y2={yOf(v)} stroke="#141414" strokeOpacity="0.14" strokeDasharray="3 4" />
           ))}
           {[0, 30, 60, 100].map((v) => (
-            <text key={v} x={PAD.l - 8} y={yOf(v)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill="#141414" fillOpacity="0.38">
+            <text key={v} x={PAD.l - 8} y={yOf(v)} textAnchor="end" dominantBaseline="middle" fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
               {v}
             </text>
           ))}
 
           {visibleMarkers.map((m, i) => (
-            <line key={`g${i}`} x1={xOf(m.x)} x2={xOf(m.x)} y1={PAD.t} y2={yOf(0)} stroke="#141414" strokeOpacity="0.08" />
+            <line key={`g${i}`} x1={xOf(m.x)} x2={xOf(m.x)} y1={PAD.t} y2={yOf(0)} stroke={CHART.grid} strokeOpacity={CHART.gridOpacity} />
           ))}
 
           {n > 1 && (
             <>
-              <path d={area} fill={`url(#${gid})`} />
-              <path d={line} fill="none" stroke="#50B9AF" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={area} fill={`url(#${gid})`} className="mg-fade-up-late" />
+              <path d={line} pathLength={1} className="mg-draw" fill="none" stroke={CHART.line} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
             </>
           )}
 
@@ -120,10 +121,10 @@ export default function RiskChart({
             <circle cx={xOf(lastP.x)} cy={yOf(lastP.y)} r="4.5" fill="#FFFFFF" stroke={lastP.y >= 60 ? '#B8625C' : '#50B9AF'} strokeWidth="2" />
           )}
 
-          <text x={PAD.l} y={height - 6} fontSize="11" fill="#141414" fillOpacity="0.38">
+          <text x={PAD.l} y={height - 6} fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
             {labels[0]}
           </text>
-          <text x={PAD.l + plotW} y={height - 6} textAnchor="end" fontSize="11" fill="#141414" fillOpacity="0.38">
+          <text x={PAD.l + plotW} y={height - 6} textAnchor="end" fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
             {labels[1]}
           </text>
           {n === 0 && (

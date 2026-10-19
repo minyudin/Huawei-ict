@@ -164,7 +164,7 @@ export default function LeftRail({
           <span className={clsx(folded && 'lg:hidden')}>{busy ? `${QUICK_STEPS[quickStep]}…` : '开始监测'}</span>
         </button>
         {folded && <Tip>{busy ? `${QUICK_STEPS[quickStep]}…` : '开始监测'}</Tip>}
-        {quickError && <p className="mt-2 px-1 text-[12px] leading-snug text-[#9E4A44]">{quickError}</p>}
+        {quickError && <p className="mt-2 px-1 text-[12px] leading-snug text-err">{quickError}</p>}
       </div>
 
       <nav className={clsx('mt-5 flex-1 space-y-6 overflow-y-auto px-2 pb-6', folded && 'lg:overflow-visible')}>

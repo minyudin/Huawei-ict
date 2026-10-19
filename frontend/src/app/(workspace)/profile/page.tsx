@@ -22,7 +22,7 @@ function SaveRow({ onSave, busy, disabled, note }: { onSave: () => void; busy: b
       <Button onClick={onSave} disabled={busy || disabled}>
         {busy && <Spinner className="h-3.5 w-3.5" />}保存
       </Button>
-      {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</span>}
+      {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</span>}
     </div>
   )
 }
@@ -77,7 +77,7 @@ function DemoReset() {
           {busy && <Spinner className="h-3.5 w-3.5" />}一键重置
         </Button>
       </div>
-      {note && <p className={clsx('mt-4 text-[13px]', note.ok ? 'text-ink/70' : 'text-[#9E4A44]')}>{note.text}</p>}
+      {note && <p className={clsx('mt-4 text-[13px]', note.ok ? 'text-ink/70' : 'text-err')}>{note.text}</p>}
     </div>
   )
 }
@@ -135,7 +135,7 @@ function Security({ admin }: { admin: boolean }) {
         <Button onClick={() => void change()} disabled={busy !== null || !pw.old || !pw.next || !pw.again}>
           {busy === 'pw' && <Spinner className="h-3.5 w-3.5" />}修改密码
         </Button>
-        {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-[#9E4A44]')}>{note.text}</span>}
+        {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</span>}
       </div>
 
       {admin && (
@@ -151,7 +151,7 @@ function Security({ admin }: { admin: boolean }) {
             </Button>
           </div>
           {reset && (
-            <p className={clsx('mt-4 text-[13px]', reset.ok ? 'text-ink/70' : 'text-[#9E4A44]')}>
+            <p className={clsx('mt-4 text-[13px]', reset.ok ? 'text-ink/70' : 'text-err')}>
               {reset.text}
               {reset.temp && <code className="ml-2 select-all rounded-md bg-[#F0EEE7] px-2 py-1 font-mono text-[13px] text-ink">{reset.temp}</code>}
             </p>

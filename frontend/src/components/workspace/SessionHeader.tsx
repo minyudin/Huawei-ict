@@ -8,7 +8,8 @@ import clsx from 'clsx'
 import { api, errMsg } from '@/lib/api'
 import { useCurrentSession } from '@/context/SessionContext'
 import { duration } from '@/lib/format'
-import { Button, ErrorState, PageHeading, StatusText } from './ui'
+import { Button, ErrorState, PageHeading, StatusText, riskLevelOf } from './ui'
+import BodyFigure from './BodyFigure'
 import { sessionName, shortId, timeOf, useWorkspace } from './context'
 
 const SOURCE_LABEL: Record<string, string> = { SIMULATION: '仿真', DEVICE: '设备采集', FILE_IMPORT: '文件导入', REPLAY: '回放' }
@@ -73,10 +74,15 @@ export default function SessionHeader({ id }: { id: string }) {
     <>
       <PageHeading
         title={
-          <>
+          <span className="flex items-center gap-3">
+            {session && (
+              <BodyFigure level={riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore)} live={session.status === 'RUNNING'} className="!h-11 !w-auto shrink-0" />
+            )}
+            <span>
             {session ? sessionName(session) : '监测会话'}
             <span className="ml-3 text-[19px] font-normal tabular-nums text-ink/35">{shortId(id)}</span>
-          </>
+            </span>
+          </span>
         }
         subtitle={
           session

@@ -5,14 +5,9 @@ import { api } from '@/lib/api'
 import { useApi } from '@/hooks/useApi'
 import { clock } from '@/components/workspace/context'
 import { INPUT_CLS } from '@/components/workspace/ui'
+import { RAMP } from './chart'
 
-const STOPS: [number, number, number][] = [
-  [251, 250, 247],
-  [214, 236, 231],
-  [124, 199, 188],
-  [47, 143, 134],
-  [29, 78, 74]
-]
+const STOPS = RAMP
 const F_TICKS = [50, 100, 200, 300, 400]
 const H = 240
 
@@ -76,7 +71,7 @@ export default function Spectrogram({ sessionId, poll }: { sessionId: string; po
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <p className="text-[13px] text-ink/60">
           {hover === null ? '最新' : '悬停处'} {clock(d.times[h])} · MDF{' '}
-          <span className="font-medium text-[#B8625C]">{d.mdf[h]?.toFixed(0)} Hz</span> · MNF {d.mnf[h]?.toFixed(0)} Hz
+          <span className="font-medium text-ink">{d.mdf[h]?.toFixed(0)} Hz</span> · MNF {d.mnf[h]?.toFixed(0)} Hz
           <span className="ml-3 text-ink/40">
             前 1/6 平均 MDF {first.toFixed(0)} Hz → 后 1/6 {last.toFixed(0)} Hz
           </span>
@@ -112,7 +107,7 @@ export default function Spectrogram({ sessionId, poll }: { sessionId: string; po
             {F_TICKS.map((f) => (
               <line key={f} x1={0} x2={100} y1={y(f)} y2={y(f)} stroke="#fff" strokeOpacity={0.35} strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
             ))}
-            <polyline points={line} fill="none" stroke="#D9775F" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            <polyline points={line} fill="none" stroke="#1D4E4A" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={100} stroke="#1D4E4A" strokeOpacity={0.5} strokeWidth={1} vectorEffect="non-scaling-stroke" />}
           </svg>
           <span className="absolute left-2 top-1.5 text-[11px] text-ink/45">Hz</span>
@@ -136,7 +131,7 @@ export default function Spectrogram({ sessionId, poll }: { sessionId: string; po
           能量低 → 高
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-0.5 w-6 bg-[#D9775F]" />
+          <span className="h-0.5 w-6 bg-[#1D4E4A]" />
           MDF 中值频率
         </span>
         {d.sourceType === 'SIMULATION' && <span className="text-ink/40">仿真数据</span>}

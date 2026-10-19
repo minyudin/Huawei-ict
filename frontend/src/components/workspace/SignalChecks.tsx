@@ -83,7 +83,7 @@ export default function SignalChecks({ quality }: { quality: SignalQuality | nul
             <li key={c.key} className="grid grid-cols-[22px_88px_1fr_auto] items-start gap-3 py-2.5 text-[13px]">
               <span className={clsx('mt-[1px]', bad ? 'text-[#B8625C]' : 'text-teal')}>{c.icon}</span>
               <span className="text-ink">{c.name}</span>
-              <span className={clsx('leading-[1.6]', bad ? 'text-[#9E4A44]' : 'text-ink/40')}>{!quality ? '等待信号' : bad ? c.fix : '正常'}</span>
+              <span className={clsx('leading-[1.6]', bad ? 'text-err' : 'text-ink/40')}>{!quality ? '等待信号' : bad ? c.fix : '正常'}</span>
               <span className="tabular-nums text-[12px] text-ink/45">{quality && c.value ? c.value(quality) : ''}</span>
             </li>
           )

@@ -73,7 +73,7 @@ export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: st
 
   return (
     <div>
-      {err && <p className="pb-3 text-[13px] text-[#9E4A44]">{err}</p>}
+      {err && <p className="pb-3 text-[13px] text-err">{err}</p>}
       <ul className="divide-y divide-rule border-y border-rule">
         {rows.map((r) => {
           if (r.kind === 'alert') {

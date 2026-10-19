@@ -2,6 +2,7 @@
 // Generic trend line drawn straight on the surface: fixed y range, dashed thresholds, teal line + soft area,
 // labelled start / end on the x axis. Width follows the container, so text never stretches.
 import { useEffect, useId, useRef, useState } from 'react'
+import { CHART } from './chart'
 
 export interface TrendPoint {
   x: number
@@ -62,27 +63,27 @@ export default function TrendChart({
               <stop offset="100%" stopColor="#50B9AF" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <line x1={PAD.l} x2={PAD.l + plotW} y1={yOf(0)} y2={yOf(0)} stroke="#141414" strokeOpacity="0.1" />
+          <line x1={PAD.l} x2={PAD.l + plotW} y1={yOf(0)} y2={yOf(0)} stroke={CHART.grid} strokeOpacity={CHART.gridOpacity} />
           {thresholds.map((v) => (
             <line key={v} x1={PAD.l} x2={PAD.l + plotW} y1={yOf(v)} y2={yOf(v)} stroke="#141414" strokeOpacity="0.16" strokeDasharray="3 4" />
           ))}
           {ticks.map((v) => (
-            <text key={v} x={PAD.l - 8} y={yOf(v)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill="#141414" fillOpacity="0.38">
+            <text key={v} x={PAD.l - 8} y={yOf(v)} textAnchor="end" dominantBaseline="middle" fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
               {yFormat(v)}
             </text>
           ))}
           {n > 1 && (
             <>
-              <path d={area} fill={`url(#${gid})`} />
-              <path d={line} fill="none" stroke="#50B9AF" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={area} fill={`url(#${gid})`} className="mg-fade-up-late" />
+              <path d={line} pathLength={1} className="mg-draw" fill="none" stroke={CHART.line} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
             </>
           )}
           {n > 0 && xLabel && (
             <>
-              <text x={PAD.l} y={height - 5} fontSize="11" fill="#141414" fillOpacity="0.38">
+              <text x={PAD.l} y={height - 5} fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
                 {xLabel(x0)}
               </text>
-              <text x={PAD.l + plotW} y={height - 5} textAnchor="end" fontSize="11" fill="#141414" fillOpacity="0.38">
+              <text x={PAD.l + plotW} y={height - 5} textAnchor="end" fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
                 {xLabel(x1)}
               </text>
             </>

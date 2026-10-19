@@ -163,7 +163,7 @@ function SessionsView() {
       {err && <ErrorState message={err} />}
       {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
       {list.loading && !list.data && <SkeletonList rows={6} />}
-      {list.data && recs.length === 0 && <EmptyState title="没有符合条件的会话" hint="换一个筛选条件，或者在左侧开始一次监测。" />}
+      {list.data && recs.length === 0 && <EmptyState art="session" title="没有符合条件的会话" hint="换一个筛选条件，或者在左侧开始一次监测。" />}
 
       {recs.length > 0 && (
         <div className="overflow-x-auto">
@@ -207,9 +207,9 @@ function SessionsView() {
                   <td className="whitespace-nowrap py-3 pr-4">
                     <StatusText status={s.status} />
                   </td>
-                  <td className="whitespace-nowrap py-3 pr-4 tabular-nums text-ink/60">{dateTimeShort(s.startTime || s.createdAt)}</td>
-                  <td className="py-3 pr-4 text-right tabular-nums text-ink/70">{duration(s.durationSeconds)}</td>
-                  <td className="py-3 pr-4 text-right tabular-nums text-ink/70">{pct(s.latestFatigueProbability, 0)}</td>
+                  <td className="whitespace-nowrap py-3 pr-4 tabular-nums text-ink/50">{dateTimeShort(s.startTime || s.createdAt)}</td>
+                  <td className="py-3 pr-4 text-right tabular-nums text-ink">{duration(s.durationSeconds)}</td>
+                  <td className="py-3 pr-4 text-right tabular-nums text-ink">{pct(s.latestFatigueProbability, 0)}</td>
                   <td className="whitespace-nowrap py-3 pr-4">
                     <RiskText score={s.latestRiskScore} />
                   </td>
@@ -265,7 +265,7 @@ function SessionsView() {
                           e.stopPropagation()
                           void remove(s)
                         }}
-                        className="text-ink/45 transition-colors hover:text-[#9E4A44]"
+                        className="text-ink/45 transition-colors hover:text-err"
                       >
                         删除
                       </button>

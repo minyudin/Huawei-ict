@@ -60,3 +60,17 @@ html.lenis, html.lenis body { height: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+/* One focus ring for the whole workspace (keyboard only). */
+[data-workspace] :focus { outline: none; }
+[data-workspace] :focus-visible { outline: 2px solid #50B9AF; outline-offset: 2px; border-radius: 2px; }
+[data-workspace] input:focus-visible, [data-workspace] select:focus-visible, [data-workspace] textarea:focus-visible { outline-offset: 0; }
+
+/* Motion with meaning: charts draw in, waveforms are revealed, session views cross-fade. */
+@keyframes mg-draw { to { stroke-dashoffset: 0; } }
+@keyframes mg-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mg-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.mg-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mg-draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.mg-fade-up { animation: mg-fade-up 0.32s ease-out both; }
+.mg-fade-up-late { animation: mg-fade-up 0.5s ease-out 0.5s both; }
+.mg-reveal { animation: mg-reveal 0.7s cubic-bezier(0.4, 0, 0.2, 1) both; }
