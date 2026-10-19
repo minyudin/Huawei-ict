@@ -33,6 +33,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession, useLive } from '@/context/SessionContext'
 import { useRouteReady } from '@/context/RouteTransitionContext'
 import { DISCLAIMER, RISK_FACTOR_TEXT, pct } from '@/lib/format'
+import { Term } from '@/components/workspace/ui'
 import { ButtonLink, ErrorState, RISK_DOT, riskLevelOf } from '@/components/workspace/ui'
 import { clock, sessionHref, sessionName, shortId, timeOf } from '@/components/workspace/context'
 import OverviewFigure from '@/components/workspace/OverviewFigure'
@@ -645,7 +646,7 @@ export default function HomePage() {
           <div className="pointer-events-none absolute right-8 top-7 text-right">
             <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-ink/45">
               {isLive && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#A6DB50]" />}
-              {isLive ? 'LIVE' : 'IDLE'}
+              {isLive ? '实时 LIVE' : '未在采集'}
             </p>
             <p className="mt-1 text-[26px] font-extralight tabular-nums tracking-tight text-ink">{isNum(elapsed) ? clock(elapsed) : '—'}</p>
           </div>
@@ -654,7 +655,7 @@ export default function HomePage() {
             L4–L5 · 12 CH · {target?.samplingRate ?? '—'} Hz
           </p>
           <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-ink/45">
-            SQI <span className="text-ink">{num(sqi?.sqi, 0)}</span>
+            信号质量 SQI <span className="text-ink">{num(sqi?.sqi, 0)}</span>
           </p>
         </div>
 
@@ -675,7 +676,7 @@ export default function HomePage() {
               {factors.map((f) => (
                 <li key={f.name} className="text-[12px]">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-ink/65">{RISK_FACTOR_TEXT[f.name] ?? f.name}</span>
+                    <Term className="truncate text-ink/65" text={RISK_FACTOR_TEXT[f.name] ?? f.name} />
                     {f.name === 'BASELINE_DEVIATION' && !f.weight ? <span className="shrink-0 text-ink/40">{target?.status === 'RUNNING' ? '基线校准中' : '未建立基线'}</span> : <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>}
                   </div>
                   <div className="mt-1.5">

@@ -11,7 +11,7 @@
 import { useState } from 'react'
 import clsx from 'clsx'
 import LumbarFigure from '@/components/workspace/LumbarFigure'
-import { riskLevelOf } from '@/components/workspace/ui'
+import { SkeletonChart, SkeletonLine, SkeletonList, SkeletonStats, riskLevelOf } from '@/components/workspace/ui'
 import { api, asList, errMsg } from '@/lib/api'
 import type { BaselineChangeKey, BaselineComparison, FatigueStage, FatigueTimelinePoint, Intervention, RiskEvent, SessionReport } from '@/lib/types'
 import { useApi } from '@/hooks/useApi'
@@ -311,7 +311,15 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
   const completed = interventions.filter((iv) => String(iv.status) === 'COMPLETED')
 
   if (report.error && !r) return <ErrorState message={report.error.message} onRetry={report.reload} />
-  if (!r) return <LoadingState text="正在生成报告…" />
+  if (!r)
+    return (
+      <div className="space-y-14">
+        <SkeletonLine w="w-3/4" h="h-7" />
+        <SkeletonStats cols={5} />
+        <SkeletonChart height={160} />
+        <SkeletonList rows={6} title />
+      </div>
+    )
 
   return (
     <div className="space-y-14">
@@ -320,7 +328,7 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
         <div className="flex items-start gap-6">
           <LumbarFigure level={riskLevelOf(null, r.maxRisk ?? null)} className="hidden w-[88px] shrink-0 sm:block print:block" />
           <div className="max-w-[640px]">
-          <p className="text-[22px] leading-[1.6] text-ink">{headline(r)}</p>
+          <p className="text-[26px] leading-[1.45] text-ink">{headline(r)}</p>
           <p className="mt-2 text-[13px] text-ink/45">
             {r.startTime ? new Date(r.startTime).toLocaleString('zh-CN', { hour12: false }) : '—'}
             {r.endTime ? ` 至 ${timeOf(r.endTime)}` : ongoing ? ' · 仍在进行，报告会随监测更新' : ''}

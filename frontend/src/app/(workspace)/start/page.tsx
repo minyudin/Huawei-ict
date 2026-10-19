@@ -15,7 +15,7 @@ import { useCurrentSession } from '@/context/SessionContext'
 import { PATCH_CHANNELS } from '@/lib/channels'
 import { dateTime } from '@/lib/format'
 import type { ChannelType, Device, Subject } from '@/lib/types'
-import { Button, ButtonLink, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner, TextTabs } from '@/components/workspace/ui'
+import { Button, ButtonLink, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, SkeletonList, Spinner, TextTabs } from '@/components/workspace/ui'
 import { QUICK_STEPS, shortId, useWorkspace } from '@/components/workspace/context'
 
 type Mode = 'device' | 'csv' | 'sim'
@@ -154,7 +154,7 @@ function DeviceMode() {
   }
 
   if (list.error && !list.data) return <ErrorState message={list.error.message} onRetry={list.reload} />
-  if (!list.data) return <LoadingState text="正在读取设备…" />
+  if (!list.data) return <SkeletonList rows={2} title />
   if (!devices.length)
     return <EmptyState title="还没有设备" hint="先在「设备」中注册贴片，保存好一次性设备密钥，再写入固件。" action={<ButtonLink href="/devices">去注册设备</ButtonLink>} />
 
@@ -214,11 +214,16 @@ function DeviceMode() {
       </Section>
 
       {device && (
-        <Section title="固件配置" meta="写入贴片（ESP32）的参数，见仓库 firmware/esp32-wifi">
-          <dl className="grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-[13px] sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-x-6 [&_dd]:break-words">
+        <details data-reveal className="group">
+          <summary className="flex cursor-pointer list-none items-baseline gap-3 text-[13px] text-ink/45 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+            <span className="inline-block transition-transform group-open:rotate-90">›</span>
+            <span>开发者信息</span>
+            <span className="text-[12px] text-ink/35">写入贴片（ESP32）固件的参数，普通使用不需要</span>
+          </summary>
+          <dl className="mt-4 grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-2.5 pl-5 text-[13px] sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-x-6 [&_dd]:break-words">
             <dt className="text-ink/45">API 地址</dt>
             <dd className="break-all tabular-nums text-ink">{apiOrigin()}</dd>
-            <dt className="text-ink/45">deviceId</dt>
+            <dt className="text-ink/45">设备 ID</dt>
             <dd className="break-all tabular-nums text-ink">{device.deviceId}</dd>
             <dt className="text-ink/45">设备密钥</dt>
             <dd className="text-ink/65">注册时显示一次（请求头 X-Device-Secret）</dd>
@@ -226,8 +231,10 @@ function DeviceMode() {
             <dd className="text-ink/65">每 5 s POST /devices/{device.deviceId}/heartbeat，返回 currentSessionId</dd>
             <dt className="text-ink/45">数据</dt>
             <dd className="text-ink/65">每 250 ms POST /emg/chunks，CH1–CH12 各 250 点，单位 mV</dd>
+            <dt className="text-ink/45">源码</dt>
+            <dd className="text-ink/65">仓库 firmware/esp32-wifi</dd>
           </dl>
-        </Section>
+        </details>
       )}
     </div>
   )

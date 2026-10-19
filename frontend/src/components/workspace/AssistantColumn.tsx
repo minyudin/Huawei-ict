@@ -94,7 +94,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
         {msgs.length === 0 ? (
           <div className="pt-10">
-            <p className="text-[18px] font-medium text-ink">有什么想了解的？</p>
+            <p className="text-[19px] font-medium text-ink">有什么想了解的？</p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-ink/50">
               {sessionId ? '提问会自动附带这次会话的监测数据。' : '关于久坐、腰部肌肉疲劳和 MyoGuard 的使用，都可以问。'}
             </p>

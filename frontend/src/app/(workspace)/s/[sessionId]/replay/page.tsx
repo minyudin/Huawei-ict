@@ -18,7 +18,7 @@ import type { FatigueStage, FatigueTimelinePoint, Intervention, Replay, RiskEven
 import { useApi } from '@/hooks/useApi'
 import { useCurrentSession, useLive } from '@/context/SessionContext'
 import { pct } from '@/lib/format'
-import { ErrorState, LoadingState, RISK_DOT, RiskText, Section, Spinner, Stat, Stats, riskLevelOf } from '@/components/workspace/ui'
+import { ErrorState, LoadingState, RISK_DOT, RiskText, Section, SkeletonChart, SkeletonStats, Spinner, Stat, Stats, riskLevelOf } from '@/components/workspace/ui'
 import LiveWaveform from '@/components/workspace/LiveWaveform'
 import RiskChart, { type RiskMarker } from '@/components/workspace/RiskChart'
 import { buildMarkers } from '@/components/workspace/marks'
@@ -241,7 +241,13 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
     if (active) void run('speed', () => api.replays.speed(replay!.replayId, s), { speed: s })
   }
 
-  if (!session) return <LoadingState text="正在打开会话…" />
+  if (!session)
+    return (
+      <div className="space-y-14">
+        <SkeletonStats />
+        <SkeletonChart height={340} />
+      </div>
+    )
 
   if (session.status === 'RUNNING' || session.status === 'PAUSED' || session.status === 'CREATED') {
     return (
@@ -264,7 +270,7 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
       <section data-reveal>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <p className="tabular-nums">
-            <span className="text-[34px] leading-none text-ink">{clock(pos)}</span>
+            <span className="text-[30px] leading-none text-ink">{clock(pos)}</span>
             <span className="ml-2 text-[15px] text-ink/40">/ {clock(total)}</span>
           </p>
           <div className="flex items-center gap-4 text-[13px]" role="group" aria-label="回放速度">

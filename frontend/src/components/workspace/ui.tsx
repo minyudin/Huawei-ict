@@ -3,6 +3,8 @@
 // Workspace UI kit — no cards. One warm-white surface; hierarchy comes from type (HarmonyOS Sans SC), spacing
 // and hairlines, the way Devin / DS Harness are built. Teal is reserved for actions, the current item and live
 // state; risk keeps the teal family, only HIGH uses a muted red.
+// Type scale (px): 30 display numbers · 26 page title · 19 heading · 15 section title · 14/13 body · 12/11 caption.
+// The overview poster (dashboard) has its own larger scale on purpose.
 // =============================================================================
 import Link from 'next/link'
 import clsx from 'clsx'
@@ -85,7 +87,7 @@ export function Stat({
         <span
           className={clsx(
             'leading-none tabular-nums',
-            wordy ? 'text-[20px] font-medium' : 'text-[30px]',
+            wordy ? 'text-[19px] font-medium' : 'text-[30px]',
             tone === 'live' ? 'text-teal' : tone === 'alert' ? 'text-[#9E4A44]' : 'text-ink'
           )}
         >
@@ -95,6 +97,19 @@ export function Stat({
       </dd>
       {foot && <dd className="mt-2 text-[12px] text-ink/50">{foot}</dd>}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------- term: Chinese first, abbreviation as a quiet suffix
+const ABBR = /\s+([A-Za-z][A-Za-z0-9_\-]*)$/
+export function Term({ text, className }: { text: string; className?: string }) {
+  const m = text.match(ABBR)
+  if (!m) return <span className={className}>{text}</span>
+  return (
+    <span className={className}>
+      {text.slice(0, m.index)}
+      <span className="ml-1 text-[0.85em] text-ink/40">{m[1]}</span>
+    </span>
   )
 }
 
@@ -198,6 +213,63 @@ export function Bar({ value, ticks, tone = 'teal' }: { value: number | null | un
       {ticks?.map((t) => (
         <span key={t} className="absolute -top-1 h-3 w-px bg-ink/20" style={{ left: `${t}%` }} />
       ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- skeletons (quiet placeholders while data loads)
+const BONE = 'animate-pulse rounded-sm bg-rule/70'
+export function SkeletonLine({ w = 'w-24', h = 'h-3', className }: { w?: string; h?: string; className?: string }) {
+  return <span aria-hidden className={clsx('block', BONE, w, h, className)} />
+}
+export function SkeletonStats({ cols = 4 }: { cols?: keyof typeof STAT_COLS }) {
+  return (
+    <div role="status" aria-label="加载中" className={clsx('grid grid-cols-2 gap-x-8 gap-y-6', STAT_COLS[cols])}>
+      {Array.from({ length: cols }).map((_, i) => (
+        <div key={i}>
+          <SkeletonLine w="w-14" h="h-2.5" />
+          <SkeletonLine w="w-20" h="h-7" className="mt-3" />
+          <SkeletonLine w="w-12" h="h-2.5" className="mt-3" />
+        </div>
+      ))}
+    </div>
+  )
+}
+export function SkeletonChart({ height = 200 }: { height?: number }) {
+  return (
+    <div role="status" aria-label="加载中" className="relative overflow-hidden" style={{ height }}>
+      <span aria-hidden className={clsx('absolute inset-0', BONE)} />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-rule" />
+    </div>
+  )
+}
+export function SkeletonList({ rows = 5, title = false }: { rows?: number; title?: boolean }) {
+  return (
+    <div role="status" aria-label="加载中">
+      {title && <SkeletonLine w="w-28" h="h-3.5" className="mb-4" />}
+      <ul className="divide-y divide-rule border-y border-rule">
+        {Array.from({ length: rows }).map((_, i) => (
+          <li key={i} className="flex items-center gap-4 py-3.5">
+            <SkeletonLine w="w-10" h="h-2.5" />
+            <SkeletonLine w={i % 2 ? 'w-48' : 'w-40'} h="h-3" />
+            <SkeletonLine w="w-16" h="h-2.5" className="ml-auto" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+/** Whole-page placeholder: heading, stats, a chart and a list — the shape most workspace pages share. */
+export function PageSkeleton({ stats = true, chart = true, rows = 5 }: { stats?: boolean; chart?: boolean; rows?: number }) {
+  return (
+    <div className="space-y-14" role="status" aria-live="polite" aria-label="加载中">
+      <div>
+        <SkeletonLine w="w-40" h="h-6" />
+        <SkeletonLine w="w-64" h="h-3" className="mt-3" />
+      </div>
+      {stats && <SkeletonStats />}
+      {chart && <SkeletonChart height={180} />}
+      <SkeletonList rows={rows} title />
     </div>
   )
 }

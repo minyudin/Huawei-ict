@@ -17,6 +17,7 @@ import type { LiveAlert } from '@/hooks/useSessionSocket'
 import '@/styles/harmonyos.css'
 import { WorkspaceProvider } from './context'
 import LeftRail from './LeftRail'
+import MobileTabBar from '@/components/workspace/MobileTabBar'
 import AssistantColumn from './AssistantColumn'
 import CommandPalette from './CommandPalette'
 import Onboarding from './Onboarding'
@@ -205,7 +206,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               </button>
             </div>
 
-            <main ref={contentRef} className={clsx('relative print:p-0', wide ? 'px-4 py-4 md:px-6 xl:py-3' : 'px-6 py-10 md:px-12 lg:py-14')}>
+            <main ref={contentRef} className={clsx('relative pb-20 print:p-0 lg:pb-0', wide ? 'px-4 py-4 md:px-6 xl:py-3' : 'px-6 py-10 md:px-12 lg:py-14')}>
               {!wide && <HistoryArrows pathname={pathname} />}
               <div className={clsx('mx-auto', wide ? 'max-w-[1680px]' : 'max-w-[880px]')}>
                 {navPending && <RouteSpinner />}
@@ -214,6 +215,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
             </main>
           </div>
 
+          <MobileTabBar />
           <LiveAlertNotes folded={folded} />
           <CommandPalette />
           <Onboarding />

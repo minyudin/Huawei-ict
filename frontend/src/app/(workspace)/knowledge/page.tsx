@@ -274,7 +274,7 @@ export default function KnowledgePage() {
           {loadingConv && <LoadingState />}
           {!loadingConv && msgs.length === 0 && (
             <div>
-              <p className="text-[18px] font-medium text-ink">有什么想了解的？</p>
+              <p className="text-[19px] font-medium text-ink">有什么想了解的？</p>
               <p className="mt-1.5 text-[13px] text-ink/50">关于 sEMG 指标、论文发现、贴片佩戴和信号质量，都可以问。</p>
               <div className="mt-6 divide-y divide-rule border-y border-rule">
                 {SUGGESTED.map((x) => (

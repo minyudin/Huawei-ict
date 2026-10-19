@@ -48,3 +48,15 @@ html.lenis, html.lenis body { height: auto; }
   .print-area * { color: #111 !important; }
   main { margin: 0 !important; padding: 0 !important; }
 }
+
+/* Reduced motion: keep layout, drop entrance / hover motion (GSAP intros already check the same query). */
+@media (prefers-reduced-motion: reduce) {
+  [data-workspace] *,
+  [data-workspace] *::before,
+  [data-workspace] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

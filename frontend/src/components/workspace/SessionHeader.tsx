@@ -75,7 +75,7 @@ export default function SessionHeader({ id }: { id: string }) {
         title={
           <>
             {session ? sessionName(session) : '监测会话'}
-            <span className="ml-3 text-[18px] font-normal tabular-nums text-ink/35">{shortId(id)}</span>
+            <span className="ml-3 text-[19px] font-normal tabular-nums text-ink/35">{shortId(id)}</span>
           </>
         }
         subtitle={

@@ -107,7 +107,7 @@ export default function Onboarding() {
     return (
       <Dialog label="知情同意">
         <p className="text-[12px] tracking-[0.12em] text-teal">首次使用</p>
-        <h2 className="mt-2 text-[22px] font-medium text-ink">知情同意</h2>
+        <h2 className="mt-2 text-[19px] font-medium text-ink">知情同意</h2>
         <p className="mt-2 text-[13px] leading-relaxed text-ink/55">开始使用 MyoGuard 前，请先了解我们会如何处理你的数据。</p>
         <ul className="mt-6 divide-y divide-rule border-y border-rule">
           {CONSENT.map((c) => (
@@ -147,7 +147,7 @@ export default function Onboarding() {
             跳过
           </button>
         </div>
-        <h2 className="mt-4 text-[22px] font-medium text-ink">{s.title}</h2>
+        <h2 className="mt-4 text-[19px] font-medium text-ink">{s.title}</h2>
         <p className="mt-3 min-h-[72px] text-[14px] leading-[1.8] text-ink/70">{s.text}</p>
         {last && (
           <Link href="/guide" onClick={finish} className="mt-2 inline-block text-[13px] text-teal underline-offset-4 hover:underline">

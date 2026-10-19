@@ -4,7 +4,7 @@
 // link is clicked (or startNav() is called before router.push) and drop it once the pathname changes.
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { Spinner } from './ui'
+import { PageSkeleton } from './ui'
 
 const EVENT = 'myoguard:nav'
 const SHOW_DELAY = 80
@@ -15,12 +15,7 @@ export function startNav(href: string) {
 }
 
 export function RouteSpinner() {
-  return (
-    <div role="status" aria-live="polite" className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-ink/45">
-      <Spinner className="h-7 w-7 border-[2.5px] text-teal" />
-      <span className="text-[13px]">加载中…</span>
-    </div>
-  )
+  return <PageSkeleton />
 }
 
 function targetPath(href: string): string | null {

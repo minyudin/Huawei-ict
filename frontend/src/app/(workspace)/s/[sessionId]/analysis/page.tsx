@@ -18,7 +18,7 @@ import { useApi } from '@/hooks/useApi'
 import { useCurrentSession } from '@/context/SessionContext'
 import { PATCH_CHANNELS } from '@/lib/channels'
 import { pct } from '@/lib/format'
-import { ErrorState, LoadingState, Section, Stat, Stats } from '@/components/workspace/ui'
+import { ErrorState, LoadingState, Section, SkeletonChart, SkeletonList, SkeletonStats, Stat, Stats } from '@/components/workspace/ui'
 import TrendChart from '@/components/workspace/TrendChart'
 import { clock } from '@/components/workspace/context'
 
@@ -137,7 +137,14 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
     .sort((a, b) => (a.elapsedSecond ?? 0) - (b.elapsedSecond ?? 0))
 
   if (windows.error && !windows.data) return <ErrorState message={windows.error.message} onRetry={windows.reload} />
-  if (!windows.data) return <LoadingState text="正在读取分析结果…" />
+  if (!windows.data)
+    return (
+      <div className="space-y-14">
+        <SkeletonStats />
+        <SkeletonChart height={200} />
+        <SkeletonList rows={5} title />
+      </div>
+    )
 
   const total = ws.length ? sec(ws[ws.length - 1]) - sec(ws[0]) || 1 : 1
   const recent = [...ws].reverse()
@@ -262,7 +269,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                     <th className="py-2.5 pr-4 font-normal">判定</th>
                     <th className="py-2.5 pr-4 text-right font-normal">疲劳概率</th>
                     <th className="py-2.5 pr-4 text-right font-normal">置信度</th>
-                    <th className="py-2.5 pr-4 text-right font-normal">SQI</th>
+                    <th className="py-2.5 pr-4 text-right font-normal">信号质量</th>
                     <th className="py-2.5 font-normal">模型</th>
                   </tr>
                 </thead>

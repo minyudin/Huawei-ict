@@ -16,10 +16,11 @@ import { api, asList, errMsg } from '@/lib/api'
 import type { SessionDetail, SessionStatus, TrendPoint } from '@/lib/types'
 import { RenameInput } from '@/components/workspace/SessionList'
 import { useApi } from '@/hooks/useApi'
+import RiskSpark from '@/components/workspace/RiskSpark'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { duration, pct, today } from '@/lib/format'
-import { EmptyState, ErrorState, LoadingState, PageHeading, RiskText, Section, Stat, Stats, StatusText, TextTabs } from '@/components/workspace/ui'
+import { EmptyState, ErrorState, LoadingState, PageHeading, RiskText, Section, SkeletonList, Stat, Stats, StatusText, TextTabs } from '@/components/workspace/ui'
 import { sessionHref, sessionName, shortId, spoken, timeOf, useWorkspace } from '@/components/workspace/context'
 
 type View = 'sessions' | 'daily' | 'trend'
@@ -161,12 +162,12 @@ function SessionsView() {
 
       {err && <ErrorState message={err} />}
       {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
-      {list.loading && !list.data && <LoadingState />}
+      {list.loading && !list.data && <SkeletonList rows={6} />}
       {list.data && recs.length === 0 && <EmptyState title="没有符合条件的会话" hint="换一个筛选条件，或者在左侧开始一次监测。" />}
 
       {recs.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-[13px]">
+          <table className="w-full min-w-[820px] text-left text-[13px]">
             <thead>
               <tr className="border-b border-rule text-[12px] text-ink/45">
                 <th className="py-2.5 pr-4 font-normal">会话</th>
@@ -175,7 +176,8 @@ function SessionsView() {
                 <th className="py-2.5 pr-4 text-right font-normal">时长</th>
                 <th className="py-2.5 pr-4 text-right font-normal">疲劳概率</th>
                 <th className="py-2.5 pr-4 font-normal">风险</th>
-                <th className="w-60 py-2.5" />
+                <th className="py-2.5 pr-4 font-normal">走势</th>
+                <th className="w-52 py-2.5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-rule">
@@ -202,14 +204,17 @@ function SessionsView() {
                     {s.pinned && <Flag aria-label="已标记" className="ml-2 inline h-3 w-3 fill-teal align-[-1px] text-teal" />}
                     {s.sourceType === 'SIMULATION' && <span className="ml-2 text-[11px] text-ink/35">仿真</span>}
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="whitespace-nowrap py-3 pr-4">
                     <StatusText status={s.status} />
                   </td>
-                  <td className="py-3 pr-4 tabular-nums text-ink/60">{dateTimeShort(s.startTime || s.createdAt)}</td>
+                  <td className="whitespace-nowrap py-3 pr-4 tabular-nums text-ink/60">{dateTimeShort(s.startTime || s.createdAt)}</td>
                   <td className="py-3 pr-4 text-right tabular-nums text-ink/70">{duration(s.durationSeconds)}</td>
                   <td className="py-3 pr-4 text-right tabular-nums text-ink/70">{pct(s.latestFatigueProbability, 0)}</td>
-                  <td className="py-3 pr-4">
+                  <td className="whitespace-nowrap py-3 pr-4">
                     <RiskText score={s.latestRiskScore} />
+                  </td>
+                  <td className="py-3 pr-4">
+                    <RiskSpark sessionId={String(s.sessionId)} enabled={s.status !== 'CREATED' && s.status !== 'CANCELLED'} />
                   </td>
                   <td className="py-3 text-right">
                     <span className="inline-flex gap-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">

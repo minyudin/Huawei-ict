@@ -24,22 +24,7 @@ import type {
   Subject,
   SubjectInput
 } from '@/lib/types'
-import {
-  Button,
-  DataSourceText,
-  EmptyState,
-  ErrorState,
-  Field,
-  INPUT_CLS,
-  LoadingState,
-  PageHeading,
-  Pager,
-  Section,
-  Spinner,
-  Stat,
-  Stats,
-  TextTabs
-} from '@/components/workspace/ui'
+import { Button, DataSourceText, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Pager, Section, SkeletonStats, Spinner, Stat, Stats, TextTabs } from '@/components/workspace/ui'
 import { protocolLabel, shortId } from '@/components/workspace/context'
 
 type Tab = 'overview' | 'experiments' | 'subjects' | 'datasets' | 'evaluation' | 'ablation' | 'features'
@@ -186,7 +171,7 @@ function OverviewTab() {
   const ov = useApi(() => api.research.overview(), [])
   const o = ov.data
   if (ov.error && !o) return <ErrorState message={ov.error.message} onRetry={ov.reload} />
-  if (ov.loading && !o) return <LoadingState />
+  if (ov.loading && !o) return <SkeletonStats />
   if (!o) return null
   const numeric = Object.entries(o).filter(([, v]) => isNum(v)) as [string, number][]
   const dist = (o.labelDistribution || {}) as Record<string, number>

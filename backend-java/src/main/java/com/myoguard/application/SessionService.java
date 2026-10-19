@@ -421,6 +421,7 @@ public class SessionService {
         publishStatus(id, target, summary);
         if (target == SessionStatus.FINISHED) {
             String name = s.getTitle() == null || s.getTitle().isBlank() ? "监测会话" : s.getTitle();
+            notificationService.markSessionRead(s.getUserId(), id);
             notificationService.notify(s.getUserId(), NotificationService.SESSION_FINISHED, "INFO", "会话已结束",
                     name + "已结束，时长" + (elapsed < 60 ? "不到 1 分钟" : " " + Math.round(elapsed / 60.0) + " 分钟") + "，报告可以查看了。", id);
         }

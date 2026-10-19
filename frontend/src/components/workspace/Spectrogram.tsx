@@ -93,7 +93,7 @@ export default function Spectrogram({ sessionId, poll }: { sessionId: string; po
       <div className="grid grid-cols-[34px_1fr] gap-x-2">
         <div className="relative" style={{ height: H }}>
           {F_TICKS.filter((f) => f >= fLo && f <= fHi).map((f) => (
-            <span key={f} className="absolute right-0 -translate-y-1/2 text-[10px] tabular-nums text-ink/45" style={{ top: `${y(f)}%` }}>
+            <span key={f} className="absolute right-0 -translate-y-1/2 text-[11px] tabular-nums text-ink/45" style={{ top: `${y(f)}%` }}>
               {f}
             </span>
           ))}
@@ -115,14 +115,14 @@ export default function Spectrogram({ sessionId, poll }: { sessionId: string; po
             <polyline points={line} fill="none" stroke="#D9775F" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={100} stroke="#1D4E4A" strokeOpacity={0.5} strokeWidth={1} vectorEffect="non-scaling-stroke" />}
           </svg>
-          <span className="absolute left-2 top-1.5 text-[10px] text-ink/45">Hz</span>
+          <span className="absolute left-2 top-1.5 text-[11px] text-ink/45">Hz</span>
         </div>
         <div />
         <div className="relative mt-1 h-4">
           {tTicks.map((t, i) => (
             <span
               key={i}
-              className="absolute text-[10px] tabular-nums text-ink/45"
+              className="absolute text-[11px] tabular-nums text-ink/45"
               style={{ left: `${i * 25}%`, transform: i === 0 ? 'none' : i === 4 ? 'translateX(-100%)' : 'translateX(-50%)' }}
             >
               {clock(t)}

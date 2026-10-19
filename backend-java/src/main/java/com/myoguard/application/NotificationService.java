@@ -63,6 +63,22 @@ public class NotificationService {
         }
     }
 
+    /** A finished session's risk alerts are history: mark them read so the bell only shows the finish notice. */
+    public void markSessionRead(Long userId, Long sessionId) {
+        if (userId == null || sessionId == null) return;
+        try {
+            repository.lambdaUpdate()
+                    .eq(NotificationEntity::getUserId, userId)
+                    .eq(NotificationEntity::getSessionId, sessionId)
+                    .eq(NotificationEntity::getType, RISK)
+                    .isNull(NotificationEntity::getReadAt)
+                    .set(NotificationEntity::getReadAt, LocalDateTime.now(JacksonConfig.ZONE))
+                    .update();
+        } catch (Exception e) {
+            log.warn("notifications not auto-read (user={}, session={}): {}", userId, sessionId, e.getMessage());
+        }
+    }
+
     public PageResult<NotificationVO> list(long page, long pageSize, boolean unreadOnly) {
         Long uid = UserContext.requireUser().userId();
         Page<NotificationEntity> p = repository.lambdaQuery()

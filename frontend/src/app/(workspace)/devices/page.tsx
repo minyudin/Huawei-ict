@@ -11,7 +11,7 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { dateTime } from '@/lib/format'
 import type { Device, DeviceRealtimeStatus, DeviceRegisterRequest, DeviceRegisterResult, DeviceStatus } from '@/lib/types'
-import { Button, TextTabs, EmptyState, Field, INPUT_CLS as INPUT, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
+import { Button, EmptyState, ErrorState, Field, INPUT_CLS as INPUT, LoadingState, PageHeading, Section, SkeletonList, Spinner, Stat, Stats, TextTabs } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
 
 const EMPTY: DeviceRegisterRequest = {
@@ -379,7 +379,7 @@ export default function DevicesPage() {
       >
         {actionErr && <ErrorState message={actionErr} />}
         {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
-        {list.loading && !list.data && <LoadingState />}
+        {list.loading && !list.data && <SkeletonList rows={3} />}
         {list.data && shown.length === 0 && (
           <EmptyState
             title={status ? '没有这个状态的设备' : view === 'all' ? '还没有设备' : '还没有绑定设备'}

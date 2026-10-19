@@ -1,5 +1,5 @@
-import { RouteSpinner } from '@/components/workspace/NavPending'
+import { PageSkeleton } from '@/components/workspace/ui'
 
 export default function WorkspaceLoading() {
-  return <RouteSpinner />
+  return <PageSkeleton />
 }

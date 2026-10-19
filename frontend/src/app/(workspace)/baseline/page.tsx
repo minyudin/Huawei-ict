@@ -13,7 +13,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { DISCLAIMER, dateTime, duration, fmt, isNum, pct } from '@/lib/format'
 import type { BaselineChangeKey, BaselineComparison } from '@/lib/types'
-import { Button, EmptyState, ErrorState, LoadingState, PageHeading, Section, Spinner, Stat, Stats } from '@/components/workspace/ui'
+import { Button, EmptyState, ErrorState, LoadingState, PageHeading, Section, SkeletonList, SkeletonStats, Spinner, Stat, Stats } from '@/components/workspace/ui'
 import LumbarFigure from '@/components/workspace/LumbarFigure'
 import { sessionHref, sessionName, shortId } from '@/components/workspace/context'
 
@@ -124,7 +124,7 @@ export default function BaselinePage() {
         title="当前基线"
         meta={b ? `第 ${b.version} 版` : undefined}
       >
-        {baseline.loading && !b && <LoadingState />}
+        {baseline.loading && !b && <SkeletonStats />}
         {baseline.error && !b && <ErrorState message={baseline.error.message} onRetry={baseline.reload} />}
         {!baseline.loading && !baseline.error && !b && (
           <EmptyState title="还没有建立个人基线" hint="在下方勾选几次状态正常、已经结束的会话，用它们建立基线。" />
@@ -190,7 +190,7 @@ export default function BaselinePage() {
         }
       >
         {finished.error && !finished.data && <ErrorState message={finished.error.message} onRetry={finished.reload} />}
-        {finished.loading && !finished.data && <LoadingState />}
+        {finished.loading && !finished.data && <SkeletonList rows={4} />}
         {finished.data && records.length === 0 && <p className="text-[13px] text-ink/45">还没有已结束的会话。完成一次监测后再来建立基线。</p>}
         {records.length > 0 && (
           <ul className="max-h-[360px] divide-y divide-rule overflow-y-auto border-y border-rule">
