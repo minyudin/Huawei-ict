@@ -135,10 +135,10 @@ export default function CommandPalette() {
       <div
         role="dialog"
         aria-label="搜索与命令"
-        className="font-hmos w-full max-w-[560px] overflow-hidden rounded-xl border border-[#EAE7DF] bg-white shadow-[0_16px_48px_rgba(20,20,20,0.12)]"
+        className="font-hmos w-full max-w-[560px] overflow-hidden rounded-xl border border-rule bg-white shadow-[0_16px_48px_rgba(20,20,20,0.12)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-[#EAE7DF] px-4">
+        <div className="flex items-center gap-2.5 border-b border-rule px-4">
           <Search className="h-4 w-4 shrink-0 text-ink/40" />
           <input
             autoFocus
@@ -157,7 +157,7 @@ export default function CommandPalette() {
             placeholder="搜索会话、设备、页面…"
             className="h-12 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink/35"
           />
-          <kbd className="rounded border border-[#EAE7DF] px-1.5 py-0.5 text-[11px] text-ink/40">Esc</kbd>
+          <kbd className="rounded border border-rule px-1.5 py-0.5 text-[11px] text-ink/40">Esc</kbd>
         </div>
         <ul ref={listRef} className="max-h-[52vh] overflow-y-auto py-2">
           {items.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-ink/40">没有匹配的结果</li>}
@@ -184,7 +184,7 @@ export default function CommandPalette() {
             )
           })}
         </ul>
-        <div className="flex items-center gap-4 border-t border-[#EAE7DF] px-4 py-2 text-[11px] text-ink/40">
+        <div className="flex items-center gap-4 border-t border-rule px-4 py-2 text-[11px] text-ink/40">
           <span>↑↓ 选择</span>
           <span>Enter 打开</span>
           <span className="ml-auto">Ctrl / ⌘ + K</span>

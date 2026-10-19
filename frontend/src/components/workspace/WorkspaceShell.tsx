@@ -74,7 +74,7 @@ function LiveAlertNotes({ folded }: { folded: boolean }) {
           <div
             key={a.id}
             role="alert"
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#EAE7DF] bg-white px-4 py-3 shadow-[0_8px_24px_rgba(20,20,20,0.08)]"
+            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-rule bg-white px-4 py-3 shadow-[0_8px_24px_rgba(20,20,20,0.08)]"
           >
             <span className={clsx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', high ? 'bg-[#B8625C]' : 'bg-teal')} />
             <div className="min-w-0 flex-1">
@@ -180,7 +180,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               onClick={() => toggleAssist(true)}
               title="打开助手"
               aria-label="打开助手"
-              className="fixed right-5 top-4 z-30 hidden h-10 w-10 items-center justify-center rounded-full border border-[#E2DED4] bg-white text-ink/60 shadow-[0_4px_14px_rgba(20,20,20,0.06)] transition-colors hover:border-teal hover:text-teal xl:flex print:hidden"
+              className="fixed right-5 top-4 z-30 hidden h-10 w-10 items-center justify-center rounded-full border border-rule bg-white text-ink/60 shadow-[0_4px_14px_rgba(20,20,20,0.06)] transition-colors hover:border-teal hover:text-teal xl:flex print:hidden"
             >
               <MessageSquare className="h-[18px] w-[18px]" />
             </button>
@@ -189,7 +189,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
 
           <div className={clsx('transition-[padding] duration-300 ease-out print:!p-0', folded ? 'lg:pl-[68px]' : 'lg:pl-[260px]', assistOpen && 'xl:pr-[380px]')}>
             {/* thin bar only where a side column is a drawer */}
-            <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#EAE7DF] bg-[#FBFAF7]/90 px-5 backdrop-blur xl:hidden print:hidden">
+            <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule bg-[#FBFAF7]/90 px-5 backdrop-blur xl:hidden print:hidden">
               <button type="button" onClick={() => setNavOpen(true)} aria-label="打开导航" className="text-ink/55 hover:text-ink lg:hidden">
                 <Menu className="h-5 w-5" />
               </button>

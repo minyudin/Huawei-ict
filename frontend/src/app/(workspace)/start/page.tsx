@@ -65,7 +65,7 @@ function DurationPicker({ value, onChange, disabled, hint }: { value: number | n
   return (
     <div className="mt-5">
       <p className="mb-2 text-[12px] text-ink/50">监测时长</p>
-      <div role="radiogroup" aria-label="监测时长" className="inline-flex rounded-full border border-[#E2DED4] bg-white/60 p-0.5 text-[13px]">
+      <div role="radiogroup" aria-label="监测时长" className="inline-flex rounded-full border border-rule bg-white/60 p-0.5 text-[13px]">
         {DURATIONS.map((d) => (
           <button
             key={String(d.v)}
@@ -161,7 +161,7 @@ function DeviceMode() {
   return (
     <div className="space-y-12">
       <Section title="选择设备" meta="每 5 秒刷新在线状态">
-        <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+        <ul className="divide-y divide-rule border-y border-rule">
           {devices.map((d) => {
             const inUse = d.status === 'BUSY'
             const on = d.status === 'ONLINE' || inUse

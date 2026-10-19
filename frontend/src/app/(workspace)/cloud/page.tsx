@@ -160,20 +160,20 @@ function AuditSection() {
     <Section title="访问审计" meta="通过角色查看他人数据、切换模型的记录 · 最近 30 条">
       {logs.error && !logs.data && <ErrorState message={logs.error.message} onRetry={logs.reload} />}
       {logs.loading && !logs.data && <LoadingState />}
-      {logs.data !== undefined && items.length === 0 && <p className="border-y border-[#EAE7DF] px-3 py-4 text-[13px] text-ink/45">还没有记录。</p>}
+      {logs.data !== undefined && items.length === 0 && <p className="border-y border-rule px-3 py-4 text-[13px] text-ink/45">还没有记录。</p>}
       {items.length > 0 && (
         <table className="w-full text-left text-[13px]">
           <thead>
-            <tr className="border-y border-[#EAE7DF] text-[12px] text-ink/45">
+            <tr className="border-b border-rule text-[12px] text-ink/45">
               <th className="px-3 py-2 font-normal">时间</th>
               <th className="py-2 font-normal">操作人</th>
               <th className="py-2 font-normal">操作</th>
               <th className="py-2 font-normal">对象</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-rule">
             {items.map((a) => (
-              <tr key={a.auditId} className="border-b border-[#EAE7DF] transition-colors hover:bg-[#F5F3EE]">
+              <tr key={a.auditId} className="transition-colors hover:bg-[#F5F3EE]">
                 <td className="px-3 py-2.5 tabular-nums text-ink/55">{when(a.createdAt)}</td>
                 <td className="py-2.5 text-ink/85">
                   {a.actorName ?? '—'} <span className="text-[12px] text-ink/40">{ROLE_TEXT[a.actorRole ?? ''] ?? a.actorRole}</span>
@@ -225,7 +225,7 @@ function CloudConsole() {
         {failed && <ErrorState message={health.error!.message} onRetry={health.reload} />}
         {health.loading && !h && <LoadingState />}
         {h && (
-          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+          <ul className="divide-y divide-rule border-y border-rule">
             {Object.entries(h).map(([k, v]) => {
               const st = stateOf(v, false)
               return (
@@ -249,7 +249,7 @@ function CloudConsole() {
         {info.error && !info.data && <ErrorState message={info.error.message} onRetry={info.reload} />}
         {info.loading && !info.data && <LoadingState />}
         {info.data && (
-          <dl className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+          <dl className="divide-y divide-rule border-y border-rule">
             {Object.entries(info.data).map(([k, v]) => (
               <div key={k} className="grid grid-cols-[180px_1fr] gap-6 px-3 py-3 text-[13px]">
                 <dt className="text-ink/50">{k}</dt>

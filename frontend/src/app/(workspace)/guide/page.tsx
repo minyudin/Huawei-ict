@@ -30,7 +30,7 @@ type Id = (typeof GUIDE_SECTIONS)[number]['id']
 function Block({ id, n, children }: { id: Id; n: number; children: React.ReactNode }) {
   const title = GUIDE_SECTIONS.find((s) => s.id === id)!.title
   return (
-    <section id={id} data-guide className="scroll-mt-10 border-t border-[#EAE7DF] pt-8 first:border-t-0 first:pt-0">
+    <section id={id} data-guide className="scroll-mt-10 border-t border-rule pt-8 first:border-t-0 first:pt-0">
       <p className="text-[12px] tabular-nums tracking-[0.12em] text-teal">{String(n).padStart(2, '0')}</p>
       <h2 className="mt-1.5 text-[19px] font-medium text-ink">{title}</h2>
       <div className="mt-4 space-y-4 text-[14px] leading-[1.85] text-ink/75">{children}</div>
@@ -53,7 +53,7 @@ function Steps({ items }: { items: React.ReactNode[] }) {
 
 function Rows({ rows }: { rows: [React.ReactNode, React.ReactNode][] }) {
   return (
-    <dl className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+    <dl className="divide-y divide-rule border-y border-rule">
       {rows.map(([k, v], i) => (
         <div key={i} className="grid grid-cols-[112px_1fr] gap-4 py-2.5 text-[13px] leading-relaxed">
           <dt className="text-ink/50">{k}</dt>
@@ -100,7 +100,7 @@ export default function GuidePage() {
 
       <div className="grid gap-10 lg:grid-cols-[168px_1fr] lg:gap-14">
         <nav className="hidden lg:block" aria-label="目录">
-          <ul className="sticky top-10 space-y-1 border-l border-[#EAE7DF]">
+          <ul className="sticky top-10 space-y-1 border-l border-rule">
             {GUIDE_SECTIONS.map((s) => (
               <li key={s.id}>
                 <button

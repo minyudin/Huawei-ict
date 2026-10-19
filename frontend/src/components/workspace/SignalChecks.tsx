@@ -76,7 +76,7 @@ export default function SignalChecks({ quality }: { quality: SignalQuality | nul
   const messages = quality?.messages ?? []
   return (
     <div>
-      <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+      <ul className="divide-y divide-rule border-y border-rule">
         {CHECKS.map((c) => {
           const bad = quality ? c.bad(quality) : false
           return (

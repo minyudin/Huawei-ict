@@ -90,7 +90,7 @@ export default function SessionHeader({ id }: { id: string }) {
           <ErrorState message={err} />
         </div>
       )}
-      <nav data-reveal className="mb-12 flex items-center gap-7 border-b border-[#EAE7DF] text-[14px] print:hidden">
+      <nav data-reveal className="mb-12 flex items-center gap-7 text-[14px] print:hidden">
         {tabs.map((t) => (
           <Link
             key={t.label}

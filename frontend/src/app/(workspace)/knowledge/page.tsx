@@ -35,7 +35,7 @@ function Sources({ items }: { items: KnowledgeSource[] }) {
         参考 {items.length} 条资料 {open ? '↑' : '↓'}
       </button>
       {open && (
-        <ol className="mt-2 divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+        <ol className="mt-2 divide-y divide-rule border-y border-rule">
           {items.map((s, i) => (
             <li key={i} className="py-3">
               <p className="flex items-baseline justify-between gap-4 text-[13px] text-ink">
@@ -102,7 +102,7 @@ function Documents() {
     >
       {open && (
         <form
-          className="mb-6 space-y-4 border-y border-[#EAE7DF] py-6"
+          className="mb-6 space-y-4 border-y border-rule py-6"
           onSubmit={(e) => {
             e.preventDefault()
             void submit()
@@ -134,7 +134,7 @@ function Documents() {
       {docs.loading && !docs.data && <LoadingState />}
       {docs.data && list.length === 0 && <EmptyState title="暂无文档" />}
       {list.length > 0 && (
-        <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+        <ul className="divide-y divide-rule border-y border-rule">
           {list.map((d) => (
             <li key={d.documentId} className="group flex items-center gap-4 px-3 py-3 text-[14px] transition-colors hover:bg-[#F5F3EE]">
               <span className="min-w-0 flex-1 truncate text-ink/85">{d.title}</span>
@@ -276,7 +276,7 @@ export default function KnowledgePage() {
             <div>
               <p className="text-[18px] font-medium text-ink">有什么想了解的？</p>
               <p className="mt-1.5 text-[13px] text-ink/50">关于 sEMG 指标、论文发现、贴片佩戴和信号质量，都可以问。</p>
-              <div className="mt-6 divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+              <div className="mt-6 divide-y divide-rule border-y border-rule">
                 {SUGGESTED.map((x) => (
                   <button
                     key={x}
@@ -321,7 +321,7 @@ export default function KnowledgePage() {
           {err && <p className="mt-4 text-[13px] text-[#9E4A44]">{err}</p>}
 
           <form
-            className="mt-8 rounded-2xl border border-[#E2DED4] bg-white px-3 pb-2 pt-2.5 transition-colors focus-within:border-ink/30"
+            className="mt-8 rounded-2xl border border-rule bg-white px-3 pb-2 pt-2.5 transition-colors focus-within:border-ink/30"
             onSubmit={(e) => {
               e.preventDefault()
               void ask(q)

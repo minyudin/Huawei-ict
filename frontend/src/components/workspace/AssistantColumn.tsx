@@ -68,7 +68,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
     <aside
       aria-hidden={!open}
       className={clsx(
-        'fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[92vw] flex-col border-l border-[#EAE7DF] bg-[#FBFAF7] transition-transform duration-300 ease-out print:hidden',
+        'fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[92vw] flex-col bg-[#F5F3EE] transition-transform duration-300 ease-out print:hidden',
         'xl:z-20',
         open ? 'translate-x-0 shadow-[0_0_40px_rgba(20,20,20,0.10)] xl:shadow-none' : 'translate-x-full'
       )}
@@ -144,7 +144,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
       {/* composer */}
       <div className="shrink-0 px-5 pb-5">
         <form
-          className="rounded-2xl border border-[#E2DED4] bg-white px-3 pb-2 pt-2.5 transition-colors focus-within:border-ink/30"
+          className="rounded-2xl border border-rule bg-white px-3 pb-2 pt-2.5 transition-colors focus-within:border-ink/30"
           onSubmit={(e) => {
             e.preventDefault()
             void ask(q)

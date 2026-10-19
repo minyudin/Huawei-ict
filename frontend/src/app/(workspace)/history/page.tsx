@@ -168,7 +168,7 @@ function SessionsView() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-[13px]">
             <thead>
-              <tr className="border-b border-[#EAE7DF] text-[12px] text-ink/45">
+              <tr className="border-b border-rule text-[12px] text-ink/45">
                 <th className="py-2.5 pr-4 font-normal">会话</th>
                 <th className="py-2.5 pr-4 font-normal">状态</th>
                 <th className="py-2.5 pr-4 font-normal">开始</th>
@@ -178,7 +178,7 @@ function SessionsView() {
                 <th className="w-60 py-2.5" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAE7DF]">
+            <tbody className="divide-y divide-rule">
               {recs.map((s) => (
                 <tr
                   key={s.sessionId}
@@ -347,7 +347,7 @@ function DailyView() {
           value={date}
           max={today()}
           onChange={(e) => e.target.value && setDate(e.target.value)}
-          className="h-8 rounded-full border border-[#E2DED4] bg-white px-3 text-[13px] tabular-nums text-ink outline-none focus:border-ink/30"
+          className="h-8 rounded-full border border-rule bg-white px-3 text-[13px] tabular-nums text-ink outline-none focus:border-ink/30"
         />
         <button
           type="button"
@@ -403,7 +403,7 @@ function DailyView() {
             {sessions.length === 0 ? (
               <p className="text-[13px] text-ink/45">这一天没有监测记录。</p>
             ) : (
-              <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+              <ul className="divide-y divide-rule border-y border-rule">
                 {sessions.map((s) => (
                   <li key={s.sessionId}>
                     <Link href={sessionHref(s)} className="flex items-center gap-5 py-3 text-[13px] transition-colors hover:bg-[#F5F3EE]">

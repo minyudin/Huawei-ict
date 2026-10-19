@@ -8,7 +8,7 @@ import Link from 'next/link'
 import clsx from 'clsx'
 import type { RiskLevel, SessionStatus } from '@/lib/types'
 
-export const LINE = 'border-[#EAE7DF]'
+export const LINE = 'border-rule'
 
 // ---------------------------------------------------------------- page heading
 export function PageHeading({ title, subtitle, actions }: { title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
@@ -58,7 +58,7 @@ const STAT_COLS = { 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5
 
 export function Stats({ children, cols = 4 }: { children: React.ReactNode; cols?: keyof typeof STAT_COLS }) {
   return (
-    <dl data-reveal className={clsx('grid grid-cols-2 gap-y-6', STAT_COLS[cols])}>
+    <dl data-reveal className={clsx('grid grid-cols-2 gap-x-8 gap-y-6', STAT_COLS[cols])}>
       {children}
     </dl>
   )
@@ -79,7 +79,7 @@ export function Stat({
 }) {
   const wordy = typeof value === 'string' && /[^\d.%—\-\s]/.test(value) && value.length > 3
   return (
-    <div className={clsx('min-w-0 border-[#EAE7DF] md:border-l md:pl-6 md:first:border-l-0 md:first:pl-0')}>
+    <div className="min-w-0">
       <dt className="text-[12px] text-ink/50">{label}</dt>
       <dd className="mt-2 flex items-baseline gap-1">
         <span
@@ -237,7 +237,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 
 // ---------------------------------------------------------------- form fields (inputs may have a border)
 export const INPUT_CLS =
-  'h-9 w-full rounded-lg border border-[#E2DED4] bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-ink/30 disabled:bg-[#F5F3EE] disabled:text-ink/45'
+  'h-9 w-full rounded-lg border border-rule bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-ink/30 disabled:bg-[#F5F3EE] disabled:text-ink/45'
 
 export function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
@@ -268,7 +268,7 @@ export function DataSourceText({ source }: { source?: string | null }) {
 // ---------------------------------------------------------------- text tabs / pager
 export function TextTabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange: (k: T) => void }) {
   return (
-    <div data-reveal role="tablist" className="mb-10 flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-7 overflow-x-auto whitespace-nowrap border-b border-[#EAE7DF] text-[14px]">
+    <div data-reveal role="tablist" className="mb-10 flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-7 overflow-x-auto whitespace-nowrap text-[14px]">
       {tabs.map((t) => (
         <button
           key={t.key}

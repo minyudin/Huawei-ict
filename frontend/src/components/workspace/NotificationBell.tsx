@@ -123,7 +123,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
           <div
             ref={panelRef}
             className={clsx(
-              "font-hmos fixed left-3 top-14 z-[70] w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-[#EAE7DF] bg-white shadow-[0_12px_36px_rgba(20,20,20,0.10)] lg:top-3",
+              "font-hmos fixed left-3 top-14 z-[70] w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-rule bg-white shadow-[0_12px_36px_rgba(20,20,20,0.10)] lg:top-3",
               folded ? "lg:left-[80px]" : "lg:left-[252px]",
             )}
           >
@@ -169,7 +169,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
                     <button
                       type="button"
                       onClick={() => pick(n)}
-                      className="flex w-full items-start gap-3 border-b border-[#F1EEE8] px-4 py-3 text-left transition-colors last:border-0 hover:bg-[#FBFAF7]"
+                      className="flex w-full items-start gap-3 border-b border-rule px-4 py-3 text-left transition-colors last:border-0 hover:bg-[#FBFAF7]"
                     >
                       <span
                         className={clsx(

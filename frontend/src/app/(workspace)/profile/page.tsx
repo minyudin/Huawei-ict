@@ -58,7 +58,7 @@ function DemoReset() {
   }
 
   return (
-    <div className="mt-10 border-t border-[#EAE7DF] pt-6">
+    <div className="mt-12">
       <p className="text-[14px] text-ink">重置演示数据</p>
       <p className="mt-1 text-[12px] text-ink/45">演示前使用：结束该账号进行中的会话，清掉未读通知。历史会话和报告都会保留，不会删除。</p>
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -139,7 +139,7 @@ function Security({ admin }: { admin: boolean }) {
       </div>
 
       {admin && (
-        <div className="mt-10 border-t border-[#EAE7DF] pt-6">
+        <div className="mt-12">
           <p className="text-[14px] text-ink">重置其他用户的密码</p>
           <p className="mt-1 text-[12px] text-ink/45">用户忘记密码时，由管理员生成一个临时密码。临时密码只显示这一次。</p>
           <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -161,7 +161,7 @@ function Security({ admin }: { admin: boolean }) {
 
       {admin && <DemoReset />}
 
-      <div className="mt-10 flex items-center justify-between border-t border-[#EAE7DF] pt-6 text-[13px]">
+      <div className="mt-12 flex items-center justify-between text-[13px]">
         <span className="text-ink/55">首次使用引导</span>
         <button type="button" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} className="text-ink/70 underline-offset-4 hover:text-ink hover:underline">
           重新查看

@@ -99,7 +99,7 @@ export default function Spectrogram({ sessionId, poll }: { sessionId: string; po
           ))}
         </div>
         <div
-          className="relative overflow-hidden rounded-[6px] border border-[#E3DED3]"
+          className="relative overflow-hidden rounded-[6px] border border-rule"
           style={{ height: H }}
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect()

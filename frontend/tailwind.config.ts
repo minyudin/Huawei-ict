@@ -25,6 +25,8 @@ const config: Config = {
         'panel-2': '#101a1d',
         'panel-3': '#16252a',
         line: 'rgba(255,255,255,0.08)',
+        // the one hairline used for every divider in the workspace
+        rule: '#E8E4DB',
         dim: '#7d8b90',
         soft: '#b9c6c9'
       },

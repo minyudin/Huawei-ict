@@ -28,7 +28,7 @@ export default function MdfShift({ first, last }: { first: number; last: number 
   return (
     <div className="grid items-center gap-8 md:grid-cols-[140px_1fr]">
       <figure className="hidden md:block">
-        <div className="aspect-square overflow-hidden rounded-full border border-[#E3DED3] bg-white">
+        <div className="aspect-square overflow-hidden rounded-full border border-rule bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element -- pre-decoded plate, see lib/assets */}
           <img src="/myoguard/muscle-fiber.webp" alt="竖脊肌纤维" className="h-full w-full scale-110 object-cover" />
         </div>

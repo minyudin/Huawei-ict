@@ -48,7 +48,7 @@ function Comparison({
         <span className="text-center">偏离</span>
         <span className="text-right">变化</span>
       </div>
-      <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+      <ul className="divide-y divide-rule border-y border-rule">
         {ROWS.map((r) => {
           const v = data?.[r.cmp]
           const has = isNum(v)
@@ -193,7 +193,7 @@ export default function BaselinePage() {
         {finished.loading && !finished.data && <LoadingState />}
         {finished.data && records.length === 0 && <p className="text-[13px] text-ink/45">还没有已结束的会话。完成一次监测后再来建立基线。</p>}
         {records.length > 0 && (
-          <ul className="max-h-[360px] divide-y divide-[#EAE7DF] overflow-y-auto border-y border-[#EAE7DF]">
+          <ul className="max-h-[360px] divide-y divide-rule overflow-y-auto border-y border-rule">
             {records.map((s) => {
               const id = String(s.sessionId)
               const on = picked.includes(id)

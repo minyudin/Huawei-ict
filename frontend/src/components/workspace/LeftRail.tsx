@@ -100,7 +100,7 @@ export default function LeftRail({
   return (
     <aside
       className={clsx(
-        'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-[#EAE7DF] bg-[#F5F3EE] transition-[transform,width] duration-300 ease-out lg:z-20 lg:translate-x-0 print:hidden',
+        'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-[#F5F3EE] transition-[transform,width] duration-300 ease-out lg:z-20 lg:translate-x-0 print:hidden',
         folded && 'lg:w-[68px]',
         open ? 'translate-x-0' : '-translate-x-full'
       )}
@@ -189,7 +189,7 @@ export default function LeftRail({
 
       </nav>
 
-      <div className={clsx('flex items-center gap-3 border-t border-[#EAE7DF] px-4 py-3.5', folded && 'lg:justify-center lg:px-0')}>
+      <div className={clsx('flex items-center gap-3 px-4 py-4', folded && 'lg:justify-center lg:px-0')}>
         <Link
           href="/profile"
           onClick={onClose}

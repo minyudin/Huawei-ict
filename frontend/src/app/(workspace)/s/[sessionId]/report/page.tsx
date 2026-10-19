@@ -121,7 +121,7 @@ function BaselineRows({ data }: { data: BaselineComparison | null | undefined })
   const scale = Math.max(30, ...values.map((v) => Math.abs(v)))
   return (
     <div>
-      <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+      <ul className="divide-y divide-rule border-y border-rule">
         {CHANGE_ROWS.map((r) => {
           const v = data[r.key]
           const has = typeof v === 'number'
@@ -385,7 +385,7 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
       {/* 7 interventions */}
       <Section title="干预效果" meta={interventions.length ? `${completed.length} / ${interventions.length} 次完成` : undefined}>
         {completed.length ? (
-          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+          <ul className="divide-y divide-rule border-y border-rule">
             {completed.map((iv) => (
               <EffectRow key={iv.interventionId} iv={iv} />
             ))}

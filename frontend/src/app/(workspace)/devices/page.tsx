@@ -119,7 +119,7 @@ function SecretNote({ result, onClose }: { result: DeviceRegisterResult; onClose
         设备心跳和数据上传都使用请求头 <code className="text-ink/80">X-Device-Secret</code>。密钥只显示这一次，系统只保存它的哈希值，关闭后无法再次查看。
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <code className="min-w-0 flex-1 break-all rounded-lg border border-[#E2DED4] bg-white px-3 py-2 text-[13px] tabular-nums text-ink">{result.deviceSecret}</code>
+        <code className="min-w-0 flex-1 break-all rounded-lg border border-rule bg-white px-3 py-2 text-[13px] tabular-nums text-ink">{result.deviceSecret}</code>
         <Button
           variant="secondary"
           size="sm"
@@ -338,9 +338,9 @@ export default function DevicesPage() {
       <Section title="柔性电极贴片" meta="FES · 论文实物">
         <figure className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_260px]">
           {/* eslint-disable-next-line @next/next/no-img-element -- static paper figure crop */}
-          <img src="/paper/fes-patch-forearm.webp" alt="FES 柔性电极贴片贴附在前臂上的实物照片" className="w-full rounded-[14px] border border-[#EAE7DF] bg-white" />
+          <img src="/paper/fes-patch-forearm.webp" alt="FES 柔性电极贴片贴附在前臂上的实物照片" className="w-full rounded-[14px] border border-rule bg-white" />
           <figcaption>
-            <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF] text-[13px]">
+            <ul className="divide-y divide-rule border-y border-rule text-[13px]">
               {[
                 ['电极', '12 个单极电极，两排各 6 个'],
                 ['结构', '岛桥式网格，蛇形互连可拉伸'],
@@ -387,7 +387,7 @@ export default function DevicesPage() {
           />
         )}
         {shown.length > 0 && (
-          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+          <ul className="divide-y divide-rule border-y border-rule">
             {shown.map(renderItem)}
           </ul>
         )}
@@ -395,7 +395,7 @@ export default function DevicesPage() {
 
       {bindable.length > 0 && (
         <Section title="可以绑定的设备" meta="已登记、还没有绑定给任何人">
-          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">{bindable.map(renderItem)}</ul>
+          <ul className="divide-y divide-rule border-y border-rule">{bindable.map(renderItem)}</ul>
         </Section>
       )}
     </div>

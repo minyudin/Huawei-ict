@@ -105,7 +105,7 @@ function RegisterForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
   const [err, setErr] = useState<string | null>(null)
   return (
     <form
-      className="border-y border-[#EAE7DF] py-6"
+      className="border-y border-rule py-6"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
@@ -253,7 +253,7 @@ export default function ModelsPage() {
         {list.loading && !list.data && <LoadingState />}
         {list.data && models.length === 0 && <EmptyState title="尚未注册任何模型" />}
         {models.length > 0 && (
-          <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+          <ul className="divide-y divide-rule border-y border-rule">
             {models.map((m) => {
               const prod = isProd(m)
               return (

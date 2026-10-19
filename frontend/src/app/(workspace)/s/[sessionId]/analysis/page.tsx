@@ -193,7 +193,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
 
       {/* 3 features */}
       <Section title="特征变化" meta="当前值 · 相对开始时的变化">
-        <ul className="divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+        <ul className="divide-y divide-rule border-y border-rule">
           {FEATURES.map((f) => {
             const vals = ws.map((w) => w.features?.[f.key]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
             const first = vals[0]
@@ -257,7 +257,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[#EAE7DF] text-[12px] text-ink/45">
+                  <tr className="border-b border-rule text-[12px] text-ink/45">
                     <th className="py-2.5 pr-4 font-normal">时间</th>
                     <th className="py-2.5 pr-4 font-normal">判定</th>
                     <th className="py-2.5 pr-4 text-right font-normal">疲劳概率</th>
@@ -266,7 +266,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                     <th className="py-2.5 font-normal">模型</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAE7DF]">
+                <tbody className="divide-y divide-rule">
                   {recent.slice(0, shown).map((w) => (
                     <tr key={w.analysisId} className="transition-colors hover:bg-[#F5F3EE]">
                       <td className="py-2.5 pr-4 tabular-nums text-ink/55">{clock(sec(w))}</td>

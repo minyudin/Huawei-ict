@@ -119,7 +119,7 @@ function RowMenu({
         <MoreHorizontal className="h-3.5 w-3.5" />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-7 z-30 w-32 overflow-hidden rounded-lg border border-[#EAE7DF] bg-white py-1 shadow-[0_4px_16px_rgba(20,20,20,0.06)]">
+        <div role="menu" className="absolute right-0 top-7 z-30 w-32 overflow-hidden rounded-lg border border-rule bg-white py-1 shadow-[0_4px_16px_rgba(20,20,20,0.06)]">
           <button
             type="button"
             role="menuitem"

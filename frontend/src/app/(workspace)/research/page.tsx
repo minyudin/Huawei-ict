@@ -56,7 +56,7 @@ const TABS: { key: Tab; label: string }[] = [
 ]
 
 const ROW = 'px-3 py-3 transition-colors hover:bg-[#F5F3EE]'
-const LIST = 'divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]'
+const LIST = 'divide-y divide-rule border-y border-rule'
 const TH = 'px-3 pb-2.5 text-left text-[12px] font-normal text-ink/45'
 const TD = 'px-3 py-3'
 const SMALL_INPUT = clsx(INPUT_CLS.replace('w-full ', ''), 'h-8 text-[13px]')
@@ -257,7 +257,7 @@ function ExperimentsTab() {
     >
       {edit && (
         <form
-          className="mb-8 grid gap-x-6 gap-y-5 border-y border-[#EAE7DF] py-6 md:grid-cols-2"
+          className="mb-8 grid gap-x-6 gap-y-5 border-y border-rule py-6 md:grid-cols-2"
           onSubmit={async (e) => {
             e.preventDefault()
             const ok = await m.run(
@@ -364,7 +364,7 @@ function SubjectsTab() {
     >
       {edit && (
         <form
-          className="mb-8 grid gap-x-6 gap-y-5 border-y border-[#EAE7DF] py-6 md:grid-cols-2"
+          className="mb-8 grid gap-x-6 gap-y-5 border-y border-rule py-6 md:grid-cols-2"
           onSubmit={async (e) => {
             e.preventDefault()
             const ok = await m.run(() => (edit.id ? api.subjects.update(edit.id, edit.form) : api.subjects.create(edit.form)), '已保存。')
@@ -406,7 +406,7 @@ function SubjectsTab() {
       {p.records.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-[14px]">
-            <thead className="border-b border-[#EAE7DF]">
+            <thead className="border-b border-rule">
               <tr>
                 {['编号', '性别 / 年龄', '身高 / 体重', '分组', '会话', '累计时长', '平均风险', '高风险占比', '最近会话', ''].map((h, i) => (
                   <th key={i} className={TH}>
@@ -415,7 +415,7 @@ function SubjectsTab() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAE7DF] border-b border-[#EAE7DF]">
+            <tbody className="divide-y divide-rule">
               {p.records.map((s) => (
                 <tr key={s.subjectId} className="transition-colors hover:bg-[#F5F3EE]">
                   <td className={clsx(TD, 'tabular-nums text-ink')} title={s.remarks || undefined}>{s.subjectCode}</td>
@@ -484,7 +484,7 @@ function DatasetsTab() {
     >
       {form && (
         <form
-          className="mb-8 grid gap-x-6 gap-y-5 border-y border-[#EAE7DF] py-6 md:grid-cols-2"
+          className="mb-8 grid gap-x-6 gap-y-5 border-y border-rule py-6 md:grid-cols-2"
           onSubmit={async (e) => {
             e.preventDefault()
             const ok = await m.run(() => api.research.createDataset(form as Partial<Dataset>), '已登记。')
@@ -594,7 +594,7 @@ function EvaluationTab() {
 
   return (
     <div className="space-y-14">
-      <div className="flex flex-wrap items-center gap-4 border-b border-[#EAE7DF] pb-5">
+      <div className="flex flex-wrap items-center gap-4">
         {picker}
         <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
           折数
@@ -796,7 +796,7 @@ function AblationTab() {
   const combos = useMemo(() => data?.combinations || [], [data])
   return (
     <div className="space-y-14">
-      <div className="flex flex-wrap items-center gap-4 border-b border-[#EAE7DF] pb-5">
+      <div className="flex flex-wrap items-center gap-4">
         {picker}
         <span className="text-[12px] text-ink/45">A 时域视图 · B 频域视图 · C 小波视图；1 / 2 为两种分支配置，对照论文 Table S2</span>
         {data && (
@@ -813,7 +813,7 @@ function AblationTab() {
           <Section title="8 种融合组合">
             <div className="overflow-x-auto">
               <table className="w-full text-[14px]">
-                <thead className="border-b border-[#EAE7DF]">
+                <thead className="border-b border-rule">
                   <tr>
                     <th className={TH}>组合</th>
                     <th className={clsx(TH, 'text-right')}>疲劳识别率 TPR</th>
@@ -821,7 +821,7 @@ function AblationTab() {
                     <th className={clsx(TH, 'text-right')}>Accuracy</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAE7DF] border-b border-[#EAE7DF]">
+                <tbody className="divide-y divide-rule">
                   {combos.map((c) => {
                     const best = c.code.replace(/\s/g, '').toUpperCase() === 'A2+B2+C2'
                     return (
@@ -939,7 +939,7 @@ function FeaturesTab() {
 
   return (
     <div className="space-y-14">
-      <div className="flex flex-wrap items-center gap-4 border-b border-[#EAE7DF] pb-5">
+      <div className="flex flex-wrap items-center gap-4">
         <select aria-label="会话" className={clsx(SMALL_INPUT, 'w-64')} value={sid ?? ''} onChange={(e) => setSid(e.target.value || null)}>
           <option value="">选择会话</option>
           {sid && !sessionList.some((s) => String(s.sessionId) === sid) && <option value={sid}>会话 {shortId(sid)}</option>}
@@ -987,9 +987,9 @@ function FeaturesTab() {
             <Scatter rows={rows} fx={fx} fy={fy} />
           </Section>
           <Section title="特征表" meta={rows.length > 500 ? '显示前 500 个窗口' : undefined}>
-            <div className="max-h-[440px] overflow-auto border-b border-[#EAE7DF]">
+            <div className="max-h-[440px] overflow-auto">
               <table className="w-full whitespace-nowrap text-[13px]">
-                <thead className="sticky top-0 border-b border-[#EAE7DF] bg-[#FBFAF7]">
+                <thead className="sticky top-0 border-b border-rule bg-[#FBFAF7]">
                   <tr>
                     <th className={TH}>窗口</th>
                     <th className={TH}>标签</th>
@@ -1001,7 +1001,7 @@ function FeaturesTab() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAE7DF]">
+                <tbody className="divide-y divide-rule">
                   {rows.slice(0, 500).map((r, i) => (
                     <tr key={i} className="transition-colors hover:bg-[#F5F3EE]">
                       <td className={clsx(TD, 'tabular-nums text-ink/70')}>{isNum(r.start) ? duration(r.start / 1000) : i}</td>

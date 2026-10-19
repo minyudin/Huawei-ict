@@ -141,7 +141,7 @@ function Spark({ series, colors, height = 40, bands = [], range }: { series: num
 
 function Kpi({ label, value, unit, tone }: { label: string; value: React.ReactNode; unit?: string; tone?: 'risk' }) {
   return (
-    <div className="ov-kpi min-w-0 border-l border-[#EAE7DF] px-4 first:border-l-0 first:pl-0">
+    <div className="ov-kpi min-w-0">
       <p className="truncate text-[11px] text-ink/45">{label}</p>
       <p className={clsx('mt-1 truncate text-[19px] font-medium leading-none tabular-nums tracking-tight', tone === 'risk' ? 'text-[#9E4A44]' : 'text-ink')}>
         {value}
@@ -153,7 +153,7 @@ function Kpi({ label, value, unit, tone }: { label: string; value: React.ReactNo
 
 function Meter({ value, color = 'bg-teal' }: { value: number; color?: string }) {
   return (
-    <span className="relative block h-[3px] w-full bg-[#ECE9E1]">
+    <span className="relative block h-[2px] w-full bg-rule">
       <span className={clsx('absolute inset-y-0 left-0 transition-[width] duration-700 ease-out', color)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </span>
   )
@@ -551,8 +551,8 @@ export default function HomePage() {
         <h1 className="flex min-w-0 items-center gap-2.5 truncate text-[19px] font-medium text-ink">
           <span className={clsx('h-2 w-2 shrink-0 rounded-full', isLive ? 'animate-pulse-dot bg-teal' : 'bg-ink/25')} />
           {target ? `${isLive ? '正在监测' : '最近一次'} · ${sessionName(target)}` : '还没有监测'}
-          {target?.sourceType && <span className="rounded-full border border-[#E2DED4] px-2 py-px text-[10px] font-normal text-ink/50">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
-          {isNum(target?.timeScale) && target!.timeScale! > 1 && <span className="rounded-full border border-[#E2DED4] px-2 py-px text-[10px] font-normal tabular-nums text-ink/50">时间加速 ×{target!.timeScale}</span>}
+          {target?.sourceType && <span className="rounded-full border border-rule px-2 py-px text-[10px] font-normal text-ink/50">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
+          {isNum(target?.timeScale) && target!.timeScale! > 1 && <span className="rounded-full border border-rule px-2 py-px text-[10px] font-normal tabular-nums text-ink/50">时间加速 ×{target!.timeScale}</span>}
         </h1>
         <div className="ml-auto flex items-center gap-5 text-[12px] text-ink/50">
           <span className="flex items-center gap-1.5" title={SERVICES.map(([k, l]) => `${l} ${(s?.services as Record<string, string> | undefined)?.[k] ?? '—'}`).join(' · ')}>
@@ -705,7 +705,7 @@ export default function HomePage() {
                 const cur = !!stage && ph.stages.includes(stage)
                 return (
                   <div key={ph.text} className="min-w-0">
-                    <div className="relative h-[28px] border-b border-[#E2DED4]">
+                    <div className="relative h-[28px] border-b border-rule">
                       {isNum(v) && <span className={clsx('absolute bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-t-[2px]', cur ? 'bg-[#B8625C]' : 'bg-[#94D4C6]')} style={{ height: `${Math.min(1, v / MP_MAX) * 100}%` }} />}
                       <span className="absolute left-[16%] right-[16%] border-t border-dashed border-ink/45" style={{ bottom: `${(ph.paper / MP_MAX) * 100}%` }} />
                     </div>
@@ -723,7 +723,7 @@ export default function HomePage() {
             <Eyebrow title="风险提醒" meta={evList.length ? `共 ${evList.length} 次` : undefined} />
             <ul className="text-[12px]">
               {alertGroups.slice(0, 3).map((g) => (
-                <li key={g.title} className="border-b border-[#EAE7DF] py-1.5 last:border-b-0">
+                <li key={g.title} className="border-b border-rule py-1.5 last:border-b-0">
                   <div className="flex items-baseline gap-2.5">
                     <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (g.latest.riskLevel ?? g.latest.level) === 'HIGH' ? 'bg-[#B8625C]' : 'bg-teal')} />
                     <span className="min-w-0 flex-1 truncate text-ink/70">{g.title}</span>
@@ -741,7 +741,7 @@ export default function HomePage() {
       </div>
 
       {/* ============================================================ bottom strip */}
-      <div className="ov-panel grid items-end gap-x-8 gap-y-4 border-t border-[#EAE7DF] pt-3 md:grid-cols-[150px_minmax(0,1fr)] xl:grid-cols-[150px_minmax(0,1fr)_auto]">
+      <div className="ov-panel grid items-end gap-x-8 gap-y-4 border-t border-rule pt-3 md:grid-cols-[150px_minmax(0,1fr)] xl:grid-cols-[150px_minmax(0,1fr)_auto]">
         <div className="flex flex-col justify-between gap-3 self-stretch pb-[2px] pt-6">
           <div>
             <Kpi label="高风险时长" value={isNum(sum?.highRiskDurationSeconds) ? clock(sum?.highRiskDurationSeconds) : '—'} tone={sum?.highRiskDurationSeconds ? 'risk' : undefined} />

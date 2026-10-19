@@ -39,7 +39,7 @@ function Dialog({ label, children }: { label: string; children: React.ReactNode 
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="font-hmos w-full max-w-[540px] rounded-2xl border border-[#EAE7DF] bg-[#FBFAF7] p-8 shadow-[0_24px_64px_rgba(20,20,20,0.14)]"
+        className="font-hmos w-full max-w-[540px] rounded-2xl border border-rule bg-[#FBFAF7] p-8 shadow-[0_24px_64px_rgba(20,20,20,0.14)]"
       >
         {children}
       </div>
@@ -109,7 +109,7 @@ export default function Onboarding() {
         <p className="text-[12px] tracking-[0.12em] text-teal">首次使用</p>
         <h2 className="mt-2 text-[22px] font-medium text-ink">知情同意</h2>
         <p className="mt-2 text-[13px] leading-relaxed text-ink/55">开始使用 MyoGuard 前，请先了解我们会如何处理你的数据。</p>
-        <ul className="mt-6 divide-y divide-[#EAE7DF] border-y border-[#EAE7DF]">
+        <ul className="mt-6 divide-y divide-rule border-y border-rule">
           {CONSENT.map((c) => (
             <li key={c.title} className="grid grid-cols-[84px_1fr] gap-4 py-3 text-[13px] leading-relaxed">
               <span className="text-ink/45">{c.title}</span>
