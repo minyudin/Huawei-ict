@@ -76,7 +76,15 @@ export default function SessionHeader({ id }: { id: string }) {
         title={
           <span className="flex items-center gap-3">
             {session && (
-              <BodyFigure level={riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore)} live={session.status === 'RUNNING'} className="!h-11 !w-auto shrink-0" />
+              <span
+                aria-hidden
+                className={clsx(
+                  'flex h-11 w-11 shrink-0 items-end justify-center overflow-hidden rounded-full',
+                  { LOW: 'bg-[#E3F1EE]', MEDIUM: 'bg-[#CFEBE5]', HIGH: 'bg-[#F3DDDA]' }[riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore) ?? 'LOW']
+                )}
+              >
+                <BodyFigure level={riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore)} live={session.status === 'RUNNING'} className="!h-[52px] !w-auto translate-y-[6px]" />
+              </span>
             )}
             <span>
             {session ? sessionName(session) : '监测会话'}
