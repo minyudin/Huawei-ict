@@ -126,9 +126,32 @@ def build_net(kind: str, fusion: FusionConfig | None = None, in_ch: int = 12):
     raise ValueError(kind)
 
 
+def _snapshot(net) -> dict:
+    return {p.name: p.asnumpy().copy() for p in net.get_parameters()}
+
+
+def _restore(net, snap: dict) -> None:
+    ms.load_param_into_net(net, {k: ms.Parameter(ms.Tensor(v), name=k) for k, v in snap.items()})
+
+
+def val_loss(net, inputs: list[np.ndarray], y: np.ndarray, batch: int = 512) -> float:
+    """Mean Lc1 + Lc2 on held-out data (eval mode: no dropout, BN running stats)."""
+    net.set_train(False)
+    loss_fn = nn.CrossEntropyLoss(reduction="sum")
+    tot = 0.0
+    for b in range(0, len(y), batch):
+        y1, yf = net(*[ms.Tensor(a[b:b + batch]) for a in inputs])
+        yy = ms.Tensor(y[b:b + batch].astype(np.int32))
+        tot += float((loss_fn(y1, yy) + loss_fn(yf, yy)).asnumpy())
+    return tot / max(1, len(y))
+
+
 def train_cell(net, inputs: list[np.ndarray], y: np.ndarray, epochs: int = 20, batch: int = 128,
-               lr: float = 1e-3, seed: int = 0, log=print, tag: str = "model"):
-    """Shared MindSpore loop: Adam + cosine LR, loss = CE(y1) + CE(y_final) (Lc1 + Lc2)."""
+               lr: float = 1e-3, seed: int = 0, log=print, tag: str = "model",
+               val: tuple[list[np.ndarray], np.ndarray] | None = None, patience: int = 5, info: dict | None = None):
+    """Shared MindSpore loop: Adam + cosine LR, loss = CE(y1) + CE(y_final) (Lc1 + Lc2).
+    With `val`, the epoch with the lowest validation loss is kept (early stopping after `patience`
+    epochs without improvement); `info` receives bestEpoch / bestValLoss / epochsRun."""
     ms.set_seed(seed)
     n = len(y)
     batch = max(2, min(batch, n))
@@ -151,24 +174,52 @@ def train_cell(net, inputs: list[np.ndarray], y: np.ndarray, epochs: int = 20, b
         return loss
 
     rng = np.random.default_rng(seed)
-    net.set_train(True)
+    best, best_ep, snap, ep = float("inf"), 0, None, 0
     for ep in range(epochs):
+        net.set_train(True)
         perm = rng.permutation(n)
         tot = 0.0
         for b in range(steps):
             ib = perm[b * batch:(b + 1) * batch]
             args = [ms.Tensor(a[ib]) for a in inputs] + [ms.Tensor(y[ib].astype(np.int32))]
             tot += float(step(*args).asnumpy())
-        if log and (ep % 5 == 4 or ep == epochs - 1):
-            log(f"    [{tag}] epoch {ep + 1}/{epochs} loss={tot / steps:.4f}")
+        msg = f"    [{tag}] epoch {ep + 1}/{epochs} loss={tot / steps:.4f}"
+        if val is not None:
+            vl = val_loss(net, *val)
+            msg += f" val={vl:.4f}"
+            if vl < best - 1e-4:
+                best, best_ep, snap = vl, ep + 1, _snapshot(net)
+            elif ep + 1 - best_ep >= patience:
+                if log:
+                    log(msg + " (early stop)")
+                break
+        if log and (val is not None or ep % 5 == 4 or ep == epochs - 1):
+            log(msg)
+    if snap is not None:
+        _restore(net, snap)
     net.set_train(False)
+    if info is not None:
+        info.update(bestEpoch=best_ep or ep + 1, bestValLoss=None if snap is None else round(best, 4), epochsRun=ep + 1)
     return net
 
 
 def train_net(kind: str, inputs: list[np.ndarray], y: np.ndarray, epochs: int = 20, batch: int = 128,
-              lr: float = 1e-3, fusion: FusionConfig | None = None, seed: int = 0, log=print):
+              lr: float = 1e-3, fusion: FusionConfig | None = None, seed: int = 0, log=print,
+              val: tuple[list[np.ndarray], np.ndarray] | None = None, info: dict | None = None):
     net = build_net(kind, fusion, in_ch=int(inputs[0].shape[1]))
-    return train_cell(net, inputs, y, epochs, batch, lr, seed, log, tag=kind)
+    return train_cell(net, inputs, y, epochs, batch, lr, seed, log, tag=kind, val=val, info=info)
+
+
+def inner_split(ds: Dataset, tr: np.ndarray, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Subject-grouped ~20 % validation split inside the training windows (for early stopping only;
+    the outer test fold is never seen). Falls back to no validation when there are < 3 subjects."""
+    tr = np.asarray(tr)
+    groups = ds.subject[tr]
+    if len(np.unique(groups)) < 3:
+        return tr, np.empty(0, dtype=tr.dtype)
+    sp = StratifiedGroupKFold(n_splits=min(5, len(np.unique(groups))), shuffle=True, random_state=seed)
+    a, b = next(sp.split(np.zeros(len(tr)), ds.y[tr], groups))
+    return tr[a], tr[b]
 
 
 def predict_net(net, inputs: list[np.ndarray], batch: int = 512) -> np.ndarray:
@@ -235,22 +286,30 @@ def predict_strict(net, head, scaler: Scaler, ds: Dataset, idx: np.ndarray) -> n
 
 
 def fit_predict(kind: str, ds: Dataset, tr: np.ndarray, te: np.ndarray, use_smote: bool, epochs: int,
-                fusion: FusionConfig | None = None, seed: int = 0, log=print, mode: str = MODE_STANDARD):
+                fusion: FusionConfig | None = None, seed: int = 0, log=print, mode: str = MODE_STANDARD,
+                early_stop: bool = True, info: dict | None = None):
     """Train on window indices `tr`, return (model, scaler, P(FATIGUE) per window of `te`)."""
     if mode == MODE_STRICT and kind == "paper-multiview":
         net, head, scaler = fit_strict(ds, tr, use_smote, epochs, fusion, seed, log)
         return (net, head), scaler, predict_strict(net, head, scaler, ds, te)
+    val = None
+    if kind != "rf-baseline" and early_stop:
+        tr, va = inner_split(ds, tr, seed)
+        if len(va):
+            val = model_inputs(kind, ds, va)[:2]
     xtr, ytr, _ = model_inputs(kind, ds, tr)
     xte, _, _ = model_inputs(kind, ds, te)
     scaler = Scaler.fit(xtr)
     xtr, xte = scaler.transform(xtr), scaler.transform(xte)
+    if val is not None:
+        val = (scaler.transform(val[0]), val[1])
     if use_smote:
         xtr, ytr = smote(xtr, ytr, seed)
     if kind == "rf-baseline":
         clf = RandomForestClassifier(n_estimators=300, min_samples_leaf=2, n_jobs=-1, random_state=seed)
         clf.fit(xtr[0], ytr)
         return clf, scaler, clf.predict_proba(xte[0])[:, 1]
-    net = train_net(kind, xtr, ytr, epochs=epochs, fusion=fusion, seed=seed, log=log)
+    net = train_net(kind, xtr, ytr, epochs=epochs, fusion=fusion, seed=seed, log=log, val=val, info=info)
     return net, scaler, predict_net(net, xte)
 
 
@@ -269,10 +328,11 @@ def cross_validate(kind: str, ds: Dataset, folds: int = 5, use_smote: bool = Tru
     fold_rows, all_y, all_p = [], [], []
     for i, (tr, te) in enumerate(splitter.split(np.zeros(len(ds.y)), ds.y, ds.subject), start=1):
         log(f"  fold {i}/{folds}: train={len(tr)} test={len(te)} test-subjects={sorted(set(ds.subject[te].tolist()))}")
-        _, _, p = fit_predict(kind, ds, tr, te, use_smote, epochs, fusion, seed=i, log=log, mode=mode)
+        fi: dict = {}
+        _, _, p = fit_predict(kind, ds, tr, te, use_smote, epochs, fusion, seed=i, log=log, mode=mode, info=fi)
         m = metrics(ds.y[te], p)
         fold_rows.append({"fold": i, "accuracy": m["accuracy"], "f1": m["f1"], "precision": m["precision"],
-                          "recall": m["recall"], "auc": m["auc"], "score": m["f1"]})
+                          "recall": m["recall"], "auc": m["auc"], "score": m["f1"], **fi})
         all_y.append(ds.y[te]); all_p.append(p)
         log(f"  fold {i}: acc={m['accuracy']:.4f} f1={m['f1']:.4f}")
     pooled = metrics(np.concatenate(all_y), np.concatenate(all_p))
@@ -291,6 +351,9 @@ def cross_validate(kind: str, ds: Dataset, folds: int = 5, use_smote: bool = Tru
         "dataSource": ds.meta.get("dataSource", "SIMULATED"),
         "datasetVersion": ds.meta.get("datasetVersion"),
         "seconds": round(time.time() - t0, 1),
+        "maxEpochs": epochs,
+        "earlyStopping": "subject-grouped 20 % inner validation, patience 5" if any("bestEpoch" in f for f in fold_rows) else None,
+        "suggestedEpochs": int(np.median([f["bestEpoch"] for f in fold_rows])) if any("bestEpoch" in f for f in fold_rows) else None,
     }
 
 
@@ -383,12 +446,22 @@ def _portable(entry: dict) -> dict:
     """Registry paths are absolute on the machine that trained them; fall back to models_dir/<file name>."""
     for k in _PATH_KEYS:
         v = entry.get(k)
-        if not v or Path(v).exists():
+        if not v or (Path(v).is_absolute() and Path(v).exists()):
             continue
         local = settings.models_dir / re.split(r"[\\/]", v)[-1]
         if local.exists():
             entry[k] = str(local)
     return entry
+
+
+def _relative(entry: dict) -> dict:
+    """Artefacts inside models_dir are stored by file name so the registry works on any machine."""
+    e = dict(entry)
+    for k in _PATH_KEYS:
+        v = e.get(k)
+        if v and Path(v).is_absolute() and Path(v).parent.resolve() == settings.models_dir.resolve():
+            e[k] = Path(v).name
+    return e
 
 
 def load_registry() -> list[dict]:
@@ -408,7 +481,7 @@ def save_registry(entries: list[dict]) -> None:
         for e in entries:
             e["production"] = e["version"] == keep
     tmp = settings.registry_file.with_suffix(".tmp")
-    tmp.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.write_text(json.dumps([_relative(e) for e in entries], ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(settings.registry_file)
 
 

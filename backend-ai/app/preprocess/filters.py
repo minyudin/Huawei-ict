@@ -10,6 +10,7 @@ The paper filters 200-500 Hz for its CNN (sec 4.7) but reports the 5-10 Hz power
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Literal
 
 import numpy as np
@@ -22,6 +23,7 @@ Pipeline = Literal["STANDARD", "PAPER_MODEL", "LOW_FREQ"]
 _cfg = settings.pipeline
 
 
+@lru_cache(maxsize=64)
 def _sos_band(fs: float, low: float, high: float, order: int = 4):
     nyq = fs / 2.0
     high = min(high, nyq * 0.98)
@@ -29,6 +31,11 @@ def _sos_band(fs: float, low: float, high: float, order: int = 4):
     if low >= high:
         raise ValueError(f"invalid band {low}-{high} Hz for fs={fs}")
     return sps.butter(order, [low / nyq, high / nyq], btype="bandpass", output="sos")
+
+
+@lru_cache(maxsize=16)
+def _sos_low(fs: float, cut: float, order: int = 4):
+    return sps.butter(order, cut / (fs / 2.0), btype="lowpass", output="sos")
 
 
 def _filt(sos, x: np.ndarray) -> np.ndarray:
@@ -39,11 +46,16 @@ def _filt(sos, x: np.ndarray) -> np.ndarray:
     return sps.sosfilt(sos, x, axis=-1)
 
 
+@lru_cache(maxsize=16)
+def _notch_coeffs(freq: float, q: float, fs: float):
+    return sps.iirnotch(freq, q, fs)
+
+
 def notch(x: np.ndarray, fs: float, freq: float | None = None, q: float | None = None) -> np.ndarray:
     freq = freq or _cfg.notch
     if freq <= 0 or freq >= fs / 2:
         return x
-    b, a = sps.iirnotch(freq, q or _cfg.notch_q, fs)
+    b, a = _notch_coeffs(float(freq), float(q or _cfg.notch_q), float(fs))
     if x.shape[-1] > 3 * max(len(a), len(b)):
         return sps.filtfilt(b, a, x, axis=-1)
     return sps.lfilter(b, a, x, axis=-1)
@@ -88,7 +100,7 @@ def apply_pipeline(x: np.ndarray, fs: float, pipeline: Pipeline = "STANDARD", ov
         return y
     if pipeline == "LOW_FREQ":
         nyq = fs / 2.0
-        sos = sps.butter(4, min(o.get("bandpassHigh", _cfg.lowfreq_cut), nyq * 0.9) / nyq, btype="lowpass", output="sos")
+        sos = _sos_low(float(fs), float(min(o.get("bandpassHigh", _cfg.lowfreq_cut), nyq * 0.9)))
         y = _filt(sos, x - x.mean())
         if o.get("normalize", False):
             y = zscore(y)

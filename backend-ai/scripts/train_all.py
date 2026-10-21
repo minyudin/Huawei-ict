@@ -84,7 +84,7 @@ def register(info: dict, kind: str, ds: dsmod.Dataset, dataset_version: str, ev:
         "evaluationProtocol": ev.get("split"),
         "smoteStage": ev.get("smoteStage"),
         "epochs": epochs,
-        **art,
+        **{k: Path(v).name if k.endswith("Path") else v for k, v in art.items()},   # portable: resolved against models_dir
         "metrics": {k: ev[k] for k in ("accuracy", "precision", "recall", "f1", "auc")},
         "trainedAt": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
         "production": prev.get("production", default_production),
@@ -133,8 +133,9 @@ def main() -> None:
         (settings.models_dir / f"{info['version']}.evaluation.json").write_text(json.dumps(ev, ensure_ascii=False, indent=2), encoding="utf-8")
         log(f"CV {info['version']}: acc={ev['accuracy']:.4f} f1={ev['f1']:.4f} auc={ev['auc']:.4f}")
         log(f"=== {info['version']}: final training on all data ===")
-        art = train_final(kind, ds, info["version"], epochs=epochs + 5, log=log, mode=MODE_STANDARD)
-        register(info, kind, ds, version, ev, art, epochs + 5, MODE_STANDARD, default_production=kind == "paper-multiview")
+        final_epochs = ev.get("suggestedEpochs") or epochs + 5
+        art = train_final(kind, ds, info["version"], epochs=final_epochs, log=log, mode=MODE_STANDARD)
+        register(info, kind, ds, version, ev, art, final_epochs, MODE_STANDARD, default_production=kind == "paper-multiview")
 
     if not args.skip_ablation and "paper-multiview" in args.only:
         log("=== fusion ablation (Table S2 analogue, subject-grouped) ===")

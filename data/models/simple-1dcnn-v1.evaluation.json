@@ -1,68 +1,93 @@
 {
-  "accuracy": 0.8206003178869329,
-  "precision": 0.8694449314035984,
-  "recall": 0.8458357887760309,
-  "f1": 0.8421069747753066,
-  "auc": 0.8920371047868636,
+  "accuracy": 0.7662133009477207,
+  "precision": 0.824292189654631,
+  "recall": 0.8408519979045603,
+  "f1": 0.8061085382244265,
+  "auc": 0.8274893901501706,
   "confusionMatrix": [
     [
-      2567,
-      654
+      2174,
+      1047
     ],
     [
-      829,
-      3958
+      780,
+      4007
     ]
   ],
-  "trueNegativeRate": 0.7969574666252717,
-  "truePositiveRate": 0.826822644662628,
+  "trueNegativeRate": 0.6749456690468798,
+  "truePositiveRate": 0.8370587006475873,
   "folds": [
     {
       "fold": 1,
-      "accuracy": 0.72790813779331,
-      "f1": 0.706831629908553,
-      "precision": 1.0,
-      "recall": 0.5465890183028286,
-      "auc": 0.9863201364351134
+      "accuracy": 0.8572141787319022,
+      "f1": 0.8680811808118081,
+      "precision": 0.974120082815735,
+      "recall": 0.7828618968386023,
+      "auc": 0.9695015174459546,
+      "score": 0.8680811808118081,
+      "bestEpoch": 2,
+      "bestValLoss": 0.671,
+      "epochsRun": 7
     },
     {
       "fold": 2,
-      "accuracy": 0.8857901726427623,
-      "f1": 0.9036954087346024,
-      "precision": 0.9067415730337078,
-      "recall": 0.9006696428571429,
-      "auc": 0.9608075966042154
+      "accuracy": 0.6945551128818062,
+      "f1": 0.6681096681096681,
+      "precision": 0.9448979591836735,
+      "recall": 0.5167410714285714,
+      "auc": 0.8709126170960187,
+      "score": 0.6681096681096681,
+      "bestEpoch": 1,
+      "bestValLoss": 2.1899,
+      "epochsRun": 6
     },
     {
       "fold": 3,
-      "accuracy": 0.8610554442217769,
-      "f1": 0.8931140801644398,
-      "precision": 0.834774255523535,
-      "recall": 0.9602209944751381,
-      "auc": 0.9613800955651784
+      "accuracy": 0.8062792251169004,
+      "f1": 0.8544176706827309,
+      "precision": 0.7828886844526219,
+      "recall": 0.9403314917127071,
+      "auc": 0.9188535911602209,
+      "score": 0.8544176706827309,
+      "bestEpoch": 3,
+      "bestValLoss": 0.9289,
+      "epochsRun": 8
     },
     {
       "fold": 4,
-      "accuracy": 0.8161225849433711,
-      "f1": 0.8561001042752867,
-      "precision": 0.8041136141038198,
-      "recall": 0.915273132664437,
-      "auc": 0.9077720436776008
+      "accuracy": 0.832778147901399,
+      "f1": 0.8732963149924281,
+      "precision": 0.7979704797047971,
+      "recall": 0.9643255295429208,
+      "auc": 0.8690244154540152,
+      "score": 0.8732963149924281,
+      "bestEpoch": 1,
+      "bestValLoss": 1.1281,
+      "epochsRun": 6
     },
     {
       "fold": 5,
-      "accuracy": 0.8121252498334444,
-      "f1": 0.8507936507936508,
-      "precision": 0.8015952143569293,
-      "recall": 0.9064261555806088,
-      "auc": 0.9057302549677021
+      "accuracy": 0.6402398401065956,
+      "f1": 0.766637856525497,
+      "precision": 0.6215837421163279,
+      "recall": 1.0,
+      "auc": 0.9468205237432475,
+      "score": 0.766637856525497,
+      "bestEpoch": 5,
+      "bestValLoss": 0.995,
+      "epochsRun": 10
     }
   ],
   "nFolds": 5,
   "useSmote": true,
+  "mode": "STANDARD",
   "split": "StratifiedGroupKFold(by subject)",
+  "smoteStage": "input",
   "dataSource": "SIMULATED",
   "datasetVersion": "sim-sitting-v1",
-  "seconds": 385.7,
+  "seconds": 294.0,
+  "maxEpochs": 15,
+  "earlyStopping": "subject-grouped 20 % inner validation, patience 5",
+  "suggestedEpochs": 2,
   "modelVersion": "simple-1dcnn-v1"
 }

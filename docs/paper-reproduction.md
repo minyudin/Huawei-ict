@@ -118,22 +118,43 @@
 
 ## 4. 结果
 
-| 模型 | 评估方式 | Accuracy | F1 | AUC | 状态 |
-|---|---|---|---|---|---|
-| rf-baseline-v1（手工特征 + 随机森林） | 按受试者分组五折 | 0.783 | 0.823 | 0.884 | 已完成 |
-| simple-1dcnn-v1（MindSpore） | 按受试者分组五折 | 待训练 | | | 训练曾被中断，需要重新执行 |
-| paper-multiview-v1（MindSpore，A2+B2+C2） | 按受试者分组五折 | 待训练 | | | 训练曾被中断，需要重新执行 |
+2026-10-21 在重建后的 12 通道仿真数据集 `sim-sitting-v1`（16 名仿真受试者、8008 个 2 s 窗口，NORMAL 3221 / FATIGUE 4787，特征版本 `pseudo-image-v3-12ch-ica`）上，按受试者分组五折（`StratifiedGroupKFold`）评估。三个模型用同一份数据、同一划分：
 
-消融实验结果（Table S2 的对应版本）保存在 `data/models/paper-multiview-v1.ablation.json`，可在科研中心查看。
+| 模型 | Accuracy | F1 | AUC | 线上状态 |
+|---|---|---|---|---|
+| rf-baseline-v1（手工特征 + 随机森林） | 0.761 | 0.802 | **0.847** | **生产模型** |
+| simple-1dcnn-v1（MindSpore） | **0.766** | **0.806** | 0.827 | 已注册 |
+| paper-multiview-v1（MindSpore，A2+B2+C2） | 0.753 | 0.783 | 0.838 | 已注册 |
 
-论文报告的参考值：五折平均准确率 88.73%，F1 94.57%；A2+B2+C2 组合的真阳性率 81.22%、真阴性率 95.00%。
+各折准确率：多视图网络 0.62 / 0.81 / 0.68 / 0.84 / 0.81，随机森林 0.73 / 0.80 / 0.71 / 0.79 / 0.78。
+
+**结论（如实）**：在仿真数据上，论文多视图网络没有优于随机森林和 1D CNN，三者差距在折间波动范围内，因此生产模型仍为随机森林。早停记录显示多视图网络在第 1–2 轮验证损失就最低，之后迅速上升，说明它很快记住了训练受试者的个体差异，跨受试者泛化不足。这与论文的设定不同：论文用的是真实受试者数据、普通分层 K 折（同一受试者的窗口可同时出现在训练和测试集），本项目的划分更严格。
+
+可能的改进方向（尚未实施）：按个人基线做受试者内归一化；增大仿真受试者数量与个体差异；接入真实数据后重新评估。
+
+消融实验（Table S2 的对应版本，8 种融合组合）2026-10-21 在 2 核 / 8 GB 机器上跑到第 5 组时进程被系统强制结束（退出码 137，疑似内存不足），`paper-multiview-v1.ablation.json` 未生成。已完成的 5 组在留出集上准确率为 68–73 %，真阴性率接近 100 %、真阳性率约 48–55 %，即模型偏向判为正常。需要在更大内存的机器上用 `python scripts/train_all.py --only paper-multiview` 重跑。
+
+论文报告的参考值：五折平均准确率 88.73%，F1 94.57%；A2+B2+C2 组合的真阳性率 81.22%、真阴性率 95.00%。上表数字来自仿真数据，**不能**与论文数字直接比较，也不代表真实场景性能。
+
+### 4.1 训练代码改动（2026-10-21）
+
+| 改动 | 位置 | 说明 |
+|---|---|---|
+| 早停 | `app/training/trainer.py`：`train_cell(val=…, patience=5)`、`inner_split()` | 在每个训练折内部再按受试者划出约 20 % 作为验证集，保留验证损失最低的那一轮权重；外层测试折完全不参与。`cross_validate` 输出每折 `bestEpoch` 和 `suggestedEpochs`（中位数），`train_all.py` 用它作为全量训练轮数 |
+| 滤波器系数缓存 | `app/preprocess/filters.py`：`_sos_band`、`_sos_low`、`_notch_coeffs` 加 `lru_cache` | 原先每个窗口每个通道都重新设计 Butterworth / 陷波器，约占特征提取耗时的 17 %；输出完全不变 |
+| 数据集构建并行度 | `app/training/dataset.py`：`build()` | 进程数取 `min(workers, CPU 核数, 受试者数)`，避免小机器上开 12 个进程抢 CPU |
+| 注册表可移植路径 | `app/training/trainer.py`：`_relative()`、`_portable()`；`scripts/train_all.py` | `model_registry.json` 只存文件名，按 `models_dir` 解析；修复了原来存 Windows 绝对路径的问题 |
+
+数据集文件：12 通道版 `data/datasets/sim-sitting-v1/data.npz` 约 215 MB，超过 GitHub 单文件 100 MB 限制，**没有提交到仓库**（仓库里仍是旧的 2 通道版本，`train_all.py` 会检测到特征版本过期并自动重建）。重建命令：`python scripts/build_dataset.py --source sim`。
+
+已知耗时：在 2 核 CPU 上重建数据集约 33 分钟（ICA 约占特征提取的一半以上，且 FastICA 常跑满 `ica_max_iter=400` 次迭代），多视图网络每轮约 40–50 秒。
 
 ## 5. 复现命令
 
 ```powershell
 cd myoguard/backend-ai
 .venv\Scripts\python.exe scripts\build_dataset.py --source sim      # 仿真数据集，约 1–2 分钟（train_all 缺少数据集时也会自动构建）
-.venv\Scripts\python.exe scripts\train_all.py                       # 三个模型 + 消融实验，CPU 约 70 分钟
+.venv\Scripts\python.exe scripts\train_all.py                       # 三个模型 + 消融实验；2 核 CPU 上约 1.5 小时（不含数据集重建）
 .venv\Scripts\python.exe scripts\train_all.py --only paper-multiview --skip-ablation
 ```
 

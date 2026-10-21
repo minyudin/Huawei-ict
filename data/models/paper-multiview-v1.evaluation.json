@@ -1,0 +1,93 @@
+{
+  "accuracy": 0.7531204160816628,
+  "precision": 0.808775951087329,
+  "recall": 0.837065856299672,
+  "f1": 0.7833538003460976,
+  "auc": 0.8380844853860454,
+  "confusionMatrix": [
+    [
+      2101,
+      1120
+    ],
+    [
+      922,
+      3865
+    ]
+  ],
+  "trueNegativeRate": 0.6522819000310462,
+  "truePositiveRate": 0.8073950282013788,
+  "folds": [
+    {
+      "fold": 1,
+      "accuracy": 0.6225661507738393,
+      "f1": 0.5412621359223301,
+      "precision": 1.0,
+      "recall": 0.37104825291181365,
+      "auc": 0.9795731624986239,
+      "score": 0.5412621359223301,
+      "bestEpoch": 2,
+      "bestValLoss": 0.3357,
+      "epochsRun": 7
+    },
+    {
+      "fold": 2,
+      "accuracy": 0.8067729083665338,
+      "f1": 0.8496124031007752,
+      "precision": 0.7911453320500481,
+      "recall": 0.9174107142857143,
+      "auc": 0.9216261709601873,
+      "score": 0.8496124031007752,
+      "bestEpoch": 1,
+      "bestValLoss": 1.3757,
+      "epochsRun": 6
+    },
+    {
+      "fold": 3,
+      "accuracy": 0.6826987307949232,
+      "f1": 0.7921225382932167,
+      "precision": 0.6557971014492754,
+      "recall": 1.0,
+      "auc": 0.9623152157682545,
+      "score": 0.7921225382932167,
+      "bestEpoch": 1,
+      "bestValLoss": 1.1907,
+      "epochsRun": 6
+    },
+    {
+      "fold": 4,
+      "accuracy": 0.8421052631578947,
+      "f1": 0.8776458440887971,
+      "precision": 0.8173076923076923,
+      "recall": 0.947603121516165,
+      "auc": 0.9379997342133823,
+      "score": 0.8776458440887971,
+      "bestEpoch": 1,
+      "bestValLoss": 1.4699,
+      "epochsRun": 6
+    },
+    {
+      "fold": 5,
+      "accuracy": 0.8114590273151232,
+      "f1": 0.8561260803253686,
+      "precision": 0.7796296296296297,
+      "recall": 0.9492671927846674,
+      "auc": 0.8466016547378162,
+      "score": 0.8561260803253686,
+      "bestEpoch": 5,
+      "bestValLoss": 0.5711,
+      "epochsRun": 10
+    }
+  ],
+  "nFolds": 5,
+  "useSmote": true,
+  "mode": "STANDARD",
+  "split": "StratifiedGroupKFold(by subject)",
+  "smoteStage": "input",
+  "dataSource": "SIMULATED",
+  "datasetVersion": "sim-sitting-v1",
+  "seconds": 1164.8,
+  "maxEpochs": 20,
+  "earlyStopping": "subject-grouped 20 % inner validation, patience 5",
+  "suggestedEpochs": 1,
+  "modelVersion": "paper-multiview-v1"
+}

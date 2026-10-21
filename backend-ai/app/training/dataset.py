@@ -160,7 +160,8 @@ def build(n_subjects: int = 16, step_s: float = 8.0, version: str = "sim-sitting
     """SIMULATED dataset. mode=PAPER_STRICT generates at 2 kHz and stores the paper-only views."""
     t0 = time.time()
     seeds = list(range(101, 101 + n_subjects))
-    with ProcessPoolExecutor(max_workers=workers) as ex:
+    import os
+    with ProcessPoolExecutor(max_workers=max(1, min(workers, os.cpu_count() or 1, n_subjects))) as ex:
         parts = list(ex.map(_subject_windows, [(s, step_s, mode) for s in seeds]))
     meta = {
         "datasetVersion": version,

@@ -1,5 +1,73 @@
 [
   {
+    "version": "paper-multiview-v1",
+    "name": "论文多视图三分支网络（A2+B2+C2）",
+    "framework": "MINDSPORE",
+    "architecture": "MULTI_VIEW_BRANCH_SA",
+    "kind": "paper-multiview",
+    "task": "FATIGUE_BINARY_CLASSIFICATION",
+    "classes": [
+      "NORMAL",
+      "FATIGUE"
+    ],
+    "mode": "STANDARD",
+    "datasetVersion": "sim-sitting-v1",
+    "dataSource": "SIMULATED",
+    "samplingRate": 1000,
+    "fusion": "A2+B2+C2",
+    "windowSeconds": 2.0,
+    "featureVersion": "pseudo-image-v3-12ch-ica",
+    "evaluationProtocol": "StratifiedGroupKFold(by subject)",
+    "smoteStage": "input",
+    "epochs": 1,
+    "modelPath": "paper-multiview-v1.ckpt",
+    "scalerPath": "paper-multiview-v1.scaler.npz",
+    "inputChannels": 12,
+    "metrics": {
+      "accuracy": 0.7531204160816628,
+      "precision": 0.808775951087329,
+      "recall": 0.837065856299672,
+      "f1": 0.7833538003460976,
+      "auc": 0.8380844853860454
+    },
+    "trainedAt": "2026-10-21T14:15:08+08:00",
+    "production": false
+  },
+  {
+    "version": "simple-1dcnn-v1",
+    "name": "轻量 1D CNN 基线",
+    "framework": "MINDSPORE",
+    "architecture": "SIMPLE_1D_CNN",
+    "kind": "simple-1dcnn",
+    "task": "FATIGUE_BINARY_CLASSIFICATION",
+    "classes": [
+      "NORMAL",
+      "FATIGUE"
+    ],
+    "mode": "STANDARD",
+    "datasetVersion": "sim-sitting-v1",
+    "dataSource": "SIMULATED",
+    "samplingRate": 1000,
+    "fusion": null,
+    "windowSeconds": 2.0,
+    "featureVersion": "pseudo-image-v3-12ch-ica",
+    "evaluationProtocol": "StratifiedGroupKFold(by subject)",
+    "smoteStage": "input",
+    "epochs": 2,
+    "modelPath": "simple-1dcnn-v1.ckpt",
+    "scalerPath": "simple-1dcnn-v1.scaler.npz",
+    "inputChannels": 12,
+    "metrics": {
+      "accuracy": 0.7662133009477207,
+      "precision": 0.824292189654631,
+      "recall": 0.8408519979045603,
+      "f1": 0.8061085382244265,
+      "auc": 0.8274893901501706
+    },
+    "trainedAt": "2026-10-21T14:20:30+08:00",
+    "production": false
+  },
+  {
     "version": "rf-baseline-v1",
     "name": "手工特征 + 随机森林基线",
     "framework": "SKLEARN",
@@ -10,21 +78,27 @@
       "NORMAL",
       "FATIGUE"
     ],
+    "mode": "STANDARD",
     "datasetVersion": "sim-sitting-v1",
     "dataSource": "SIMULATED",
+    "samplingRate": 1000,
     "fusion": null,
     "windowSeconds": 2.0,
+    "featureVersion": "pseudo-image-v3-12ch-ica",
+    "evaluationProtocol": "StratifiedGroupKFold(by subject)",
+    "smoteStage": "input",
     "epochs": 20,
-    "modelPath": "C:\\Users\\lenovo\\Desktop\\华为cit建设\\myoguard\\data\\models\\rf-baseline-v1.pkl",
-    "scalerPath": "C:\\Users\\lenovo\\Desktop\\华为cit建设\\myoguard\\data\\models\\rf-baseline-v1.scaler.npz",
+    "modelPath": "rf-baseline-v1.pkl",
+    "scalerPath": "rf-baseline-v1.scaler.npz",
+    "inputChannels": null,
     "metrics": {
-      "accuracy": 0.7828552630632704,
-      "precision": 0.8197455518208999,
-      "recall": 0.8539557650622485,
-      "f1": 0.8228167980415468,
-      "auc": 0.8844453638051468
+      "accuracy": 0.7612841623525005,
+      "precision": 0.8083008216316465,
+      "recall": 0.8380609925799231,
+      "f1": 0.8018987242376543,
+      "auc": 0.8474002114414316
     },
-    "trainedAt": "2026-10-13T15:40:27+08:00",
+    "trainedAt": "2026-10-21T14:20:40+08:00",
     "production": true
   }
 ]
