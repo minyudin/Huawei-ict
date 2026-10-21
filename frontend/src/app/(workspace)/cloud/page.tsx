@@ -107,6 +107,8 @@ function adoptionOf(id: string, dep: Record<string, unknown> | undefined, modelV
     case 'iotda':
       return dep.iotdaEnabled ? { label: '转发入口已启用', fill: C.teal700 } : PLANNED
     case 'ma':
+      if (dep.forecastEnabled) return dep.forecastValidated ? { label: '盘古预测已启用', fill: C.teal700 } : { label: '盘古预测未验证', fill: C.warnInk }
+      return PLANNED
     case 'ca':
       return PLANNED
     default:

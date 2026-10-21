@@ -1142,6 +1142,54 @@ GET /api/v1/sessions/{sessionId}/risk-events
 GET /api/v1/risk-events/{riskEventId}
 ```
 
+## 14.5 盘古预测：还能坐多久
+
+```http
+GET /api/v1/sessions/{sessionId}/risk/forecast
+```
+
+调用部署在 ModelArts Studio 上的 `Pangu-Predict-Reg-TS` 时序回归服务，预测未来风险分，换算成「约 N 分钟后进入高风险（风险分 ≥ 61）」。实现与配置见《[盘古预测接入说明](./MyoGuard_盘古预测接入说明.md)》。**当前状态：代码完成，未在华为云联调**。
+
+只有同时满足以下条件才返回 `available=true`，否则前端不显示任何预测：
+
+1. `MYOGUARD_FORECAST_ENABLED=true`，且配置了服务地址和一种认证（API Key 或 IAM 账号）；
+2. 已用 `backend-ai/scripts/forecast_eval.py --predictor pangu` 在留出会话上测得平均误差，并写入 `MYOGUARD_FORECAST_MAE_MINUTES`，且不超过 `MYOGUARD_FORECAST_MAX_MAE_MINUTES`（默认 5 分钟）；
+3. 会话已有 `context-len` 个重采样点（默认 48 × 30 秒 = 24 分钟）；当前风险分低于 61。
+
+成功响应 `data`：
+
+```json
+{
+  "provider": "PANGU_PREDICT",
+  "model": "Pangu-Predict-Reg-TS",
+  "stepSeconds": 30,
+  "horizonMinutes": 16,
+  "maeMinutes": 3.2,
+  "sourceType": "SIMULATION",
+  "basedOnElapsedSecond": 2310,
+  "currentRiskScore": 47.5,
+  "available": true,
+  "minutesToHigh": 6.5,
+  "beyondHorizon": false,
+  "predicted": [48.1, 49.0, "..."],
+  "generatedAt": 1760860000000
+}
+```
+
+`beyondHorizon=true` 时 `minutesToHigh=null`，表示预测窗口（`horizonMinutes`）内不会进入高风险。
+
+不可用时 `available=false`，`reason` 取值：
+
+| reason | 含义 |
+|---|---|
+| `DISABLED` | 未开启或未配置服务地址 / 认证（当前默认） |
+| `NOT_VALIDATED` | 未记录留出误差，或误差超过上限 |
+| `INSUFFICIENT_HISTORY` | 历史不足，`needMinutes` 为还需等待的分钟数 |
+| `ALREADY_HIGH` | 当前已是高风险，不再预测 |
+| `SERVICE_ERROR` | 盘古服务调用失败，`message` 为错误摘要 |
+
+同一会话在新的重采样点出现前复用上一次结果，不重复调用盘古服务。
+
 ---
 
 # 15. Intervention 干预接口
@@ -1436,6 +1484,28 @@ GET  /api/v1/research/models/{modelId}/ablation
 GET  /api/v1/research/overview                       # 受试者、Session、窗口、标签分布等统计
 ```
 
+## 18.5.2 盘古预测训练数据导出
+
+```http
+GET /api/v1/research/forecast-dataset.csv?sourceType=SIMULATION
+```
+
+研究员 / 管理员可用。导出所有已结束（`FINISHED`）且 `sourceType` 匹配的会话，格式按 ModelArts Studio 预测类数据集要求：UTF-8 无 BOM 的 CSV，每行一个时间点，每列一个特征。
+
+| 列 | 说明 |
+|---|---|
+| `session_id` | 会话 ID，作为标识列区分不同序列，不同会话不会拼接成一条序列 |
+| `ts` | 会话开始时间 + 会话内秒数，格式 `yyyy-MM-dd HH:mm:ss` |
+| `sit_min` | 连续久坐分钟（风险因子 `SITTING_DURATION`） |
+| `mdf` | 中值频率 Hz |
+| `psa5to10` | 5–10 Hz 能量占比 |
+| `mpr` | 多峰事件比例 |
+| `fatigue_p` | 疲劳概率 |
+| `base_dev` | 个人基线偏离度（无基线时为 0） |
+| `risk_score` | 风险分 0–100，**预测目标列**，放在最后 |
+
+分析窗口按 `myoguard.forecast.step-seconds`（默认 30 秒，会话内时间）重采样，取每个格点之前最近的一个窗口。线上推理用同一段代码（`ForecastSeries`）构造输入，列名和采样间隔保证一致。
+
 ---
 
 ## 18.6 数据集信息
@@ -1637,6 +1707,8 @@ GET /api/v1/system/info
     "storageType": "LOCAL_FILE",     // LOCAL_FILE | OBS
     "obsConfigured": false,          // OBS endpoint 与 bucket 均已配置
     "iotdaEnabled": false,           // MYOGUARD_IOTDA_ENABLED=true 且转发 token 非空；只说明网关入口就绪，不代表 IoTDA 已推送
+    "forecastEnabled": false,        // MYOGUARD_FORECAST_ENABLED=true 且配置了盘古预测服务地址 + 认证
+    "forecastValidated": false,      // 已写入留出误差 MYOGUARD_FORECAST_MAE_MINUTES 且不超过上限；两者都为 true 才会显示预测
     "llm": "NOT_CONFIGURED",         // knowledge-service /health 的 llm 字段：HUAWEI_LLM | NOT_CONFIGURED
     "llmModel": null
   }

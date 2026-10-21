@@ -52,6 +52,8 @@ export default function SessionLivePage({ params }: { params: { sessionId: strin
     .filter((p) => typeof p.y === 'number')
   const lastT = base.length ? base[base.length - 1].t : 0
   const extra = (live?.riskHistory ?? []).filter((r) => r.t > lastT).map((r) => ({ t: r.t, y: r.riskScore }))
+  const forecast = useApi(() => (running ? api.sessions.riskForecast(id) : null), [id, running], { interval: running ? 15000 : undefined, keepPrevious: true })
+  const fc = forecast.data?.available ? forecast.data : null
   const riskPoints: RiskPoint[] = [...base, ...extra].slice(-240).map((p, i) => ({ x: i, y: p.y }))
 
   // ---- closing snapshots for a finished session (REST, fetched once)
@@ -169,7 +171,15 @@ export default function SessionLivePage({ params }: { params: { sessionId: strin
         </div>
       </Section>
 
-      <Section title="风险演化" meta={riskPoints.length ? `${riskPoints.length} 个分析窗口` : undefined}>
+      <Section
+        title="风险演化"
+        meta={[
+          riskPoints.length ? `${riskPoints.length} 个分析窗口` : null,
+          fc ? (fc.beyondHorizon ? `盘古预测：${Math.round(fc.horizonMinutes ?? 0)} 分钟内不会进入高风险` : `盘古预测：约 ${Math.max(1, Math.round(fc.minutesToHigh ?? 0))} 分钟后进入高风险（误差约 ${fc.maeMinutes} 分钟）`) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined}
+      >
         <RiskChart points={riskPoints} />
       </Section>
 

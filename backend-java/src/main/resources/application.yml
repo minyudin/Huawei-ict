@@ -82,6 +82,23 @@ myoguard:
   iotda:                       # Huawei Cloud IoTDA rule-engine HTTP push, see docs/MyoGuard_IoTDA接入说明.md
     enabled: ${MYOGUARD_IOTDA_ENABLED:false}
     forward-token: ${MYOGUARD_IOTDA_FORWARD_TOKEN:}
+  forecast:                    # Pangu forecast "minutes until high risk", see docs/MyoGuard_盘古预测接入说明.md
+    enabled: ${MYOGUARD_FORECAST_ENABLED:false}
+    url: ${MYOGUARD_FORECAST_URL:}
+    api-key: ${MYOGUARD_FORECAST_API_KEY:}
+    iam:
+      endpoint: ${MYOGUARD_FORECAST_IAM_ENDPOINT:https://iam.cn-southwest-2.myhuaweicloud.com}
+      domain: ${MYOGUARD_FORECAST_IAM_DOMAIN:}
+      username: ${MYOGUARD_FORECAST_IAM_USERNAME:}
+      password: ${MYOGUARD_FORECAST_IAM_PASSWORD:}
+      project: ${MYOGUARD_FORECAST_IAM_PROJECT:cn-southwest-2}
+    step-seconds: ${MYOGUARD_FORECAST_STEP_SECONDS:30}
+    context-len: ${MYOGUARD_FORECAST_CONTEXT_LEN:48}
+    prediction-len: ${MYOGUARD_FORECAST_PREDICTION_LEN:32}
+    high-threshold: 61
+    mae-minutes: ${MYOGUARD_FORECAST_MAE_MINUTES:}
+    max-mae-minutes: ${MYOGUARD_FORECAST_MAX_MAE_MINUTES:5}
+    model-name: ${MYOGUARD_FORECAST_MODEL_NAME:Pangu-Predict-Reg-TS}
   storage:
     type: LOCAL_FILE           # LOCAL_FILE | OBS
     root: ../data/sessions

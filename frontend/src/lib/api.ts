@@ -294,6 +294,7 @@ export const api = {
     riskLatest: (id: string) => get<T.RiskLatest | null>(`/sessions/${s(id)}/risk/latest`),
     riskTimeline: (id: string) =>
       get<T.RiskTimelinePoint[] | { points: T.RiskTimelinePoint[] }>(`/sessions/${s(id)}/risk/timeline`),
+    riskForecast: (id: string) => get<T.RiskForecast>(`/sessions/${s(id)}/risk/forecast`),
     riskEvents: (id: string) => get<T.RiskEvent[] | T.Page<T.RiskEvent>>(`/sessions/${s(id)}/risk-events`),
     interventions: (id: string) => get<T.Intervention[] | T.Page<T.Intervention>>(`/sessions/${s(id)}/interventions`),
     createIntervention: (id: string, body: T.InterventionCreateRequest) =>

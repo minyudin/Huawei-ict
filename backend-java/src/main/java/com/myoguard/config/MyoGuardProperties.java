@@ -22,6 +22,7 @@ public class MyoGuardProperties {
     private Replay replay = new Replay();
     private Seed seed = new Seed();
     private Iotda iotda = new Iotda();
+    private Forecast forecast = new Forecast();
 
     @Data
     public static class Cors {
@@ -122,5 +123,36 @@ public class MyoGuardProperties {
         private boolean enabled = false;
         /** Shared token the IoTDA rule action sends in the X-Iotda-Token header; blank rejects every push. */
         private String forwardToken = "";
+    }
+
+    /** Pangu forecast model (ModelArts Studio) for "minutes until high risk", see docs/MyoGuard_盘古预测接入说明.md. */
+    @Data
+    public static class Forecast {
+        private boolean enabled = false;
+        /** API URL of the deployed Pangu-Predict-Reg-TS service (deployment detail page); a trailing "/" is added. */
+        private String url = "";
+        /** API Key auth (X-Apig-AppCode); when blank, IAM token auth is used. */
+        private String apiKey = "";
+        private Iam iam = new Iam();
+        /** Resampling grid of the training CSV and the online context; must match the trained model. */
+        private double stepSeconds = 30;
+        private int contextLen = 48;
+        private int predictionLen = 32;
+        private double highThreshold = 61;
+        /** Held-out MAE (minutes) measured with backend-ai/scripts/forecast_eval.py; null = not validated, never shown. */
+        private Double maeMinutes;
+        private double maxMaeMinutes = 5;
+        private String modelName = "Pangu-Predict-Reg-TS";
+        private int connectTimeoutMs = 3000;
+        private int readTimeoutMs = 10000;
+    }
+
+    @Data
+    public static class Iam {
+        private String endpoint = "https://iam.cn-southwest-2.myhuaweicloud.com";
+        private String domain = "";
+        private String username = "";
+        private String password = "";
+        private String project = "cn-southwest-2";
     }
 }

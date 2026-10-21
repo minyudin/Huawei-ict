@@ -1,6 +1,7 @@
 package com.myoguard.controller;
 
 import com.myoguard.application.BaselineService;
+import com.myoguard.application.ForecastService;
 import com.myoguard.application.MonitoringQueryService;
 import com.myoguard.common.ApiResponse;
 import com.myoguard.common.PageResult;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class MonitoringController {
     private final MonitoringQueryService monitoring;
     private final BaselineService baselineService;
+    private final ForecastService forecastService;
 
     @GetMapping("/sessions/{sessionId}/realtime")
     public ApiResponse<RealtimeVO> realtime(@PathVariable Long sessionId) {
@@ -66,6 +68,12 @@ public class MonitoringController {
     @GetMapping("/sessions/{sessionId}/risk/latest")
     public ApiResponse<RiskVO> latestRisk(@PathVariable Long sessionId) {
         return ApiResponse.ok(monitoring.latestRisk(sessionId));
+    }
+
+    /** Pangu forecast "minutes until high risk"; available=false with a reason when not configured / validated. */
+    @GetMapping("/sessions/{sessionId}/risk/forecast")
+    public ApiResponse<Map<String, Object>> riskForecast(@PathVariable Long sessionId) {
+        return ApiResponse.ok(forecastService.forecast(sessionId));
     }
 
     @GetMapping("/sessions/{sessionId}/risk/timeline")

@@ -439,6 +439,19 @@ export interface RiskTimelinePoint {
   riskScore: number
   riskLevel?: RiskLevel
 }
+/** GET /sessions/{id}/risk/forecast — Pangu forecast; shown only when available (configured + validated). */
+export interface RiskForecast {
+  available: boolean
+  reason?: 'DISABLED' | 'NOT_VALIDATED' | 'INSUFFICIENT_HISTORY' | 'ALREADY_HIGH' | 'SERVICE_ERROR'
+  provider: 'PANGU_PREDICT'
+  model?: string
+  minutesToHigh?: number | null
+  beyondHorizon?: boolean
+  horizonMinutes?: number
+  maeMinutes?: number | null
+  sourceType?: string
+  needMinutes?: number
+}
 export interface RiskEvent {
   riskEventId: ID
   sessionId?: ID

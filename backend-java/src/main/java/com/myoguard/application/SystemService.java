@@ -30,12 +30,13 @@ public class SystemService {
     private final MyoGuardProperties props;
     private final Environment env;
     private final BuildProperties build;
+    private final ForecastService forecastService;
     private volatile Map<String, Object> cached;
     private volatile long cachedAt;
 
     public SystemService(DatabaseProbe databaseProbe, RealtimeStateService redisProbe, AiClient aiClient,
                          KnowledgeClient knowledgeClient, SignalStorage storage, MyoGuardProperties props, Environment env,
-                         ObjectProvider<BuildProperties> build) {
+                         ObjectProvider<BuildProperties> build, ForecastService forecastService) {
         this.databaseProbe = databaseProbe;
         this.redisProbe = redisProbe;
         this.aiClient = aiClient;
@@ -44,6 +45,7 @@ public class SystemService {
         this.props = props;
         this.env = env;
         this.build = build.getIfAvailable();
+        this.forecastService = forecastService;
     }
 
     private static String up(boolean b) {
@@ -107,6 +109,8 @@ public class SystemService {
         d.put("storageType", storage.storageType());
         MyoGuardProperties.Obs obs = props.getStorage().getObs();
         d.put("obsConfigured", obs != null && !obs.getEndpoint().isBlank() && !obs.getBucket().isBlank());
+        d.put("forecastEnabled", forecastService.isEnabled());
+        d.put("forecastValidated", forecastService.isValidated());
         d.put("iotdaEnabled", props.getIotda().isEnabled() && !props.getIotda().getForwardToken().isBlank());
         Map<String, Object> kn = knowledgeClient.details();
         d.put("llm", kn.getOrDefault("llm", null));

@@ -390,6 +390,8 @@ export default function HomePage() {
   const quality = useApi(() => (id ? api.sessions.signalQualityLatest(id) : null), [id], fast)
   const riskNow = useApi(() => (id ? api.sessions.riskLatest(id) : null), [id], fast)
   const riskTl = useApi(() => (id ? api.sessions.riskTimeline(id) : null), [id], slow)
+  const forecast = useApi(() => (id ? api.sessions.riskForecast(id) : null), [id], slow)
+  const fc = forecast.data?.available ? forecast.data : null
   const windows = useApi(
     () =>
       id
@@ -600,6 +602,13 @@ export default function HomePage() {
                 <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-lime" />
                 疲劳概率 <span className="tabular-nums text-ink">{pct(fatigue, 0)}</span>
               </span>
+              {fc && (
+                <span title={`盘古预测大模型 ${fc.model ?? ''} · 留出会话平均误差 ${fc.maeMinutes ?? '—'} 分钟`}>
+                  {fc.beyondHorizon ? `${Math.round(fc.horizonMinutes ?? 0)} 分钟内` : '预计'}
+                  <span className="mx-1 tabular-nums text-ink">{fc.beyondHorizon ? '不会' : Math.max(1, Math.round(fc.minutesToHigh ?? 0))}</span>
+                  {fc.beyondHorizon ? '进入高风险' : '分钟后进入高风险'} · 盘古预测
+                </span>
+              )}
             </div>
           </div>
 
