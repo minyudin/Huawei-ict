@@ -482,9 +482,39 @@ GET /api/v1/devices/{deviceId}/status
   "status": "ONLINE",
   "battery": 82,
   "currentSessionId": "300001",
-  "lastSeen": "2026-10-13T14:30:00+08:00"
+  "lastSeen": "2026-10-13T14:30:00+08:00",
+  "transport": "IOTDA"
 }
 ```
+
+`transport`：设备在线时最后一次心跳或数据的来源，`HTTP` 表示直连，`IOTDA` 表示华为云 IoTDA 规则引擎转发；离线时为 null。
+
+## 5.9 IoTDA 规则引擎转发入口
+
+```http
+POST /api/v1/integration/iotda/forward?token=<token>
+X-Iotda-Token: <token>          （二选一）
+```
+
+由 IoTDA 规则引擎的 HTTP 推送调用，不需要 JWT。需要配置 `MYOGUARD_IOTDA_ENABLED=true` 和 `MYOGUARD_IOTDA_FORWARD_TOKEN`。请求体就是 IoTDA 原始推送格式，支持两种：
+- `device.status` / `update`：设备状态变更；
+- `device.property` / `report`：属性上报，`emg` 服务当作数据块，`status` 服务当作心跳。
+
+设备按 `notify_data.header.node_id` 对应 `deviceCode`。数据写入该设备正在进行的会话；没有会话时只刷新在线状态。
+
+返回：
+
+```json
+{ "deviceId": "200001", "resource": "device.property", "transport": "IOTDA", "sessionId": "300001" }
+```
+
+错误码：
+- `1002`：token 错误；
+- `1003`：未启用；
+- `3001`：设备不存在；
+- `1001`：`resource` 不支持。
+
+详见 `docs/MyoGuard_IoTDA接入说明.md`。**状态：本地已测，未在华为云联调。**
 
 ---
 
@@ -1606,6 +1636,7 @@ GET /api/v1/system/info
     "redisHost": "redis",            // 取自 spring.data.redis.host；判定规则同上
     "storageType": "LOCAL_FILE",     // LOCAL_FILE | OBS
     "obsConfigured": false,          // OBS endpoint 与 bucket 均已配置
+    "iotdaEnabled": false,           // MYOGUARD_IOTDA_ENABLED=true 且转发 token 非空；只说明网关入口就绪，不代表 IoTDA 已推送
     "llm": "NOT_CONFIGURED",         // knowledge-service /health 的 llm 字段：HUAWEI_LLM | NOT_CONFIGURED
     "llmModel": null
   }

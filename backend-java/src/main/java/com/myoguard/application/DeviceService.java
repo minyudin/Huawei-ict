@@ -174,6 +174,7 @@ public class DeviceService {
         }
         HeartbeatRequest r = req == null ? new HeartbeatRequest() : req;
         online.heartbeat(id, r.getBattery(), r.getSignal(), r.getFirmwareVersion());
+        online.markTransport(id, "HTTP");
         deviceRepository.lambdaUpdate()
                 .set(DeviceEntity::getLastSeen, LocalDateTime.now(JacksonConfig.ZONE))
                 .set(r.getBattery() != null, DeviceEntity::getBattery, r.getBattery())
@@ -195,6 +196,7 @@ public class DeviceService {
                 .firmwareVersion(live.firmwareVersion() != null ? live.firmwareVersion() : d.getFirmwareVersion())
                 .currentSessionId(active != null ? active.getId() : live.currentSessionId())
                 .lastSeen(live.lastSeenMs() != null ? toTime(live.lastSeenMs()) : d.getLastSeen())
+                .transport(live.transport())
                 .build();
     }
 

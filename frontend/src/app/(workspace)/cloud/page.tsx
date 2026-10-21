@@ -25,7 +25,8 @@ interface Node {
 
 const NODES: Node[] = [
   { id: 'user', x: 20, y: 230, w: 150, h: 62, title: '浏览器', sub: 'HTTPS · WSS' },
-  { id: 'device', x: 20, y: 360, w: 150, h: 62, title: 'sEMG 贴片 / 模拟器', sub: 'X-Device-Secret' },
+  { id: 'device', x: 20, y: 360, w: 150, h: 62, title: 'sEMG 贴片 / 模拟器', sub: 'HTTP 直连 / MQTT' },
+  { id: 'iotda', x: 20, y: 480, w: 150, h: 58, title: 'IoTDA', sub: 'MQTT 接入 · 规则转发' },
   { id: 'nginx', x: 230, y: 290, w: 130, h: 70, title: 'Nginx', sub: '/ · /api/* · /ws/*' },
   { id: 'next', x: 420, y: 150, w: 170, h: 62, title: 'Next.js 14', sub: 'frontend :3000' },
   { id: 'java', x: 420, y: 290, w: 170, h: 70, title: 'Spring Boot 3', sub: 'backend-java :8080', health: 'java' },
@@ -43,6 +44,8 @@ const NODES: Node[] = [
 const EDGES: [string, string, string?][] = [
   ['user', 'nginx'],
   ['device', 'nginx'],
+  ['device', 'iotda'],
+  ['iotda', 'java', 'HTTP 推送'],
   ['nginx', 'next'],
   ['nginx', 'java'],
   ['java', 'ai', 'internal/v1'],
@@ -101,6 +104,8 @@ function adoptionOf(id: string, dep: Record<string, unknown> | undefined, modelV
       return dep.llm === 'HUAWEI_LLM' ? ADOPTED : { label: '未配置 Key', fill: C.warnInk }
     case 'ms':
       return /multiview|1dcnn/i.test(String(modelVersion ?? '')) ? ADOPTED : { label: '已安装 · 线上为随机森林', fill: C.warnInk }
+    case 'iotda':
+      return dep.iotdaEnabled ? { label: '转发入口已启用', fill: C.teal700 } : PLANNED
     case 'ma':
     case 'ca':
       return PLANNED

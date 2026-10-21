@@ -21,4 +21,6 @@ public class DeviceStatusVO {
     private String firmwareVersion;
     private Long currentSessionId;
     private LocalDateTime lastSeen;
+    /** HTTP | IOTDA: channel of the last heartbeat/data while online; null when offline. */
+    private String transport;
 }

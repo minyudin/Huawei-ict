@@ -21,6 +21,7 @@ public class MyoGuardProperties {
     private Simulation simulation = new Simulation();
     private Replay replay = new Replay();
     private Seed seed = new Seed();
+    private Iotda iotda = new Iotda();
 
     @Data
     public static class Cors {
@@ -113,5 +114,13 @@ public class MyoGuardProperties {
     public static class Seed {
         private boolean enabled = true;
         private String demoDeviceSecret = "demo-device-secret";
+    }
+
+    /** Huawei Cloud IoTDA: rule-engine HTTP push target (docs/MyoGuard_IoTDA接入说明.md). */
+    @Data
+    public static class Iotda {
+        private boolean enabled = false;
+        /** Shared token the IoTDA rule action sends in the X-Iotda-Token header; blank rejects every push. */
+        private String forwardToken = "";
     }
 }

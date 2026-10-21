@@ -42,7 +42,7 @@
 | MindSpore | 论文多视图三分支网络 | 已安装，未用于线上模型 | 未使用 |
 | CodeArts 代码智能体（码道） | **赛题必选开发工具** | 仓库里没有使用记录 | **未使用（最高风险，见第 7 节方向 6）** |
 | CodeArts Pipeline | 构建、部署流水线 | 仓库里没有流水线配置 | 未接入 |
-| IoTDA | 设备接入与管理 | 设备直接用 HTTP / WebSocket + `X-Device-Secret` 上报 | 候选（第 7 节方向 4） |
+| IoTDA | 设备接入与管理 | 默认仍是 HTTP + `X-Device-Secret`；已增加 MQTT 上报模式和规则引擎转发入口（[接入说明](MyoGuard_IoTDA接入说明.md)） | 代码完成 · 本地已测 · 未联调 |
 | HarmonyOS / 华为手表 | 移动端风险卡片、振动提醒 | 只有响应式网页 | 候选（第 7 节方向 1） |
 | MindSpore Lite | 端侧推理 | 无 | 候选（第 7 节方向 2） |
 
@@ -185,7 +185,7 @@
 | 1 | 鸿蒙端干预闭环 | HarmonyOS 元服务 / 服务卡片、华为手表 | 候选 | 鸿蒙开发环境（DevEco Studio）、真机 / 手表 |
 | 2 | 端云协同推理 | ModelArts 训练（昇腾）、MindSpore、MindSpore Lite | 候选（模型代码已写，未训练） | ModelArts 配额、OBS |
 | 3 | 盘古腰肌健康智能体 | ModelArts Studio（MaaS）/ 盘古、AI 开发者空间 Skills | 候选（已有 RAG 问答） | MaaS API Key；需确认所选模型支持工具调用 |
-| 4 | 设备上云 | IoTDA（MQTT、设备影子、规则引擎、OTA） | 候选 | IoTDA 实例、设备证书 |
+| 4 | 设备上云 | IoTDA（MQTT、设备影子、规则引擎、OTA） | MQTT + 规则转发代码完成，未联调；影子 / OTA 未做 | IoTDA 实例、设备证书 |
 | 5 | MLOps 数据飞轮 + 个体化微调 | OBS、ModelArts 训练 / 模型管理 | 候选（模型管理中心已有） | OBS 桶、ModelArts 配额 |
 | 6 | CodeArts 全流程开发实践 | CodeArts 代码智能体（码道，**赛题必选**）、Req、Repo、Check、Build、Pipeline、Deploy | **未开始，最高优先级** | 团队成员的 CodeArts 账号与项目 |
 | 7 | 真实数据采集 | （非华为产品）OBS 存储、ModelArts 数据集管理 | 候选（固件已写，未上板） | ESP32 + ADS1298 硬件、受试者 |

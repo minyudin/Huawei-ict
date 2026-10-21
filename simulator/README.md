@@ -25,3 +25,10 @@ cd myoguard/simulator
 信号生成器与 `backend-ai/app/simulation/generator.py` 共用，采用 12 电极空间模型，复现论文中的现象：微弱静息肌电、MDF 随疲劳下降、5–10 Hz 多峰疲劳模式（占比约 6% → 15% → 12%，以某个电极为中心向周围扩散）、左右不对称。
 
 Web 端的"一键仿真监测"使用 Java 内置的虚拟设备（`POST /api/v1/sessions/{id}/simulation`），效果相同，不需要运行本脚本。
+
+## 华为云 IoTDA 模式（未在华为云联调）
+
+`--transport iotda` 让仿真器作为虚拟贴片，用 MQTT(S) 一机一密接入 IoTDA，上报 `emg` / `status` 两个服务的属性。
+IoTDA 规则引擎再把数据推送到网关 `POST /api/v1/integration/iotda/forward`。没有华为云账号时，可以用
+`iotda_local_bridge.py` 加本地 Mosquitto 代替平台测试。依赖 `paho-mqtt`，配置和步骤见 `docs/MyoGuard_IoTDA接入说明.md`。
+

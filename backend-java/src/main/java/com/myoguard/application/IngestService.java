@@ -81,6 +81,20 @@ public class IngestService {
         return new ChunkAckVO(true, req.getSequence() == null ? 0 : req.getSequence(), bufferedSamples);
     }
 
+    /** Platform-forwarded entry (IoTDA rule engine): the platform authenticated the device, the caller resolved its session. */
+    public long ingestForwarded(Long sessionId, Long deviceId, Integer samplingRate, Map<String, float[]> channels,
+                                Long sequence, Long timestamp) {
+        SessionRuntime rt = activeRuntime(sessionId);
+        if (rt.getDeviceId() != null && !rt.getDeviceId().equals(deviceId)) {
+            throw new BizException(ErrorCode.FORBIDDEN, "device is not assigned to this session");
+        }
+        if (samplingRate != null && samplingRate != rt.getSamplingRate()) {
+            throw new BizException(ErrorCode.SAMPLING_RATE_INVALID,
+                    "samplingRate " + samplingRate + " does not match session samplingRate " + rt.getSamplingRate());
+        }
+        return ingest(rt, channels, sequence, timestamp);
+    }
+
     /** Internal entry for the virtual device. */
     public void ingestInternal(Long sessionId, Map<String, float[]> channels) {
         SessionRuntime rt = registry.get(sessionId);

@@ -151,6 +151,8 @@ export interface DeviceRealtimeStatus {
   signal?: number
   currentSessionId?: ID | null
   lastSeen?: string
+  /** HTTP = direct upload, IOTDA = Huawei Cloud IoTDA rule-engine push; null when offline */
+  transport?: 'HTTP' | 'IOTDA' | null
 }
 
 // ---- Subject ----------------------------------------------------------------

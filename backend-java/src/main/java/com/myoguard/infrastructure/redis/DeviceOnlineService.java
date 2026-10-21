@@ -19,7 +19,7 @@ public class DeviceOnlineService {
     private final MyoGuardProperties props;
 
     public record DeviceLiveStatus(boolean online, Integer battery, Integer signal, String firmwareVersion,
-                                   Long lastSeenMs, Long currentSessionId) {
+                                   Long lastSeenMs, Long currentSessionId, String transport) {
     }
 
     private Duration ttl() {
@@ -54,15 +54,30 @@ public class DeviceOnlineService {
         }
     }
 
+    /** Records how the device last reached us: HTTP (direct) or IOTDA (rule-engine push). */
+    public void markTransport(Long deviceId, String transport) {
+        Map<String, Object> cur = store.getMap(RedisKeys.deviceStatus(deviceId));
+        if (cur != null && !transport.equals(cur.get("transport"))) {
+            Map<String, Object> m = new HashMap<>(cur);
+            m.put("transport", transport);
+            store.put(RedisKeys.deviceStatus(deviceId), m, ttl());
+        }
+    }
+
+    /** Platform reported the device offline (IoTDA device.status): drop the live state immediately. */
+    public void offline(Long deviceId) {
+        store.delete(RedisKeys.deviceStatus(deviceId));
+    }
+
     public DeviceLiveStatus get(Long deviceId) {
         Map<String, Object> m = store.getMap(RedisKeys.deviceStatus(deviceId));
         if (m == null) {
-            return new DeviceLiveStatus(false, null, null, null, null, null);
+            return new DeviceLiveStatus(false, null, null, null, null, null, null);
         }
         Object sid = m.get("currentSessionId");
         return new DeviceLiveStatus(true, asInt(m.get("battery")), asInt(m.get("signal")),
                 (String) m.get("firmwareVersion"), asLong(m.get("lastSeen")),
-                sid == null ? null : Long.valueOf(sid.toString()));
+                sid == null ? null : Long.valueOf(sid.toString()), (String) m.get("transport"));
     }
 
     private static Integer asInt(Object o) {

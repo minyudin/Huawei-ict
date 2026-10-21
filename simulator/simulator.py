@@ -14,11 +14,22 @@ Examples
   python simulator.py --session 300001 --device 200001 --secret demo-device-secret --channels CH1,...,CH12
   python simulator.py --session 300001 --device 200001 --source csv --file data.csv
   python simulator.py --device 200001 --secret <secret> --follow --time-scale 20     # act like the Wi-Fi firmware
+  python simulator.py --transport iotda --iotda-host <接入地址> --iotda-device-id <device_id> \
+      --iotda-secret <secret> --time-scale 20                                     # virtual patch on Huawei Cloud IoTDA
+
+Transports
+  --transport http  : heartbeat + chunk upload straight to the Java gateway (default)
+  --transport iotda : MQTT(S) property reports to IoTDA ($oc/devices/{device_id}/sys/properties/report); the IoTDA
+                      rule engine pushes them to POST /api/v1/integration/iotda/forward. See docs/MyoGuard_IoTDA接入说明.md
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import hmac
+import json
+import ssl
 import sys
 import time
 from pathlib import Path
@@ -56,6 +67,34 @@ def csv_source(path: str, channels: list[str]) -> dict[str, np.ndarray]:
     return {c: np.asarray(v, np.float32) for c, v in cols.items()}
 
 
+def iotda_credentials(device_id: str, secret: str, now: float | None = None) -> tuple[str, str, str]:
+    """IoTDA one-device-one-secret MQTT auth: ClientId {device_id}_0_0_{YYYYMMDDHH}, Username device_id,
+    Password = HMAC-SHA256(key=timestamp, msg=secret) as hex (API reference: 设备连接鉴权)."""
+    ts = time.strftime("%Y%m%d%H", time.gmtime(now))
+    pwd = hmac.new(ts.encode(), secret.encode(), hashlib.sha256).hexdigest()
+    return f"{device_id}_0_0_{ts}", device_id, pwd
+
+
+def iotda_connect(a):
+    import paho.mqtt.client as mqtt  # only needed for --transport iotda
+
+    client_id, user, pwd = iotda_credentials(a.iotda_device_id, a.iotda_secret)
+    c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
+    c.username_pw_set(user, pwd)
+    if a.iotda_port != 1883:
+        ctx = ssl.create_default_context(cafile=a.iotda_ca) if a.iotda_ca else ssl.create_default_context()
+        c.tls_set_context(ctx)
+    c.connect(a.iotda_host, a.iotda_port, keepalive=60)
+    c.loop_start()
+    return c
+
+
+def iotda_report(c, device_id: str, service_id: str, props: dict) -> None:
+    body = {"services": [{"service_id": service_id, "properties": props,
+                          "event_time": time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}]}
+    c.publish(f"$oc/devices/{device_id}/sys/properties/report", json.dumps(body, separators=(",", ":")), qos=0)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="http://localhost:8080/api/v1")
@@ -77,6 +116,12 @@ def main() -> None:
     ap.add_argument("--start-second", type=float, default=0.0)
     ap.add_argument("--duration", type=float, default=0, help="wall seconds to run (0 = until Ctrl+C / end of file)")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--transport", choices=["http", "iotda"], default="http")
+    ap.add_argument("--iotda-host", help="IoTDA device access address (控制台 → 总览 → 接入信息)")
+    ap.add_argument("--iotda-port", type=int, default=8883, help="8883 = MQTTS (default), 1883 = plain MQTT")
+    ap.add_argument("--iotda-ca", help="CA file for MQTTS if the system store does not trust the IoTDA certificate")
+    ap.add_argument("--iotda-device-id", help="device_id returned by IoTDA when the device was registered")
+    ap.add_argument("--iotda-secret", help="IoTDA device secret (not the MyoGuard X-Device-Secret)")
     a = ap.parse_args()
     channels = [c.strip().upper() for c in a.channels.split(",") if c.strip()]
 
@@ -92,9 +137,14 @@ def main() -> None:
         api(client, "POST", f"{a.base}/sessions/{s['sessionId']}/start", headers=h)
         a.session, a.device = s["sessionId"], dev
         print(f"created and started session {a.session} on device {a.device} with {len(channels)} channels")
-    if a.follow and not a.device:
+    if a.transport == "iotda":
+        if not (a.iotda_host and a.iotda_device_id and a.iotda_secret):
+            ap.error("--transport iotda requires --iotda-host, --iotda-device-id and --iotda-secret")
+        if a.follow:
+            ap.error("--follow is HTTP-only; with --transport iotda the gateway routes data to the device's active session")
+    elif a.follow and not a.device:
         ap.error("--follow requires --device and --secret")
-    if not a.follow and not (a.session and a.device):
+    elif not a.follow and not (a.session and a.device):
         ap.error("--session and --device are required (or use --create-session / --follow)")
 
     dh = {"X-Device-Secret": a.secret}
@@ -108,14 +158,20 @@ def main() -> None:
     else:
         st = new_stream(a.seed, a.profile, a.fs, a.start_second)
     seq, t_start, last_hb = 0, time.time(), 0.0
-    if a.follow:
+    mq = iotda_connect(a) if a.transport == "iotda" else None
+    if mq:
+        print(f"IoTDA device {a.iotda_device_id} connected to {a.iotda_host}:{a.iotda_port}, reporting {len(channels)} ch")
+    elif a.follow:
         print(f"device {a.device} online, waiting for a session (start one in 开始监测 → 连接设备)")
     else:
         print(f"streaming to session {a.session}: {len(channels)} ch, {a.fs} Hz, {a.chunk_ms} ms chunks, timeScale={a.time_scale}")
     try:
         while True:
             t_chunk = time.time()
-            if t_chunk - last_hb > (2 if a.follow and not a.session else 5):
+            if mq and t_chunk - last_hb > 5:
+                iotda_report(mq, a.iotda_device_id, "status", {"battery": 90, "signal": -50, "firmwareVersion": "sim-1.2"})
+                last_hb = t_chunk
+            elif not mq and t_chunk - last_hb > (2 if a.follow and not a.session else 5):
                 hb = api(client, "POST", f"{a.base}/devices/{a.device}/heartbeat", headers=dh,
                          json={"timestamp": int(t_chunk * 1000), "battery": 90, "signal": -50, "firmwareVersion": "sim-1.2"})
                 last_hb = t_chunk
@@ -132,16 +188,22 @@ def main() -> None:
                 pos += n
             else:
                 ch, _ = generate(st, n, a.time_scale, channels)
-            try:
-                res = api(client, "POST", f"{a.base}/emg/chunks", headers=dh, json={
-                    "sessionId": a.session, "deviceId": a.device, "samplingRate": a.fs, "timestamp": int(t_chunk * 1000),
-                    "sequence": seq, "channels": {k: [round(float(x), 6) for x in v] for k, v in ch.items()}})
-            except (RuntimeError, httpx.HTTPStatusError) as e:
-                if not a.follow:
-                    raise
-                print(f"chunk rejected ({e}), re-checking session")
-                a.session, last_hb = None, 0.0
-                continue
+            if mq:
+                iotda_report(mq, a.iotda_device_id, "emg", {
+                    "sequence": seq, "samplingRate": a.fs, "timestamp": int(t_chunk * 1000),
+                    "channels": {k: [round(float(x), 6) for x in v] for k, v in ch.items()}})
+                res = {"bufferedSamples": "-"}
+            else:
+                try:
+                    res = api(client, "POST", f"{a.base}/emg/chunks", headers=dh, json={
+                        "sessionId": a.session, "deviceId": a.device, "samplingRate": a.fs, "timestamp": int(t_chunk * 1000),
+                        "sequence": seq, "channels": {k: [round(float(x), 6) for x in v] for k, v in ch.items()}})
+                except (RuntimeError, httpx.HTTPStatusError) as e:
+                    if not a.follow:
+                        raise
+                    print(f"chunk rejected ({e}), re-checking session")
+                    a.session, last_hb = None, 0.0
+                    continue
             seq += 1
             if seq % 40 == 0:
                 vt = st.next_virtual if a.source == "synthetic" else pos / a.fs

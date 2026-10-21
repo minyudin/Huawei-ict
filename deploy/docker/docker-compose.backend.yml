@@ -70,6 +70,8 @@ services:
       MYOGUARD_AI_BASE_URL: http://backend-ai:8000/internal/v1
       MYOGUARD_KNOWLEDGE_BASE_URL: http://knowledge:8001/internal/v1
       MYOGUARD_CORS_ORIGINS: ${MYOGUARD_CORS_ORIGINS:-http://localhost:3000}
+      MYOGUARD_IOTDA_ENABLED: ${MYOGUARD_IOTDA_ENABLED:-false}
+      MYOGUARD_IOTDA_FORWARD_TOKEN: ${MYOGUARD_IOTDA_FORWARD_TOKEN:-}
     volumes:
       - session_data:/data/sessions
     ports:

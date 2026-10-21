@@ -107,6 +107,7 @@ public class SystemService {
         d.put("storageType", storage.storageType());
         MyoGuardProperties.Obs obs = props.getStorage().getObs();
         d.put("obsConfigured", obs != null && !obs.getEndpoint().isBlank() && !obs.getBucket().isBlank());
+        d.put("iotdaEnabled", props.getIotda().isEnabled() && !props.getIotda().getForwardToken().isBlank());
         Map<String, Object> kn = knowledgeClient.details();
         d.put("llm", kn.getOrDefault("llm", null));
         d.put("llmModel", kn.getOrDefault("llmModel", null));

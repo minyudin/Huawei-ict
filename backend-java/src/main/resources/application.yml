@@ -79,6 +79,9 @@ myoguard:
     maxkb:
       base-url: http://127.0.0.1:8081/api   # MaxKB must not share Java's 8080; map its container to 8081
       api-key: ""
+  iotda:                       # Huawei Cloud IoTDA rule-engine HTTP push, see docs/MyoGuard_IoTDA接入说明.md
+    enabled: ${MYOGUARD_IOTDA_ENABLED:false}
+    forward-token: ${MYOGUARD_IOTDA_FORWARD_TOKEN:}
   storage:
     type: LOCAL_FILE           # LOCAL_FILE | OBS
     root: ../data/sessions

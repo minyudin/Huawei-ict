@@ -153,6 +153,9 @@ function LiveStatusLine({ st }: { st: DeviceRealtimeStatus | 'loading' | string 
       </span>
       <span>电量 <span className="text-ink">{typeof st.battery === 'number' ? `${Math.round(st.battery)}%` : '—'}</span></span>
       <span>信号 <span className="text-ink">{typeof st.signal === 'number' ? st.signal : '—'}</span></span>
+      {st.transport && (
+        <span>接入 <span className="text-ink">{st.transport === 'IOTDA' ? '华为云 IoTDA' : 'HTTP 直连'}</span></span>
+      )}
       <span>当前会话 <span className="text-ink">{st.currentSessionId ? shortId(st.currentSessionId) : '无'}</span></span>
       <span>最后心跳 <span className="text-ink">{dateTime(st.lastSeen)}</span></span>
     </span>
