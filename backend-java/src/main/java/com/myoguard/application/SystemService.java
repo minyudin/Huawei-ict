@@ -95,6 +95,26 @@ public class SystemService {
         m.put("apiVersion", "v1.1");
         m.put("knowledgeProvider", knowledgeClient.provider());
         m.put("storageType", storage.storageType());
+        m.put("deployment", deployment());
         return m;
+    }
+
+    /** Where each infrastructure dependency actually runs, so the cloud page can label nodes honestly. */
+    private Map<String, Object> deployment() {
+        Map<String, Object> d = new LinkedHashMap<>();
+        d.put("mysqlHost", hostOf(env.getProperty("spring.datasource.url", "")));
+        d.put("redisHost", env.getProperty("spring.data.redis.host", ""));
+        d.put("storageType", storage.storageType());
+        MyoGuardProperties.Obs obs = props.getStorage().getObs();
+        d.put("obsConfigured", obs != null && !obs.getEndpoint().isBlank() && !obs.getBucket().isBlank());
+        Map<String, Object> kn = knowledgeClient.details();
+        d.put("llm", kn.getOrDefault("llm", null));
+        d.put("llmModel", kn.getOrDefault("llmModel", null));
+        return d;
+    }
+
+    private static String hostOf(String jdbcUrl) {
+        java.util.regex.Matcher mt = java.util.regex.Pattern.compile("//([^:/?]+)").matcher(jdbcUrl);
+        return mt.find() ? mt.group(1) : "";
     }
 }

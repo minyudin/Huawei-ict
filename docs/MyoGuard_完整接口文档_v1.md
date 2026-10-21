@@ -1597,7 +1597,22 @@ GET /api/v1/system/health
 GET /api/v1/system/info
 ```
 
-返回版本、环境、构建时间等。
+仅管理员。返回版本、环境、构建时间等，以及 `serviceDetails`（当前加载的模型版本、知识服务提供方、存储类型）和 `deployment`（各基础设施的实际运行位置，供云架构页如实标注「已接入 / 本地替代 / 规划中」）：
+
+```json
+{
+  "deployment": {
+    "mysqlHost": "mysql",            // 取自 spring.datasource.url；容器名 / localhost 视为本地替代，带域名的地址视为 RDS
+    "redisHost": "redis",            // 取自 spring.data.redis.host；判定规则同上
+    "storageType": "LOCAL_FILE",     // LOCAL_FILE | OBS
+    "obsConfigured": false,          // OBS endpoint 与 bucket 均已配置
+    "llm": "NOT_CONFIGURED",         // knowledge-service /health 的 llm 字段：HUAWEI_LLM | NOT_CONFIGURED
+    "llmModel": null
+  }
+}
+```
+
+云架构页的判定逻辑在 `frontend/src/app/(workspace)/cloud/page.tsx` 的 `adoptionOf()`：MindSpore 节点在生产模型为 `paper-multiview-*` / `simple-1dcnn-*` 时显示「已接入」，否则显示「已安装 · 线上为随机森林」；ModelArts、CodeArts 固定为「规划中」，接入后再改判定。
 
 ## 21.3 Dashboard 汇总
 

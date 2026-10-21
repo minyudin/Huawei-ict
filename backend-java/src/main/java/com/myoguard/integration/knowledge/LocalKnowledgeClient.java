@@ -55,6 +55,17 @@ public class LocalKnowledgeClient implements KnowledgeClient {
     }
 
     @Override
+    public Map<String, Object> details() {
+        try {
+            Map<String, Object> m = healthClient.get().uri("/health").retrieve().body(new ParameterizedTypeReference<Map<String, Object>>() {
+            });
+            return m == null ? Map.of() : m;
+        } catch (Exception e) {
+            return Map.of();
+        }
+    }
+
+    @Override
     public KnowledgeChatResponse chat(KnowledgeChatRequest request) {
         KnowledgeChatResponse r = call(() -> client.post().uri("/knowledge/chat").contentType(MediaType.APPLICATION_JSON)
                 .body(request).retrieve().body(KnowledgeChatResponse.class));

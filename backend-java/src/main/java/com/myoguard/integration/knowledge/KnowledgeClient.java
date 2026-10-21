@@ -15,6 +15,11 @@ public interface KnowledgeClient {
 
     boolean isUp();
 
+    /** Extra health fields of the engine (e.g. whether the LLM is configured); empty when unknown. */
+    default Map<String, Object> details() {
+        return Map.of();
+    }
+
     KnowledgeChatResponse chat(KnowledgeChatRequest request);
 
     List<Map<String, Object>> listDocuments();

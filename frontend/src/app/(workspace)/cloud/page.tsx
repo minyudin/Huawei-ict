@@ -6,7 +6,7 @@
 import clsx from 'clsx'
 import { api, asList } from '@/lib/api'
 import { useApi } from '@/hooks/useApi'
-import type { AuditLog, ServiceState, SystemHealth } from '@/lib/types'
+import type { AuditLog, ServiceState, SystemHealth, SystemInfo } from '@/lib/types'
 import { useAuth } from '@/context/AuthContext'
 import { shortId } from '@/components/workspace/context'
 import { EmptyState, ErrorState, LoadingState, PageHeading, Section } from '@/components/workspace/ui'
@@ -77,6 +77,38 @@ function stateOf(v: unknown, failed: boolean): { label: string; dot: string; tex
 
 const STROKE: Record<string, string> = { 'bg-teal': C.teal, 'bg-teal-700': C.teal700, 'bg-risk': C.risk, 'bg-ink/30': '#BDB9AF' }
 
+type Adoption = { label: string; fill: string }
+const ADOPTED: Adoption = { label: '已接入', fill: C.teal700 }
+const LOCAL = (what: string): Adoption => ({ label: `本地替代 · ${what}`, fill: C.warnInk })
+const PLANNED: Adoption = { label: '规划中', fill: C.ink4 }
+
+const isLocalHost = (h: unknown) => {
+  const v = String(h ?? '').toLowerCase()
+  return !v || v === 'localhost' || v.startsWith('127.') || !v.includes('.')
+}
+
+/** Honest adoption state of the Huawei Cloud nodes, read from the backend's runtime configuration. */
+function adoptionOf(id: string, dep: Record<string, unknown> | undefined, modelVersion: unknown): Adoption | null {
+  if (!dep) return null
+  switch (id) {
+    case 'rds':
+      return isLocalHost(dep.mysqlHost) ? LOCAL('MySQL 容器') : ADOPTED
+    case 'dcs':
+      return isLocalHost(dep.redisHost) ? LOCAL('Redis 容器') : ADOPTED
+    case 'obs':
+      return String(dep.storageType).toUpperCase() === 'OBS' && dep.obsConfigured ? ADOPTED : LOCAL('本地文件')
+    case 'llm':
+      return dep.llm === 'HUAWEI_LLM' ? ADOPTED : { label: '未配置 Key', fill: C.warnInk }
+    case 'ms':
+      return /multiview|1dcnn/i.test(String(modelVersion ?? '')) ? ADOPTED : { label: '已安装 · 线上为随机森林', fill: C.warnInk }
+    case 'ma':
+    case 'ca':
+      return PLANNED
+    default:
+      return null
+  }
+}
+
 function center(n: Node) {
   return { x: n.x + n.w / 2, y: n.y + n.h / 2 }
 }
@@ -89,8 +121,10 @@ function anchor(a: Node, b: Node) {
   return { x: ca.x, y: dy > 0 ? a.y + a.h : a.y }
 }
 
-function Architecture({ health, failed }: { health?: SystemHealth | null; failed: boolean }) {
+function Architecture({ health, failed, info }: { health?: SystemHealth | null; failed: boolean; info?: SystemInfo | null }) {
   const byId = Object.fromEntries(NODES.map((n) => [n.id, n]))
+  const dep = info?.deployment as Record<string, unknown> | undefined
+  const modelVersion = (info?.serviceDetails as Record<string, unknown> | undefined)?.modelVersion
   return (
     <div className="-mx-1 overflow-x-auto">
       <svg viewBox="0 0 1090 560" className="min-w-[760px]" role="img" aria-label="部署架构">
@@ -100,10 +134,10 @@ function Architecture({ health, failed }: { health?: SystemHealth | null; failed
           </marker>
         </defs>
         <rect x="205" y="125" width="660" height="325" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
-        <text x="221" y="145" fontSize="11" fill={C.ink} fillOpacity="0.45">华为云 ECS · Ubuntu · /opt/myoguard</text>
+        <text x="221" y="145" fontSize="11" fill={C.ink} fillOpacity="0.45">部署主机（目标：华为云 ECS）· Docker Compose</text>
         <rect x="885" y="160" width="200" height="285" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
         <text x="901" y="180" fontSize="11" fill={C.ink} fillOpacity="0.45">AI 平台</text>
-        <text x="340" y="555" fontSize="11" fill={C.ink} fillOpacity="0.45">托管数据服务</text>
+        <text x="230" y="513" fontSize="11" fill={C.ink} fillOpacity="0.45">托管数据服务</text>
 
         {EDGES.map(([a, b, label], i) => {
           const A = byId[a]
@@ -126,6 +160,7 @@ function Architecture({ health, failed }: { health?: SystemHealth | null; failed
 
         {NODES.map((n) => {
           const st = n.health ? stateOf(health?.[n.health], failed) : null
+          const ad = adoptionOf(n.id, dep, modelVersion)
           return (
             <g key={n.id}>
               <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" fill={C.white} stroke={st ? STROKE[st.dot] : '#E2DED4'} strokeOpacity={st ? 0.8 : 1} />
@@ -135,6 +170,11 @@ function Architecture({ health, failed }: { health?: SystemHealth | null; failed
               <text x={n.x + 14} y={n.y + n.h / 2 + 15} fontSize="11" fill={C.ink} fillOpacity="0.45">
                 {n.sub}
               </text>
+              {ad && (
+                <text x={n.x + n.w - 10} y={n.y + n.h + 15} fontSize="11" textAnchor="end" fill={ad.fill}>
+                  {ad.label}
+                </text>
+              )}
               {st && <circle cx={n.x + n.w - 12} cy={n.y + 12} r="3.5" fill={STROKE[st.dot]} className={st.live ? 'animate-pulse-dot' : undefined} />}
             </g>
           )
@@ -215,11 +255,11 @@ function CloudConsole() {
     <div className="space-y-14">
       <PageHeading
         title="云架构与运维"
-        subtitle="单台 ECS 部署：Nginx 统一入口，Java 网关是唯一业务中枢，AI 与知识服务只在内网。CodeArts 持续交付，ModelArts / MindSpore 负责训练与模型注册。"
+        subtitle="Nginx 统一入口，Java 网关是唯一业务中枢，AI 与知识服务只在内网。华为云节点下方标注实际接入情况：已接入、本地替代或规划中，状态读取自后端运行配置。"
       />
 
-      <Section title="部署架构" meta="节点上的圆点是实时服务状态，每 10 秒刷新">
-        <Architecture health={h} failed={failed} />
+      <Section title="部署架构" meta="圆点为实时服务状态（每 10 秒刷新）；节点下方文字为华为云接入情况">
+        <Architecture health={h} failed={failed} info={info.data} />
       </Section>
 
       <Section title="服务状态">
