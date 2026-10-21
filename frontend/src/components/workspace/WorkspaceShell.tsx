@@ -21,6 +21,7 @@ import MobileTabBar from '@/components/workspace/MobileTabBar'
 import AssistantColumn from './AssistantColumn'
 import CommandPalette from './CommandPalette'
 import Onboarding from './Onboarding'
+import { ConfirmHost } from './ui'
 import { RouteSpinner, useNavPending } from './NavPending'
 import { warmArtwork } from '@/lib/assets'
 
@@ -39,7 +40,7 @@ function HistoryArrows({ pathname }: { pathname: string }) {
     setCan(nav ? { canGoBack: nav.canGoBack, canGoForward: nav.canGoForward } : { canGoBack: history.length > 1, canGoForward: true })
   }, [pathname])
   const btn =
-    'flex h-7 w-7 items-center justify-center rounded-full text-ink/55 transition-colors hover:bg-ink/[0.05] hover:text-ink disabled:pointer-events-none disabled:text-ink/20'
+    'flex h-7 w-7 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-ink/[0.05] hover:text-ink disabled:pointer-events-none disabled:text-ink-4'
   return (
     <div className="absolute left-4 top-2.5 z-20 flex items-center gap-0.5 md:left-6 lg:top-4 print:hidden">
       <button type="button" onClick={() => router.back()} disabled={!can.canGoBack} aria-label="后退" title="后退" className={btn}>
@@ -75,18 +76,18 @@ function LiveAlertNotes({ folded }: { folded: boolean }) {
           <div
             key={a.id}
             role="alert"
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-rule bg-white px-4 py-3 shadow-[0_8px_24px_rgba(20,20,20,0.08)]"
+            className="pointer-events-auto flex items-start gap-3 rounded-xl bg-white px-4 py-3 shadow-[0_8px_24px_rgba(20,20,20,0.08)]"
           >
-            <span className={clsx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', high ? 'bg-[#B8625C]' : 'bg-teal')} />
+            <span className={clsx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', high ? 'bg-risk' : 'bg-teal')} />
             <div className="min-w-0 flex-1">
-              <p className={clsx('text-[14px] font-medium', high ? 'text-[#9E4A44]' : 'text-ink')}>{a.title}</p>
-              <p className="mt-0.5 text-[13px] leading-relaxed text-ink/55">{a.message}</p>
+              <p className={clsx('text-[14px] font-medium', high ? 'text-risk-ink' : 'text-ink')}>{a.title}</p>
+              <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{a.message}</p>
             </div>
             <button
               type="button"
               aria-label="关闭"
               onClick={() => setItems((x) => x.filter((i) => i.id !== a.id))}
-              className="shrink-0 text-ink/30 transition-colors hover:text-ink"
+              className="shrink-0 text-ink-4 transition-colors hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -164,13 +165,13 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   }, [pathname, token])
 
   if (!ready || !token) {
-    return <div className="font-hmos flex min-h-screen items-center justify-center bg-[#FBFAF7] text-[13px] text-ink/45">正在验证登录状态…</div>
+    return <div className="font-hmos flex min-h-screen items-center justify-center bg-g-50 text-[13px] text-ink-3">正在验证登录状态…</div>
   }
 
   return (
     <SessionProvider>
       <WorkspaceProvider>
-        <div data-workspace className="font-hmos min-h-screen bg-[#FBFAF7] text-ink antialiased [color-scheme:light]">
+        <div data-workspace className="font-hmos min-h-screen bg-g-50 text-ink antialiased [color-scheme:light]">
           <LeftRail open={navOpen} onClose={() => setNavOpen(false)} folded={folded} onFold={fold} />
           {navOpen && <div className="fixed inset-0 z-40 bg-ink/15 lg:hidden" onClick={() => setNavOpen(false)} />}
 
@@ -181,7 +182,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               onClick={() => toggleAssist(true)}
               title="打开助手"
               aria-label="打开助手"
-              className="fixed right-5 top-4 z-30 hidden h-10 w-10 items-center justify-center rounded-full border border-rule bg-white text-ink/60 shadow-[0_4px_14px_rgba(20,20,20,0.06)] transition-colors hover:border-teal hover:text-teal xl:flex print:hidden"
+              className="fixed right-5 top-4 z-30 hidden h-10 w-10 items-center justify-center rounded-full bg-white text-ink-3 shadow-[0_4px_14px_rgba(20,20,20,0.06)] transition-colors hover:border-teal hover:text-teal xl:flex print:hidden"
             >
               <MessageSquare className="h-[18px] w-[18px]" />
             </button>
@@ -190,8 +191,8 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
 
           <div className={clsx('transition-[padding] duration-300 ease-out print:!p-0', folded ? 'lg:pl-[68px]' : 'lg:pl-[260px]', assistOpen && 'xl:pr-[380px]')}>
             {/* thin bar only where a side column is a drawer */}
-            <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule bg-[#FBFAF7]/90 px-5 backdrop-blur xl:hidden print:hidden">
-              <button type="button" onClick={() => setNavOpen(true)} aria-label="打开导航" className="text-ink/55 hover:text-ink lg:hidden">
+            <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule bg-g-50/90 px-5 backdrop-blur xl:hidden print:hidden">
+              <button type="button" onClick={() => setNavOpen(true)} aria-label="打开导航" className="text-ink-3 hover:text-ink lg:hidden">
                 <Menu className="h-5 w-5" />
               </button>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -199,7 +200,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
               <button
                 type="button"
                 onClick={() => toggleAssist(true)}
-                className="ml-auto flex items-center gap-1.5 rounded-full border border-[#DEDAD0] px-3 py-1.5 text-[13px] text-ink/70 transition-colors hover:border-ink/40 hover:text-ink"
+                className="ml-auto flex items-center gap-1.5 rounded-full border border-g-300 px-3 py-1.5 text-[13px] text-ink-2 transition-colors hover:border-ink/40 hover:text-ink"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
                 助手
@@ -219,6 +220,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           <LiveAlertNotes folded={folded} />
           <CommandPalette />
           <Onboarding />
+          <ConfirmHost />
         </div>
       </WorkspaceProvider>
     </SessionProvider>

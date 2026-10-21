@@ -107,13 +107,13 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
         aria-label={unread ? `通知（${unread} 条未读）` : "通知"}
         title="通知"
         className={clsx(
-          "relative flex h-8 w-8 items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-[#E9E6DF] hover:text-ink",
-          open && "bg-[#E9E6DF] text-ink",
+          "relative flex h-8 w-8 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-g-250 hover:text-ink",
+          open && "bg-g-250 text-ink",
         )}
       >
         <Bell className="h-[17px] w-[17px]" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B8625C] px-1 text-[10px] font-medium leading-none text-white ring-2 ring-[#F5F3EE]">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-risk px-1 text-[11px] font-medium leading-none text-white ring-2 ring-g-100">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -123,7 +123,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
           <div
             ref={panelRef}
             className={clsx(
-              "font-hmos fixed left-3 top-14 z-[70] w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-rule bg-white shadow-[0_12px_36px_rgba(20,20,20,0.10)] lg:top-3",
+              "font-hmos fixed left-3 top-14 z-[70] w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl bg-white shadow-[0_12px_36px_rgba(20,20,20,0.10)] lg:top-3",
               folded ? "lg:left-[80px]" : "lg:left-[252px]",
             )}
           >
@@ -133,7 +133,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
                 type="button"
                 disabled={!unread}
                 onClick={() => void run(api.notifications.readAll())}
-                className="text-[12px] text-ink/50 transition-colors hover:text-ink disabled:text-ink/25"
+                className="text-[12px] text-ink-3 transition-colors hover:text-ink disabled:text-ink-4"
               >
                 全部已读
               </button>
@@ -153,12 +153,12 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
             )}
             <ul className="max-h-[60vh] overflow-y-auto py-1">
               {list.loading && !list.data && (
-                <li className="px-4 py-6 text-center text-[13px] text-ink/40">
+                <li className="px-4 py-6 text-center text-[13px] text-ink-3">
                   加载中…
                 </li>
               )}
               {list.data !== undefined && items.length === 0 && (
-                <li className="px-4 py-8 text-center text-[13px] text-ink/40">
+                <li className="px-4 py-8 text-center text-[13px] text-ink-3">
                   {tab === "unread" ? "没有未读通知" : "还没有通知"}
                 </li>
               )}
@@ -169,7 +169,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
                     <button
                       type="button"
                       onClick={() => pick(n)}
-                      className="flex w-full items-start gap-3 border-b border-rule px-4 py-3 text-left transition-colors last:border-0 hover:bg-[#FBFAF7]"
+                      className="flex w-full items-start gap-3 border-b border-rule px-4 py-3 text-left transition-colors last:border-0 hover:bg-g-50"
                     >
                       <span
                         className={clsx(
@@ -177,7 +177,7 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
                           n.read
                             ? "bg-transparent"
                             : high
-                              ? "bg-[#B8625C]"
+                              ? "bg-risk"
                               : "bg-teal",
                         )}
                       />
@@ -187,20 +187,20 @@ export default function NotificationBell({ folded = false }: { folded?: boolean 
                             className={clsx(
                               "truncate text-[13px]",
                               n.read
-                                ? "text-ink/60"
+                                ? "text-ink-3"
                                 : high
-                                  ? "font-medium text-[#9E4A44]"
+                                  ? "font-medium text-risk-ink"
                                   : "font-medium text-ink",
                             )}
                           >
                             {n.title}
                           </span>
-                          <span className="shrink-0 text-[11px] text-ink/35">
+                          <span className="shrink-0 text-[11px] text-ink-3">
                             {ago(n.updatedAt ?? n.createdAt)}
                           </span>
                         </span>
                         {n.message && (
-                          <span className="mt-0.5 line-clamp-2 block text-[12px] leading-relaxed text-ink/50">
+                          <span className="mt-0.5 line-clamp-2 block text-[12px] leading-relaxed text-ink-3">
                             {n.message}
                           </span>
                         )}

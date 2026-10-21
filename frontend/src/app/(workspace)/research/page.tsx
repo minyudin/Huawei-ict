@@ -24,8 +24,9 @@ import type {
   Subject,
   SubjectInput
 } from '@/lib/types'
-import { Button, DataSourceText, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Pager, Section, SkeletonStats, Spinner, Stat, Stats, TextTabs } from '@/components/workspace/ui'
+import { confirmDialog, Button, DataSourceText, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Pager, Section, SkeletonStats, Spinner, Stat, Stats, TextTabs } from '@/components/workspace/ui'
 import { protocolLabel, shortId } from '@/components/workspace/context'
+import { C } from '@/components/workspace/palette'
 
 type Tab = 'overview' | 'experiments' | 'subjects' | 'datasets' | 'evaluation' | 'ablation' | 'features'
 type Note = { ok: boolean; text: string } | null
@@ -40,15 +41,15 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'features', label: '特征浏览' }
 ]
 
-const ROW = 'px-3 py-3 transition-colors hover:bg-[#F5F3EE]'
-const LIST = 'divide-y divide-rule border-y border-rule'
-const TH = 'px-3 pb-2.5 text-left text-[12px] font-normal text-ink/45'
+const ROW = 'px-3 py-3 transition-colors hover:bg-g-100'
+const LIST = 'divide-y divide-rule'
+const TH = 'px-3 pb-2.5 text-left text-[12px] font-normal text-ink-3'
 const TD = 'px-3 py-3'
 const SMALL_INPUT = clsx(INPUT_CLS.replace('w-full ', ''), 'h-8 text-[13px]')
 
 function NoteText({ note }: { note: Note }) {
   if (!note) return null
-  return <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</p>
+  return <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink-3' : 'text-err')}>{note.text}</p>
 }
 
 function FormActions({ busy, onCancel, label = '保存' }: { busy?: boolean; onCancel: () => void; label?: string }) {
@@ -70,7 +71,7 @@ function RowAction({ onClick, danger, children }: { onClick: () => void; danger?
     <button
       type="button"
       onClick={onClick}
-      className={clsx('text-[13px] transition-colors', danger ? 'text-ink/45 hover:text-err' : 'text-ink/55 hover:text-ink')}
+      className={clsx('text-[13px] transition-colors', danger ? 'text-ink-3 hover:text-err' : 'text-ink-3 hover:text-ink')}
     >
       {children}
     </button>
@@ -124,7 +125,7 @@ export default function ResearchPage() {
       {tab === 'evaluation' && <EvaluationTab />}
       {tab === 'ablation' && <AblationTab />}
       {tab === 'features' && <FeaturesTab />}
-      <p className="mt-14 text-[12px] text-ink/35">{DISCLAIMER}</p>
+      <p className="mt-14 text-[12px] text-ink-3">{DISCLAIMER}</p>
     </div>
   )
 }
@@ -146,7 +147,7 @@ const OVERVIEW_LABEL: Record<string, string> = {
   models: '模型',
   datasets: '数据集'
 }
-const LABEL_TONE: Record<string, string> = { NORMAL: 'bg-teal', FATIGUE: 'bg-[#B8625C]' }
+const LABEL_TONE: Record<string, string> = { NORMAL: 'bg-teal', FATIGUE: 'bg-risk' }
 
 function LabelBars({ dist }: { dist: Record<string, number> }) {
   const total = Object.values(dist).reduce((a, b) => a + b, 0) || 1
@@ -154,11 +155,11 @@ function LabelBars({ dist }: { dist: Record<string, number> }) {
     <ul className="space-y-3">
       {Object.entries(dist).map(([k, v]) => (
         <li key={k} className="grid grid-cols-[96px_1fr_120px] items-center gap-4 text-[13px]">
-          <span className="text-ink/70">{k}</span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-[#EAE7DF]">
-            <span className={clsx('block h-full rounded-full', LABEL_TONE[k] ?? 'bg-[#94D4C6]')} style={{ width: `${(v / total) * 100}%` }} />
+          <span className="text-ink-2">{k}</span>
+          <span className="h-1.5 overflow-hidden rounded-full bg-g-200">
+            <span className={clsx('block h-full rounded-full', LABEL_TONE[k] ?? 'bg-teal-400')} style={{ width: `${(v / total) * 100}%` }} />
           </span>
-          <span className="text-right tabular-nums text-ink/55">
+          <span className="text-right tabular-nums text-ink-3">
             {v.toLocaleString()} · {pct(v / total, 1)}
           </span>
         </li>
@@ -185,7 +186,7 @@ function OverviewTab() {
           ))}
         </Stats>
       </div>
-      <Section title="标签分布">{Object.keys(dist).length ? <LabelBars dist={dist} /> : <EmptyState title="暂无标签统计" />}</Section>
+      <Section title="标签分布">{Object.keys(dist).length ? <LabelBars dist={dist} /> : <EmptyState title="暂无标签统计" hint="会话窗口有了疲劳阶段标签后，这里显示各阶段的样本数。" />}</Section>
     </div>
   )
 }
@@ -196,7 +197,7 @@ const EMPTY_EXP: ExperimentInput = { name: '', protocol: 'PROLONGED_SITTING', de
 function ExperimentDetail({ id }: { id: string }) {
   const d = useApi(() => api.research.experiment(id), [id])
   if (d.error) return <ErrorState message={d.error.message} onRetry={d.reload} />
-  if (!d.data) return <Spinner className="h-3.5 w-3.5 text-ink/40" />
+  if (!d.data) return <Spinner className="h-3.5 w-3.5 text-ink-3" />
   const x = d.data
   const ev = x.evaluation || x.evaluations?.[0]
   return (
@@ -208,13 +209,13 @@ function ExperimentDetail({ id }: { id: string }) {
         ['数据集', x.datasetVersion || '—']
       ].map(([k, v]) => (
         <div key={String(k)}>
-          <dt className="text-[12px] text-ink/40">{k}</dt>
-          <dd className="mt-0.5 tabular-nums text-ink/85">{v}</dd>
+          <dt className="text-[12px] text-ink-3">{k}</dt>
+          <dd className="mt-0.5 tabular-nums text-ink-2">{v}</dd>
         </div>
       ))}
       {ev && (
         <div className="col-span-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 md:col-span-4">
-          <span className="text-[12px] text-ink/40">评估摘要</span>
+          <span className="text-[12px] text-ink-3">评估摘要</span>
           <span className="tabular-nums">Acc {pct(ev.accuracy)}</span>
           <span className="tabular-nums">F1 {pct(ev.f1)}</span>
           <span className="tabular-nums">AUC {fmt(ev.auc, 3)}</span>
@@ -238,7 +239,7 @@ function ExperimentsTab() {
     <Section
       title="实验"
       meta={list.data ? `${p.total ?? p.records.length} 个` : undefined}
-      actions={!edit && <Button size="sm" onClick={() => setEdit({ id: null, form: EMPTY_EXP })}>新建实验</Button>}
+      actions={!edit && p.records.length > 0 && <Button size="sm" onClick={() => setEdit({ id: null, form: EMPTY_EXP })}>新建实验</Button>}
     >
       {edit && (
         <form
@@ -270,7 +271,7 @@ function ExperimentsTab() {
       <NoteText note={m.note} />
       {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
       {list.loading && !list.data && <LoadingState />}
-      {list.data && p.records.length === 0 && <EmptyState title="暂无实验" />}
+      {list.data && p.records.length === 0 && <EmptyState art="data" title="还没有实验" hint="实验用来归组受试者和会话，方便按实验条件对比结果。" action={<Button onClick={() => setEdit({ id: null, form: EMPTY_EXP })}>新建实验</Button>} />}
       {p.records.length > 0 && (
         <ul className={LIST}>
           {p.records.map((x) => (
@@ -278,7 +279,7 @@ function ExperimentsTab() {
               <div className="flex items-start gap-6">
                 <button type="button" onClick={() => setOpenId(openId === x.experimentId ? null : x.experimentId)} className="min-w-0 flex-1 text-left">
                   <span className="block text-[14px] text-ink">{x.name}</span>
-                  <span className="mt-0.5 block truncate text-[12px] text-ink/45">
+                  <span className="mt-0.5 block truncate text-[12px] text-ink-3">
                     {[protocolLabel(x.protocol), x.datasetVersion, dateTime(x.createdAt), x.description].filter(Boolean).join(' · ')}
                   </span>
                 </button>
@@ -289,7 +290,9 @@ function ExperimentsTab() {
                   <RowAction
                     danger
                     onClick={() => {
-                      if (window.confirm(`删除实验「${x.name}」？`)) void m.run(() => api.research.deleteExperiment(x.experimentId), '已删除。')
+                      void confirmDialog({ title: `删除实验「${x.name}」？`, body: '删除后无法恢复。', confirmText: '删除', danger: true }).then((ok) => {
+                        if (ok) void m.run(() => api.research.deleteExperiment(x.experimentId), '已删除。')
+                      })
                     }}
                   >
                     删除
@@ -387,7 +390,7 @@ function SubjectsTab() {
       <NoteText note={m.note} />
       {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
       {list.loading && !list.data && <LoadingState />}
-      {list.data && p.records.length === 0 && <EmptyState title="暂无受试者" />}
+      {list.data && p.records.length === 0 && <EmptyState art="session" title="还没有受试者" hint="新增受试者后，开始监测时可以把会话关联到受试者，科研页按人汇总。" />}
       {p.records.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-[14px]">
@@ -402,22 +405,22 @@ function SubjectsTab() {
             </thead>
             <tbody className="divide-y divide-rule">
               {p.records.map((s) => (
-                <tr key={s.subjectId} className="transition-colors hover:bg-[#F5F3EE]">
+                <tr key={s.subjectId} className="transition-colors hover:bg-g-100">
                   <td className={clsx(TD, 'tabular-nums text-ink')} title={s.remarks || undefined}>{s.subjectCode}</td>
-                  <td className={clsx(TD, 'whitespace-nowrap text-ink/70')}>{GENDER[s.gender ?? ''] ?? s.gender ?? '—'} · {s.age ?? '—'}</td>
-                  <td className={clsx(TD, 'whitespace-nowrap tabular-nums text-ink/70')}>{s.heightCm ?? '—'} cm · {s.weightKg ?? '—'} kg</td>
-                  <td className={clsx(TD, 'text-ink/70')}>{s.groupName || '—'}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap text-ink-2')}>{GENDER[s.gender ?? ''] ?? s.gender ?? '—'} · {s.age ?? '—'}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap tabular-nums text-ink-2')}>{s.heightCm ?? '—'} cm · {s.weightKg ?? '—'} kg</td>
+                  <td className={clsx(TD, 'text-ink-2')}>{s.groupName || '—'}</td>
                   <td className={clsx(TD, 'tabular-nums text-ink')}>{s.sessionCount ?? 0}</td>
-                  <td className={clsx(TD, 'whitespace-nowrap tabular-nums text-ink/70')}>{s.totalDurationSeconds ? duration(s.totalDurationSeconds) : '—'}</td>
-                  <td className={clsx(TD, 'tabular-nums text-ink/70')}>{isNum(s.meanRiskScore) ? fmt(s.meanRiskScore, 1) : '—'}</td>
-                  <td className={clsx(TD, 'tabular-nums', (s.highRiskRatio ?? 0) >= 0.3 ? 'text-[#9E4A44]' : 'text-ink/70')}>{isNum(s.highRiskRatio) ? pct(s.highRiskRatio) : '—'}</td>
+                  <td className={clsx(TD, 'whitespace-nowrap tabular-nums text-ink-2')}>{s.totalDurationSeconds ? duration(s.totalDurationSeconds) : '—'}</td>
+                  <td className={clsx(TD, 'tabular-nums text-ink-2')}>{isNum(s.meanRiskScore) ? fmt(s.meanRiskScore, 1) : '—'}</td>
+                  <td className={clsx(TD, 'tabular-nums', (s.highRiskRatio ?? 0) >= 0.3 ? 'text-risk-ink' : 'text-ink-2')}>{isNum(s.highRiskRatio) ? pct(s.highRiskRatio) : '—'}</td>
                   <td className={clsx(TD, 'whitespace-nowrap text-[13px]')}>
                     {s.lastSessionId ? (
                       <Link href={`/s/${s.lastSessionId}/report`} className="tabular-nums text-teal hover:underline">
                         {dateTime(s.lastSessionAt ?? undefined).slice(5, 16)}
                       </Link>
                     ) : (
-                      <span className="text-ink/35">—</span>
+                      <span className="text-ink-3">—</span>
                     )}
                   </td>
                   <td className={clsx(TD, 'whitespace-nowrap text-right')}>
@@ -435,7 +438,9 @@ function SubjectsTab() {
                       <RowAction
                         danger
                         onClick={() => {
-                          if (window.confirm(`删除受试者 ${s.subjectCode}？`)) void m.run(() => api.subjects.remove(s.subjectId), '已删除。')
+                          void confirmDialog({ title: `删除受试者 ${s.subjectCode}？`, body: '删除后无法恢复。', confirmText: '删除', danger: true }).then((ok) => {
+                            if (ok) void m.run(() => api.subjects.remove(s.subjectId), '已删除。')
+                          })
                         }}
                       >
                         删除
@@ -465,7 +470,7 @@ function DatasetsTab() {
     <Section
       title="数据集"
       meta="只登记元数据"
-      actions={!form && <Button size="sm" onClick={() => setForm(EMPTY_DS)}>登记数据集</Button>}
+      actions={!form && items.length > 0 && <Button size="sm" onClick={() => setForm(EMPTY_DS)}>登记数据集</Button>}
     >
       {form && (
         <form
@@ -500,17 +505,17 @@ function DatasetsTab() {
       <NoteText note={m.note} />
       {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
       {list.loading && !list.data && <LoadingState />}
-      {list.data && items.length === 0 && <EmptyState title="暂无数据集" />}
+      {list.data && items.length === 0 && <EmptyState art="data" title="还没有数据集" hint="这里只登记元数据（来源、采样率、许可），原始文件不上传。" action={<Button onClick={() => setForm(EMPTY_DS)}>登记数据集</Button>} />}
       {items.length > 0 && (
         <ul className={LIST}>
           {items.map((d) => (
             <li key={d.datasetId} className={ROW}>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-[14px] text-ink">{d.name || d.version || d.datasetVersion}</span>
-                <span className="text-[12px] tabular-nums text-ink/40">{d.version || d.datasetVersion}</span>
+                <span className="text-[12px] tabular-nums text-ink-3">{d.version || d.datasetVersion}</span>
                 <DataSourceText source={d.dataSource} />
               </div>
-              <p className="mt-1 text-[12px] tabular-nums text-ink/45">
+              <p className="mt-1 text-[12px] tabular-nums text-ink-3">
                 {[
                   `样本 ${(d.sampleCount ?? d.windowCount ?? d.windows ?? '—').toLocaleString()}`,
                   d.labelDistribution && Object.entries(d.labelDistribution).map(([k, v]) => `${k} ${v}`).join(' / '),
@@ -520,7 +525,7 @@ function DatasetsTab() {
                   .filter(Boolean)
                   .join(' · ')}
               </p>
-              {d.description && <p className="mt-1 text-[13px] text-ink/60">{d.description}</p>}
+              {d.description && <p className="mt-1 text-[13px] text-ink-3">{d.description}</p>}
             </li>
           ))}
         </ul>
@@ -581,12 +586,12 @@ function EvaluationTab() {
     <div className="space-y-14">
       <div className="flex flex-wrap items-center gap-4">
         {picker}
-        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink-3">
           折数
           <input className={clsx(SMALL_INPUT, 'w-16 tabular-nums')} type="number" min={2} max={10} value={folds} onChange={(x) => setFolds(Number(x.target.value))} />
         </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
-          <input type="checkbox" className="h-3.5 w-3.5 accent-[#50B9AF]" checked={smote} onChange={(x) => setSmote(x.target.checked)} />
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink-3">
+          <input type="checkbox" className="h-3.5 w-3.5 accent-teal" checked={smote} onChange={(x) => setSmote(x.target.checked)} />
           SMOTE
         </label>
         <Button size="sm" onClick={trigger} disabled={!modelId || running}>
@@ -623,22 +628,22 @@ function ConfusionMatrix({ cm }: { cm: number[][] }) {
   return (
     <svg viewBox={`0 0 ${110 + S * 2} ${40 + S * 2}`} className="w-full max-w-[380px]" role="img" aria-label="混淆矩阵">
       {['预测 非疲劳', '预测 疲劳'].map((t, i) => (
-        <text key={t} x={110 + S * i + S / 2} y="24" fontSize="11" textAnchor="middle" fill="#141414" fillOpacity="0.5">
+        <text key={t} x={110 + S * i + S / 2} y="24" fontSize="11" textAnchor="middle" fill={C.ink} fillOpacity="0.5">
           {t}
         </text>
       ))}
       {['真实 非疲劳', '真实 疲劳'].map((t, i) => (
-        <text key={t} x="100" y={40 + S * i + S / 2 + 4} fontSize="11" textAnchor="end" fill="#141414" fillOpacity="0.5">
+        <text key={t} x="100" y={40 + S * i + S / 2 + 4} fontSize="11" textAnchor="end" fill={C.ink} fillOpacity="0.5">
           {t}
         </text>
       ))}
       {cells.map((x) => (
         <g key={`${x.r}${x.c}`}>
-          <rect x={110 + S * x.c + 2} y={40 + S * x.r + 2} width={S - 4} height={S - 4} rx="6" fill="#50B9AF" fillOpacity={0.08 + x.v * 0.8} />
-          <text x={110 + S * x.c + S / 2} y={40 + S * x.r + S / 2} fontSize="15" textAnchor="middle" fill={x.v > 0.55 ? '#FFFFFF' : '#141414'}>
+          <rect x={110 + S * x.c + 2} y={40 + S * x.r + 2} width={S - 4} height={S - 4} rx="6" fill={C.teal} fillOpacity={0.08 + x.v * 0.8} />
+          <text x={110 + S * x.c + S / 2} y={40 + S * x.r + S / 2} fontSize="15" textAnchor="middle" fill={x.v > 0.55 ? C.white : C.ink}>
             {(x.v * 100).toFixed(2)}%
           </text>
-          <text x={110 + S * x.c + S / 2} y={40 + S * x.r + S / 2 + 18} fontSize="11" textAnchor="middle" fill={x.v > 0.55 ? '#FFFFFF' : '#141414'} fillOpacity="0.7">
+          <text x={110 + S * x.c + S / 2} y={40 + S * x.r + S / 2 + 18} fontSize="11" textAnchor="middle" fill={x.v > 0.55 ? C.white : C.ink} fillOpacity="0.7">
             {x.n}
           </text>
         </g>
@@ -658,8 +663,8 @@ function FoldBars({ folds }: { folds: Evaluation['folds'] }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="分折结果">
         {[0, 0.5, 1].map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#EAE7DF" />
-            <text x={pad.l - 6} y={y(t) + 4} fontSize="10" textAnchor="end" fill="#141414" fillOpacity="0.4">
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke={C.g200} />
+            <text x={pad.l - 6} y={y(t) + 4} fontSize="10" textAnchor="end" fill={C.ink} fillOpacity="0.4">
               {t}
             </text>
           </g>
@@ -669,22 +674,22 @@ function FoldBars({ folds }: { folds: Evaluation['folds'] }) {
           const cx = pad.l + i * gw + gw / 2
           return (
             <g key={f.fold}>
-              {isNum(a) && <rect x={cx - 13} y={y(a)} width="12" height={y(0) - y(a)} rx="2" fill="#50B9AF" />}
-              {isNum(f.f1) && <rect x={cx + 1} y={y(f.f1)} width="12" height={y(0) - y(f.f1)} rx="2" fill="#2F7F78" />}
-              <text x={cx} y={H - 8} fontSize="10" textAnchor="middle" fill="#141414" fillOpacity="0.5">
+              {isNum(a) && <rect x={cx - 13} y={y(a)} width="12" height={y(0) - y(a)} rx="2" fill={C.teal} />}
+              {isNum(f.f1) && <rect x={cx + 1} y={y(f.f1)} width="12" height={y(0) - y(f.f1)} rx="2" fill={C.teal700} />}
+              <text x={cx} y={H - 8} fontSize="10" textAnchor="middle" fill={C.ink} fillOpacity="0.5">
                 第 {f.fold} 折
               </text>
             </g>
           )
         })}
       </svg>
-      <p className="mt-2 flex gap-5 text-[12px] text-ink/55">
+      <p className="mt-2 flex gap-5 text-[12px] text-ink-3">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-sm bg-teal" />
           Accuracy
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-sm bg-[#2F7F78]" />
+          <span className="h-2 w-2 rounded-sm bg-teal-700" />
           F1
         </span>
       </p>
@@ -710,7 +715,7 @@ function EvaluationView({ e, version }: { e: Evaluation; version?: string }) {
       <div className="grid gap-14 xl:grid-cols-2">
         <Section title="混淆矩阵" meta="按行归一化">
           <ConfusionMatrix cm={cm} />
-          <p className="mt-3 text-[12px] text-ink/45">
+          <p className="mt-3 text-[12px] text-ink-3">
             {version} · 非疲劳识别率 {tn + fp ? pct(tn / (tn + fp), 2) : '—'} · 疲劳识别率 {fn + tp ? pct(tp / (fn + tp), 2) : '—'}
           </p>
         </Section>
@@ -729,7 +734,7 @@ function PaperReference() {
         <Stat label="五折均值（Table S1）" value="88.73%" />
         <Stat label="F1 均值" value="94.57%" />
       </Stats>
-      <p className="mt-6 text-[12px] leading-relaxed text-ink/50">
+      <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
         以 Fig.5I 混淆矩阵与 Table S2 为准。当前系统使用按论文现象构造的仿真久坐 sEMG 训练，仿真数据上的精度
         <span className="font-medium text-ink">不能</span>表述为论文复现精度。
       </p>
@@ -747,13 +752,13 @@ function AblationGrid({ combos }: { combos: Ablation['combinations'] }) {
     <div className="grid grid-cols-[64px_1fr_1fr] gap-1.5 text-[13px]">
       <span />
       {AB_COLS.map((c) => (
-        <span key={c} className="pb-1 text-center text-[12px] text-ink/45">
+        <span key={c} className="pb-1 text-center text-[12px] text-ink-3">
           {c}
         </span>
       ))}
       {AB_ROWS.map((r) => (
         <div key={r} className="contents">
-          <span className="self-center text-[12px] text-ink/45">{r}</span>
+          <span className="self-center text-[12px] text-ink-3">{r}</span>
           {AB_COLS.map((c) => {
             const x = byCode.get(`${r}+${c}`)
             const v = x?.available && isNum(x.accuracy) ? x.accuracy : null
@@ -761,8 +766,8 @@ function AblationGrid({ combos }: { combos: Ablation['combinations'] }) {
             return (
               <span
                 key={c}
-                className={clsx('flex h-14 items-center justify-center rounded-md tabular-nums', t > 0.6 ? 'text-white' : 'text-ink/80')}
-                style={{ background: v === null ? '#F5F3EE' : `rgba(80,185,175,${0.1 + t * 0.85})` }}
+                className={clsx('flex h-14 items-center justify-center rounded-md tabular-nums', t > 0.6 ? 'text-white' : 'text-ink-2')}
+                style={{ background: v === null ? C.g100 : `rgba(80,185,175,${0.1 + t * 0.85})` }}
               >
                 {v === null ? '未训练' : pct(v, 2)}
               </span>
@@ -783,7 +788,7 @@ function AblationTab() {
     <div className="space-y-14">
       <div className="flex flex-wrap items-center gap-4">
         {picker}
-        <span className="text-[12px] text-ink/45">A 时域视图 · B 频域视图 · C 小波视图；1 / 2 为两种分支配置，对照论文 Table S2</span>
+        <span className="text-[12px] text-ink-3">A 时域视图 · B 频域视图 · C 小波视图；1 / 2 为两种分支配置，对照论文 Table S2</span>
         {data && (
           <span className="ml-auto">
             <DataSourceText source={data.dataSource} />
@@ -792,7 +797,7 @@ function AblationTab() {
       </div>
       {ab.error && !data && <ErrorState message={ab.error.message} onRetry={ab.reload} />}
       {ab.loading && !data && <LoadingState />}
-      {data && combos.length === 0 && <EmptyState title="暂无消融实验结果" />}
+      {data && combos.length === 0 && <EmptyState art="data" title="暂无消融实验结果" hint="运行消融实验后，三个视图 8 种组合的准确率会显示在这里。" />}
       {combos.length > 0 && (
         <div className="grid gap-14 xl:grid-cols-[1fr_300px]">
           <Section title="8 种融合组合">
@@ -810,14 +815,14 @@ function AblationTab() {
                   {combos.map((c) => {
                     const best = c.code.replace(/\s/g, '').toUpperCase() === 'A2+B2+C2'
                     return (
-                      <tr key={c.code} className="transition-colors hover:bg-[#F5F3EE]">
+                      <tr key={c.code} className="transition-colors hover:bg-g-100">
                         <td className={clsx(TD, 'tabular-nums text-ink')}>
                           {c.code}
                           {best && <span className="ml-2 text-[12px] text-teal">论文采用</span>}
-                          {!c.available && <span className="ml-2 text-[12px] text-ink/40">未训练</span>}
+                          {!c.available && <span className="ml-2 text-[12px] text-ink-3">未训练</span>}
                         </td>
-                        <td className={clsx(TD, 'text-right tabular-nums text-ink/70')}>{pct(c.truePositive, 2)}</td>
-                        <td className={clsx(TD, 'text-right tabular-nums text-ink/70')}>{pct(c.trueNegative, 2)}</td>
+                        <td className={clsx(TD, 'text-right tabular-nums text-ink-2')}>{pct(c.truePositive, 2)}</td>
+                        <td className={clsx(TD, 'text-right tabular-nums text-ink-2')}>{pct(c.trueNegative, 2)}</td>
                         <td className={clsx(TD, 'text-right tabular-nums text-ink')}>{pct(c.accuracy, 2)}</td>
                       </tr>
                     )
@@ -838,7 +843,7 @@ function AblationTab() {
 // ---------------------------------------------------------------- 特征浏览
 const FEATURE_KEYS = ['rms', 'mav', 'wl', 'zc', 'mdf', 'mnf', 'peakCount', 'multiPeakRatio', 'psa5to10', 'rmsLeft', 'rmsRight', 'mdfLeft', 'mdfRight', 'symmetryIndex', 'correlation']
 type FRow = { start: number | null; label: string | null; prob: number | null; f: Record<string, unknown> }
-const DOT_FILL: Record<string, string> = { NORMAL: '#50B9AF', FATIGUE: '#B8625C' }
+const DOT_FILL: Record<string, string> = { NORMAL: C.teal, FATIGUE: C.risk }
 
 function Scatter({ rows, fx, fy }: { rows: FRow[]; fx: string; fy: string }) {
   const pts = rows.filter((r) => isNum(r.f[fx]) && isNum(r.f[fy])).map((r) => ({ x: r.f[fx] as number, y: r.f[fy] as number, label: r.label }))
@@ -862,31 +867,31 @@ function Scatter({ rows, fx, fy }: { rows: FRow[]; fx: string; fy: string }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="特征散点">
         {ticks(y0, y1).map((v) => (
           <g key={`y${v}`}>
-            <line x1={pad.l} x2={W - pad.r} y1={sy(v)} y2={sy(v)} stroke="#EAE7DF" />
-            <text x={pad.l - 6} y={sy(v) + 4} fontSize="10" textAnchor="end" fill="#141414" fillOpacity="0.4">
+            <line x1={pad.l} x2={W - pad.r} y1={sy(v)} y2={sy(v)} stroke={C.g200} />
+            <text x={pad.l - 6} y={sy(v) + 4} fontSize="10" textAnchor="end" fill={C.ink} fillOpacity="0.4">
               {fmt(v, 2)}
             </text>
           </g>
         ))}
         {ticks(x0, x1).map((v) => (
-          <text key={`x${v}`} x={sx(v)} y={H - 16} fontSize="10" textAnchor="middle" fill="#141414" fillOpacity="0.4">
+          <text key={`x${v}`} x={sx(v)} y={H - 16} fontSize="10" textAnchor="middle" fill={C.ink} fillOpacity="0.4">
             {fmt(v, 2)}
           </text>
         ))}
-        <text x={W - pad.r} y={H - 2} fontSize="11" textAnchor="end" fill="#141414" fillOpacity="0.55">
+        <text x={W - pad.r} y={H - 2} fontSize="11" textAnchor="end" fill={C.ink} fillOpacity="0.55">
           {fx}
         </text>
-        <text x={pad.l} y={pad.t - 2} fontSize="11" fill="#141414" fillOpacity="0.55">
+        <text x={pad.l} y={pad.t - 2} fontSize="11" fill={C.ink} fillOpacity="0.55">
           {fy}
         </text>
         {pts.map((p, i) => (
-          <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r="2.6" fill={DOT_FILL[p.label ?? ''] ?? '#141414'} fillOpacity={p.label && DOT_FILL[p.label] ? 0.7 : 0.25} />
+          <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r="2.6" fill={DOT_FILL[p.label ?? ''] ?? C.ink} fillOpacity={p.label && DOT_FILL[p.label] ? 0.7 : 0.25} />
         ))}
       </svg>
-      <p className="mt-2 flex gap-5 text-[12px] text-ink/55">
+      <p className="mt-2 flex gap-5 text-[12px] text-ink-3">
         {[
           ['NORMAL', 'bg-teal'],
-          ['FATIGUE', 'bg-[#B8625C]'],
+          ['FATIGUE', 'bg-risk'],
           ['未标注', 'bg-ink/25']
         ].map(([l, c]) => (
           <span key={l} className="inline-flex items-center gap-1.5">
@@ -934,26 +939,26 @@ function FeaturesTab() {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink-3">
           起点（秒）
           <input className={clsx(SMALL_INPUT, 'w-20 tabular-nums')} value={ws} onChange={(e) => setWs(e.target.value.replace(/[^\d.]/g, ''))} />
         </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink/55">
+        <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink-3">
           终点（秒）
           <input className={clsx(SMALL_INPUT, 'w-20 tabular-nums')} value={we} onChange={(e) => setWe(e.target.value.replace(/[^\d.]/g, ''))} />
         </label>
-        <span className="ml-auto text-[12px] tabular-nums text-ink/45">{rows.length} 个窗口</span>
+        <span className="ml-auto text-[12px] tabular-nums text-ink-3">{rows.length} 个窗口</span>
       </div>
-      {!sid && <EmptyState title="选择一个会话浏览特征" />}
+      {!sid && <EmptyState art="session" title="选择一个会话浏览特征" hint="在上方选择会话，按窗口查看提取出的时域、频域特征。" />}
       {q.error && !q.data && <ErrorState message={q.error.message} onRetry={q.reload} />}
       {q.loading && !q.data && <LoadingState />}
-      {q.data && rows.length === 0 && <EmptyState title="该范围内没有特征数据" />}
+      {q.data && rows.length === 0 && <EmptyState title="该范围内没有特征数据" hint="换一个时间范围，或选择一次已结束的会话。" />}
       {rows.length > 0 && (
         <>
           <Section
             title="特征散点"
             actions={
-              <div className="flex items-center gap-2 text-[12px] text-ink/45">
+              <div className="flex items-center gap-2 text-[12px] text-ink-3">
                 X
                 <select aria-label="X 轴特征" className={clsx(SMALL_INPUT, 'w-36')} value={fx} onChange={(e) => setFx(e.target.value)}>
                   {present.map((k) => (
@@ -974,7 +979,7 @@ function FeaturesTab() {
           <Section title="特征表" meta={rows.length > 500 ? '显示前 500 个窗口' : undefined}>
             <div className="max-h-[440px] overflow-auto">
               <table className="w-full whitespace-nowrap text-[13px]">
-                <thead className="sticky top-0 border-b border-rule bg-[#FBFAF7]">
+                <thead className="sticky top-0 border-b border-rule bg-g-50">
                   <tr>
                     <th className={TH}>窗口</th>
                     <th className={TH}>标签</th>
@@ -988,21 +993,21 @@ function FeaturesTab() {
                 </thead>
                 <tbody className="divide-y divide-rule">
                   {rows.slice(0, 500).map((r, i) => (
-                    <tr key={i} className="transition-colors hover:bg-[#F5F3EE]">
-                      <td className={clsx(TD, 'tabular-nums text-ink/70')}>{isNum(r.start) ? duration(r.start / 1000) : i}</td>
+                    <tr key={i} className="transition-colors hover:bg-g-100">
+                      <td className={clsx(TD, 'tabular-nums text-ink-2')}>{isNum(r.start) ? duration(r.start / 1000) : i}</td>
                       <td className={TD}>
                         {r.label ? (
-                          <span className={clsx('inline-flex items-center gap-1.5', r.label === 'FATIGUE' ? 'text-[#9E4A44]' : 'text-teal')}>
-                            <span className={clsx('h-1.5 w-1.5 rounded-full', r.label === 'FATIGUE' ? 'bg-[#B8625C]' : 'bg-teal')} />
+                          <span className={clsx('inline-flex items-center gap-1.5', r.label === 'FATIGUE' ? 'text-risk-ink' : 'text-teal')}>
+                            <span className={clsx('h-1.5 w-1.5 rounded-full', r.label === 'FATIGUE' ? 'bg-risk' : 'bg-teal')} />
                             {r.label}
                           </span>
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className={clsx(TD, 'tabular-nums text-ink/70')}>{pct(r.prob, 0)}</td>
+                      <td className={clsx(TD, 'tabular-nums text-ink-2')}>{pct(r.prob, 0)}</td>
                       {present.map((k) => (
-                        <td key={k} className={clsx(TD, 'text-right tabular-nums text-ink/70')}>
+                        <td key={k} className={clsx(TD, 'text-right tabular-nums text-ink-2')}>
                           {fmt(r.f[k] as number | undefined, 3)}
                         </td>
                       ))}

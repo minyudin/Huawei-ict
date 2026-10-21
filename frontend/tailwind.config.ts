@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import { G, TEAL, RISK, ERR, WARN } from './src/components/workspace/palette'
 
 // Design tokens: palette & type borrowed from the site reference (cream /
 // lime #a6db50 / teal #50b9af, HarmonyOS Sans SC), extended with a dark "scientific
@@ -10,13 +11,14 @@ const config: Config = {
     extend: {
       colors: {
         cream: '#f4f2eb',
-        ink: '#141414',
-        'ink-soft': '#3a3a3a',
+        // text tiers: ink (primary) / ink-2 (secondary) / ink-3 (muted, still >= 4.5:1 on cream) / ink-4 (decoration & disabled only)
+        ink: { DEFAULT: '#141414', soft: '#3a3a3a', 2: G[600], 3: G[500], 4: G[400] },
+        g: G,
         lime: '#a6db50',
-        teal: '#50b9af',
+        teal: TEAL,
         'teal-soft': '#94d4c6',
         sand: '#ededE3',
-        warn: '#f5b841',
+        warn: WARN,
         danger: '#ff5c6c',
         sky: '#6aa9ff',
         // dark console surfaces
@@ -28,10 +30,8 @@ const config: Config = {
         // the one hairline used for every divider in the workspace
         rule: '#E8E4DB',
         // workspace semantic colours: risk data stays coral; errors / destructive actions are a distinct clay orange
-        risk: '#B8625C',
-        'risk-ink': '#9E4A44',
-        err: '#B5562B',
-        'err-soft': '#F6E7DF',
+        risk: RISK,
+        err: ERR,
         dim: '#7d8b90',
         soft: '#b9c6c9'
       },

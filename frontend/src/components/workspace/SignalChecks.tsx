@@ -76,21 +76,21 @@ export default function SignalChecks({ quality }: { quality: SignalQuality | nul
   const messages = quality?.messages ?? []
   return (
     <div>
-      <ul className="divide-y divide-rule border-y border-rule">
+      <ul className="divide-y divide-rule">
         {CHECKS.map((c) => {
           const bad = quality ? c.bad(quality) : false
           return (
             <li key={c.key} className="grid grid-cols-[22px_88px_1fr_auto] items-start gap-3 py-2.5 text-[13px]">
-              <span className={clsx('mt-[1px]', bad ? 'text-[#B8625C]' : 'text-teal')}>{c.icon}</span>
+              <span className={clsx('mt-[1px]', bad ? 'text-risk-ink' : 'text-teal')}>{c.icon}</span>
               <span className="text-ink">{c.name}</span>
-              <span className={clsx('leading-[1.6]', bad ? 'text-err' : 'text-ink/40')}>{!quality ? '等待信号' : bad ? c.fix : '正常'}</span>
-              <span className="tabular-nums text-[12px] text-ink/45">{quality && c.value ? c.value(quality) : ''}</span>
+              <span className={clsx('leading-relaxed', bad ? 'text-err' : 'text-ink-3')}>{!quality ? '等待信号' : bad ? c.fix : '正常'}</span>
+              <span className="tabular-nums text-[12px] text-ink-3">{quality && c.value ? c.value(quality) : ''}</span>
             </li>
           )
         })}
       </ul>
       {messages.length > 0 && (
-        <p className="mt-3 text-[12px] leading-[1.7] text-ink/50">
+        <p className="mt-3 text-[12px] leading-relaxed text-ink-3">
           {messages.slice(0, 3).join('；')}
           {messages.length > 3 ? ` 等 ${messages.length} 条` : ''}
         </p>

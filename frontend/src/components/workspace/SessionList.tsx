@@ -19,7 +19,7 @@ import { duration } from '@/lib/format'
 import { riskLevelOf } from './ui'
 import { sessionHref, sessionName, shortId, timeOf, useWorkspace } from './context'
 
-const RISK_DOT = { LOW: 'bg-[#94D4C6]', MEDIUM: 'bg-teal', HIGH: 'bg-[#B8625C]' } as const
+const RISK_DOT = { LOW: 'bg-teal-400', MEDIUM: 'bg-teal', HIGH: 'bg-risk' } as const
 
 function dayKey(s: SessionDetail) {
   const v = s.startTime || s.createdAt
@@ -103,7 +103,7 @@ function RowMenu({
     }
   }, [open])
 
-  const item = 'flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-ink/75 transition-colors hover:bg-[#F5F3EE] disabled:text-ink/25 disabled:hover:bg-transparent'
+  const item = 'flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] text-ink-2 transition-colors hover:bg-g-100 disabled:text-ink-4 disabled:hover:bg-transparent'
   return (
     <div ref={ref} className="absolute right-1.5 top-1.5">
       <button
@@ -112,14 +112,14 @@ function RowMenu({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          'flex h-6 w-6 items-center justify-center rounded-md text-ink/45 transition hover:bg-[#E4E0D6] hover:text-ink',
-          open ? 'bg-[#E4E0D6] opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+          'flex h-6 w-6 items-center justify-center rounded-md text-ink-3 transition hover:bg-g-250 hover:text-ink',
+          open ? 'bg-g-250 opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
         )}
       >
         <MoreHorizontal className="h-3.5 w-3.5" />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-7 z-30 w-32 overflow-hidden rounded-lg border border-rule bg-white py-1 shadow-[0_4px_16px_rgba(20,20,20,0.06)]">
+        <div role="menu" className="absolute right-0 top-7 z-30 w-32 overflow-hidden rounded-lg bg-white py-1 shadow-[0_4px_16px_rgba(20,20,20,0.06)]">
           <button
             type="button"
             role="menuitem"
@@ -179,7 +179,7 @@ function liveState(s: SessionDetail, deviceOnline: (id?: string | number) => boo
   return null
 }
 
-const LIVE_TEXT = { live: 'text-teal', warn: 'text-err', muted: 'text-ink/50' } as const
+const LIVE_TEXT = { live: 'text-teal', warn: 'text-err', muted: 'text-ink-3' } as const
 
 function Row({
   s,
@@ -217,7 +217,7 @@ function Row({
         title={`会话 ${s.sessionId}`}
         className={clsx(
           'relative flex items-start gap-2.5 rounded-md px-3 py-2 transition-colors',
-          active ? 'bg-[#ECE9E2]' : 'hover:bg-[#EFECE6]'
+          active ? 'bg-g-200' : 'hover:bg-g-150'
         )}
       >
         {lv && typeof s.latestRiskScore === 'number' ? (
@@ -234,16 +234,16 @@ function Row({
         />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className={clsx('flex min-w-0 items-baseline truncate text-[13px]', active ? 'font-medium text-ink' : 'text-ink/75')}>
+            <span className={clsx('flex min-w-0 items-baseline truncate text-[13px]', active ? 'font-medium text-ink' : 'text-ink-2')}>
               {sessionName(s)}
-              <span className="ml-1.5 text-[12px] tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
+              <span className="ml-1.5 text-[12px] tabular-nums text-ink-3">{shortId(s.sessionId)}</span>
               {s.pinned && <Flag aria-label="已标记" className="ml-1.5 h-3 w-3 shrink-0 self-center fill-teal text-teal" />}
             </span>
-            <span className="shrink-0 text-[11px] tabular-nums text-ink/40 transition-opacity group-hover:opacity-0">
+            <span className="shrink-0 text-[11px] tabular-nums text-ink-3 transition-opacity group-hover:opacity-0">
               {timeOf(s.startTime || s.createdAt)}
             </span>
           </span>
-          <span className="mt-0.5 flex items-center gap-2 text-[11px] text-ink/45">
+          <span className="mt-0.5 flex items-center gap-2 text-[11px] text-ink-3">
             {state ? <span className={LIVE_TEXT[state.tone]}>{state.text}</span> : <span className="tabular-nums">{duration(s.durationSeconds)}</span>}
             {running && <span className="tabular-nums">{duration(s.durationSeconds)}</span>}
             {typeof s.latestRiskScore === 'number' && lv && (
@@ -252,7 +252,7 @@ function Row({
                 {Math.round(s.latestRiskScore)}
               </span>
             )}
-            {s.sourceType === 'SIMULATION' && <span className="text-[11px] text-ink/35">仿真</span>}
+            {s.sourceType === 'SIMULATION' && <span className="text-[11px] text-ink-3">仿真</span>}
           </span>
         </span>
       </Link>
@@ -326,28 +326,28 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
   }
   const isActive = (id: string) => pathname === `/s/${id}` || pathname.startsWith(`/s/${id}/`)
 
-  if (list.loading && !list.data) return <p className="px-3 py-2 text-[12px] text-ink/40">加载会话…</p>
+  if (list.loading && !list.data) return <p className="px-3 py-2 text-[12px] text-ink-3">加载会话…</p>
   if (!all.length && !filtering)
-    return <p className="px-3 py-2 text-[12px] leading-relaxed text-ink/45">还没有会话。点击上方「开始监测」创建第一次监测。</p>
+    return <p className="px-3 py-2 text-[12px] leading-relaxed text-ink-3">还没有会话。点击上方「开始监测」创建第一次监测。</p>
 
   const chip = (on: boolean) =>
-    clsx('rounded-full border px-2.5 py-0.5 text-[11px] transition-colors', on ? 'border-teal bg-[#EAF6F3] text-[#2F7F78]' : 'border-[#DEDAD0] text-ink/55 hover:text-ink')
+    clsx('rounded-full border px-2.5 py-0.5 text-[11px] transition-colors', on ? 'border-teal bg-teal-100 text-teal-700' : 'border-g-300 text-ink-3 hover:text-ink')
   return (
     <div className="space-y-3">
       <div className="px-1.5">
         <div className="flex items-center gap-1">
-          <label className="flex h-8 flex-1 items-center gap-2 rounded-md border border-transparent bg-[#ECE9E2]/70 px-2.5 focus-within:border-teal/50 focus-within:bg-white">
-            <Search className="h-3.5 w-3.5 shrink-0 text-ink/35" />
+          <label className="flex h-8 flex-1 items-center gap-2 rounded-md border border-transparent bg-g-200/70 px-2.5 focus-within:border-teal/50 focus-within:bg-white">
+            <Search className="h-3.5 w-3.5 shrink-0 text-ink-3" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && setQ('')}
               placeholder="搜索会话"
               aria-label="搜索会话"
-              className="min-w-0 flex-1 bg-transparent text-[12px] text-ink outline-none placeholder:text-ink/35"
+              className="min-w-0 flex-1 bg-transparent text-[12px] text-ink outline-none placeholder:text-ink-3"
             />
             {q && (
-              <button type="button" aria-label="清除" onClick={() => setQ('')} className="text-ink/35 hover:text-ink">
+              <button type="button" aria-label="清除" onClick={() => setQ('')} className="text-ink-3 hover:text-ink">
                 <X className="h-3 w-3" />
               </button>
             )}
@@ -359,8 +359,8 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
             aria-expanded={filterOpen}
             onClick={() => setFilterOpen((v) => !v)}
             className={clsx(
-              'relative flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-[#E9E6DF]',
-              filterOpen || source || highOnly ? 'text-teal' : 'text-ink/45'
+              'relative flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-g-250',
+              filterOpen || source || highOnly ? 'text-teal' : 'text-ink-3'
             )}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -389,11 +389,11 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
           </div>
         )}
       </div>
-      {filtering && !sessions.length && <p className="px-3 py-1 text-[12px] text-ink/40">没有匹配的会话</p>}
+      {filtering && !sessions.length && <p className="px-3 py-1 text-[12px] text-ink-3">没有匹配的会话</p>}
       {err && <p className="px-3 text-[12px] text-err">{err}</p>}
       {running.length > 0 && (
         <div>
-          <p className="px-3 pb-1 text-[11px] text-ink/40">进行中</p>
+          <p className="px-3 pb-1 text-[11px] text-ink-3">进行中</p>
           <ul className="space-y-0.5">
             {running.map((s) => (
               <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} live={liveState(s, deviceOnline)} />
@@ -403,7 +403,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
       )}
       {pinnedList.length > 0 && (
         <div>
-          <p className="px-3 pb-1 text-[11px] text-ink/40">已标记</p>
+          <p className="px-3 pb-1 text-[11px] text-ink-3">已标记</p>
           <ul className="space-y-0.5">
             {pinnedList.map((s) => (
               <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} live={liveState(s, deviceOnline)} />
@@ -413,7 +413,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
       )}
       {groups.map((g) => (
         <div key={g.key}>
-          <p className="px-3 pb-1 text-[11px] text-ink/40">{g.key}</p>
+          <p className="px-3 pb-1 text-[11px] text-ink-3">{g.key}</p>
           <ul className="space-y-0.5">
             {g.items.map((s) => (
               <Row key={s.sessionId} s={s} active={isActive(s.sessionId)} onPick={pick(s.sessionId)} onAction={act} live={liveState(s, deviceOnline)} />
@@ -424,7 +424,7 @@ export default function SessionList({ onNavigate }: { onNavigate?: () => void })
       <Link
         href="/history?scope=archived"
         onClick={onNavigate}
-        className="flex items-center gap-2 px-3 py-1.5 text-[12px] text-ink/40 transition-colors hover:text-ink"
+        className="flex items-center gap-2 px-3 py-1.5 text-[12px] text-ink-3 transition-colors hover:text-ink"
       >
         <Archive className="h-3.5 w-3.5" />
         已归档

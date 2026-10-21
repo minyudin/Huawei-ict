@@ -135,11 +135,11 @@ export default function CommandPalette() {
       <div
         role="dialog"
         aria-label="搜索与命令"
-        className="font-hmos w-full max-w-[560px] overflow-hidden rounded-xl border border-rule bg-white shadow-[0_16px_48px_rgba(20,20,20,0.12)]"
+        className="font-hmos w-full max-w-[560px] overflow-hidden rounded-xl bg-white shadow-[0_16px_48px_rgba(20,20,20,0.12)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-rule px-4">
-          <Search className="h-4 w-4 shrink-0 text-ink/40" />
+          <Search className="h-4 w-4 shrink-0 text-ink-3" />
           <input
             autoFocus
             value={q}
@@ -155,36 +155,36 @@ export default function CommandPalette() {
               else if (e.key === 'Escape') setOpen(false)
             }}
             placeholder="搜索会话、设备、页面…"
-            className="h-12 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink/35"
+            className="h-12 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-3"
           />
-          <kbd className="rounded border border-rule px-1.5 py-0.5 text-[11px] text-ink/40">Esc</kbd>
+          <kbd className="rounded border border-rule px-1.5 py-0.5 text-[11px] text-ink-3">Esc</kbd>
         </div>
         <ul ref={listRef} className="max-h-[52vh] overflow-y-auto py-2">
-          {items.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-ink/40">没有匹配的结果</li>}
+          {items.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-ink-3">没有匹配的结果</li>}
           {items.map((it, i) => {
             const head = it.group !== lastGroup
             lastGroup = it.group
             const Icon = it.icon
             return (
               <li key={it.id}>
-                {head && <p className="px-4 pb-1 pt-2 text-[11px] text-ink/40">{it.group}</p>}
+                {head && <p className="px-4 pb-1 pt-2 text-[11px] text-ink-3">{it.group}</p>}
                 <button
                   type="button"
                   data-idx={i}
                   onMouseEnter={() => setIdx(i)}
                   onClick={() => go(it)}
-                  className={clsx('flex w-full items-center gap-3 px-4 py-2 text-left text-[13px]', i === idx ? 'bg-[#F5F3EE] text-ink' : 'text-ink/75')}
+                  className={clsx('flex w-full items-center gap-3 px-4 py-2 text-left text-[13px]', i === idx ? 'bg-g-100 text-ink' : 'text-ink-2')}
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-ink/40" />
+                  <Icon className="h-4 w-4 shrink-0 text-ink-3" />
                   <span className="min-w-0 flex-1 truncate">{it.label}</span>
-                  {it.hint && <span className="shrink-0 text-[11px] text-ink/40">{it.hint}</span>}
+                  {it.hint && <span className="shrink-0 text-[11px] text-ink-3">{it.hint}</span>}
                   {i === idx && <ArrowRight className="h-3.5 w-3.5 shrink-0 text-teal" />}
                 </button>
               </li>
             )
           })}
         </ul>
-        <div className="flex items-center gap-4 border-t border-rule px-4 py-2 text-[11px] text-ink/40">
+        <div className="flex items-center gap-4 border-t border-rule px-4 py-2 text-[11px] text-ink-3">
           <span>↑↓ 选择</span>
           <span>Enter 打开</span>
           <span className="ml-auto">Ctrl / ⌘ + K</span>

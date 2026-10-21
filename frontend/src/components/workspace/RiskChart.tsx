@@ -7,6 +7,7 @@
 // =============================================================================
 import { useEffect, useId, useRef, useState } from 'react'
 import { CHART } from './chart'
+import { C } from './palette'
 
 export interface RiskPoint {
   x: number
@@ -76,15 +77,15 @@ export default function RiskChart({
         <svg width={w} height={height} role="img" aria-label="风险评分演化曲线">
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#50B9AF" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#50B9AF" stopOpacity="0" />
+              <stop offset="0%" stopColor={C.teal} stopOpacity="0.24" />
+              <stop offset="100%" stopColor={C.teal} stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          <rect x={PAD.l} y={yOf(100)} width={plotW} height={yOf(60) - yOf(100)} fill="#F7EEEB" />
+          <rect x={PAD.l} y={yOf(100)} width={plotW} height={yOf(60) - yOf(100)} fill={C.risk50} />
           <rect x={PAD.l} y={yOf(60)} width={plotW} height={yOf(30) - yOf(60)} fill="#F0F6F3" />
           {[30, 60].map((v) => (
-            <line key={v} x1={PAD.l} x2={PAD.l + plotW} y1={yOf(v)} y2={yOf(v)} stroke="#141414" strokeOpacity="0.14" strokeDasharray="3 4" />
+            <line key={v} x1={PAD.l} x2={PAD.l + plotW} y1={yOf(v)} y2={yOf(v)} stroke={C.ink} strokeOpacity="0.14" strokeDasharray="3 4" />
           ))}
           {[0, 30, 60, 100].map((v) => (
             <text key={v} x={PAD.l - 8} y={yOf(v)} textAnchor="end" dominantBaseline="middle" fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
@@ -107,18 +108,18 @@ export default function RiskChart({
             const cx = xOf(m.x)
             const cy = yAt(m.x)
             return m.kind === 'alert' ? (
-              <circle key={`m${i}`} cx={cx} cy={cy} r="4" fill={m.high ? '#B8625C' : '#50B9AF'}>
+              <circle key={`m${i}`} cx={cx} cy={cy} r="4" fill={m.high ? C.risk : C.teal}>
                 {m.label && <title>{m.label}</title>}
               </circle>
             ) : (
-              <circle key={`m${i}`} cx={cx} cy={cy} r="5" fill="#FBFAF7" stroke="#2F7F78" strokeWidth="1.8">
+              <circle key={`m${i}`} cx={cx} cy={cy} r="5" fill={C.g50} stroke={C.teal700} strokeWidth="1.8">
                 {m.label && <title>{m.label}</title>}
               </circle>
             )
           })}
 
           {lastP && (
-            <circle cx={xOf(lastP.x)} cy={yOf(lastP.y)} r="4.5" fill="#FFFFFF" stroke={lastP.y >= 60 ? '#B8625C' : '#50B9AF'} strokeWidth="2" />
+            <circle cx={xOf(lastP.x)} cy={yOf(lastP.y)} r="4.5" fill={C.white} stroke={lastP.y >= 60 ? C.risk : C.teal} strokeWidth="2" />
           )}
 
           <text x={PAD.l} y={height - 6} fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
@@ -128,7 +129,7 @@ export default function RiskChart({
             {labels[1]}
           </text>
           {n === 0 && (
-            <text x={PAD.l + plotW / 2} y={PAD.t + plotH / 2} textAnchor="middle" fontSize="13" fill="#141414" fillOpacity="0.4">
+            <text x={PAD.l + plotW / 2} y={PAD.t + plotH / 2} textAnchor="middle" fontSize="13" fill={C.ink} fillOpacity="0.4">
               还没有风险数据
             </text>
           )}

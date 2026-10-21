@@ -3,15 +3,16 @@
 // plate (decoded once per tab), so it paints instantly on the report and baseline pages.
 import clsx from 'clsx'
 import type { RiskLevel } from '@/lib/types'
+import { C } from './palette'
 
 const SRC = '/myoguard/body-back-calm.webp'
 const IMG = { w: 780.9, h: 1335.5 }
 /** lumbar zone in plate units (the patch sits on L4–L5) */
 const ZONE = { cx: 390, cy: 512, rx: 74, ry: 46 }
-const TINT: Record<RiskLevel, string> = { LOW: '#7CCBBE', MEDIUM: '#3E9E96', HIGH: '#C9746D' }
+const TINT: Record<RiskLevel, string> = { LOW: '#7CCBBE', MEDIUM: C.teal600, HIGH: '#C9746D' }
 
 export default function LumbarFigure({ level, label, className }: { level: RiskLevel | null; label?: string; className?: string }) {
-  const tint = level ? TINT[level] : '#94D4C6'
+  const tint = level ? TINT[level] : C.teal400
   return (
     <figure className={clsx('relative select-none', className)}>
       <svg viewBox="200 250 380 470" role="img" aria-label={label ?? '腰部 L4–L5 贴片区域'} className="h-auto w-full">
@@ -35,7 +36,7 @@ export default function LumbarFigure({ level, label, className }: { level: RiskL
           <rect x={ZONE.cx - 52} y={ZONE.cy - 17} width={104} height={34} rx={9} fill="none" stroke={tint} strokeWidth={2} strokeDasharray="5 4" />
         </g>
       </svg>
-      {label && <figcaption className="mt-1 text-center text-[11px] text-ink/45">{label}</figcaption>}
+      {label && <figcaption className="mt-1 text-center text-[11px] text-ink-3">{label}</figcaption>}
     </figure>
   )
 }

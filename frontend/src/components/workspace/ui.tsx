@@ -6,10 +6,11 @@
 // Type scale (px): 30 display numbers · 26 page title · 19 heading · 15 section title · 14/13 body · 12/11 caption.
 // The overview poster (dashboard) has its own larger scale on purpose.
 // =============================================================================
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
 import type { RiskLevel, SessionStatus } from '@/lib/types'
+import { C } from './palette'
 
 export const LINE = 'border-rule'
 
@@ -19,7 +20,7 @@ export function PageHeading({ title, subtitle, actions }: { title: React.ReactNo
     <header data-reveal className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         <h1 className="text-[26px] font-medium leading-snug text-ink">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-[14px] leading-relaxed text-ink/55">{subtitle}</p>}
+        {subtitle && <p className="mt-1.5 text-[14px] leading-relaxed text-ink-3">{subtitle}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
     </header>
@@ -46,7 +47,7 @@ export function Section({
         <div className="mb-4 flex items-baseline justify-between gap-4">
           <div className="flex items-baseline gap-3">
             {title && <h2 className="text-[15px] font-medium text-ink">{title}</h2>}
-            {meta && <span className="text-[12px] text-ink/45">{meta}</span>}
+            {meta && <span className="text-[12px] text-ink-3">{meta}</span>}
           </div>
           {actions}
         </div>
@@ -120,20 +121,20 @@ export function Stat({
   const shown = text !== null && NUMERIC.test(text) ? <CountUpText value={text} /> : value
   return (
     <div className="min-w-0">
-      <dt className="text-[12px] text-ink/50">{label}</dt>
+      <dt className="text-[12px] text-ink-3">{label}</dt>
       <dd className="mt-2 flex items-baseline gap-1">
         <span
           className={clsx(
             'leading-none tabular-nums',
             wordy ? 'text-[19px] font-medium' : 'text-[30px]',
-            tone === 'live' ? 'text-teal' : tone === 'alert' ? 'text-[#9E4A44]' : 'text-ink'
+            tone === 'live' ? 'text-teal' : tone === 'alert' ? 'text-risk-ink' : 'text-ink'
           )}
         >
           {shown}
         </span>
-        {unit && <span className="text-[13px] text-ink/45">{unit}</span>}
+        {unit && <span className="text-[13px] text-ink-3">{unit}</span>}
       </dd>
-      {foot && <dd className="mt-2 text-[12px] text-ink/50">{foot}</dd>}
+      {foot && <dd className="mt-2 text-[12px] text-ink-3">{foot}</dd>}
     </div>
   )
 }
@@ -146,7 +147,7 @@ export function Term({ text, className }: { text: string; className?: string }) 
   return (
     <span className={className}>
       {text.slice(0, m.index)}
-      <span className="ml-1 text-[0.85em] text-ink/40">{m[1]}</span>
+      <span className="ml-1 text-[0.85em] text-ink-3">{m[1]}</span>
     </span>
   )
 }
@@ -155,9 +156,10 @@ export function Term({ text, className }: { text: string; className?: string }) 
 const BTN_BASE =
   'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50'
 const BTN_VARIANT = {
-  primary: 'bg-teal text-white hover:bg-[#3E9E96]',
-  secondary: 'border border-[#DEDAD0] bg-transparent text-ink hover:border-ink/40',
-  ghost: 'bg-transparent text-ink/60 hover:text-ink'
+  primary: 'bg-teal text-white hover:bg-teal-600',
+  secondary: 'border border-g-300 bg-transparent text-ink hover:border-ink/40',
+  ghost: 'bg-transparent text-ink-3 hover:text-ink',
+  danger: 'bg-err text-white hover:bg-err/90'
 }
 const BTN_SIZE = { md: 'h-9 px-4 text-[14px]', sm: 'h-8 px-3.5 text-[13px]' }
 type BtnStyle = { variant?: keyof typeof BTN_VARIANT; size?: keyof typeof BTN_SIZE }
@@ -182,7 +184,7 @@ export function ButtonLink({
 
 export function ArrowLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} className={clsx('group inline-flex items-center gap-1 text-[13px] text-ink/55 transition-colors hover:text-ink', className)}>
+    <Link href={href} className={clsx('group inline-flex items-center gap-1 text-[13px] text-ink-3 transition-colors hover:text-ink', className)}>
       {children}
       <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
     </Link>
@@ -200,16 +202,16 @@ export function riskLevelOf(level?: RiskLevel | null, score?: number | null): Ri
   return score >= 60 ? 'HIGH' : score >= 30 ? 'MEDIUM' : 'LOW'
 }
 
-export const RISK_DOT: Record<RiskLevel, string> = { LOW: 'bg-[#94D4C6]', MEDIUM: 'bg-teal', HIGH: 'bg-[#B8625C]' }
+export const RISK_DOT: Record<RiskLevel, string> = { LOW: 'bg-teal-400', MEDIUM: 'bg-teal', HIGH: 'bg-risk' }
 const RISK_TEXT: Record<RiskLevel, { label: string; cls: string }> = {
-  LOW: { label: '低风险', cls: 'text-ink/60' },
-  MEDIUM: { label: '中风险', cls: 'text-ink/75' },
-  HIGH: { label: '高风险', cls: 'text-[#9E4A44]' }
+  LOW: { label: '低风险', cls: 'text-ink-3' },
+  MEDIUM: { label: '中风险', cls: 'text-ink-2' },
+  HIGH: { label: '高风险', cls: 'text-risk-ink' }
 }
 
 export function RiskText({ level, score }: { level?: RiskLevel | null; score?: number | null }) {
   const lv = riskLevelOf(level, score)
-  if (!lv) return <span className="text-ink/35">—</span>
+  if (!lv) return <span className="text-ink-3">—</span>
   return (
     <span className={clsx('inline-flex items-center gap-1.5', RISK_TEXT[lv].cls)}>
       <span className={clsx('h-1.5 w-1.5 rounded-full', RISK_DOT[lv])} />
@@ -221,16 +223,16 @@ export function RiskText({ level, score }: { level?: RiskLevel | null; score?: n
 
 const STATUS: Record<SessionStatus, { label: string; cls: string; live?: boolean }> = {
   RUNNING: { label: '监测中', cls: 'text-teal', live: true },
-  PAUSED: { label: '已暂停', cls: 'text-ink/55' },
-  CREATED: { label: '待开始', cls: 'text-ink/55' },
-  FINISHED: { label: '已结束', cls: 'text-ink/45' },
-  CANCELLED: { label: '已取消', cls: 'text-ink/45' },
+  PAUSED: { label: '已暂停', cls: 'text-ink-3' },
+  CREATED: { label: '待开始', cls: 'text-ink-3' },
+  FINISHED: { label: '已结束', cls: 'text-ink-3' },
+  CANCELLED: { label: '已取消', cls: 'text-ink-3' },
   ERROR: { label: '异常', cls: 'text-err' }
 }
 
 export function StatusText({ status }: { status?: SessionStatus | null }) {
-  if (!status) return <span className="text-ink/35">—</span>
-  const s = STATUS[status] ?? { label: status, cls: 'text-ink/55' }
+  if (!status) return <span className="text-ink-3">—</span>
+  const s = STATUS[status] ?? { label: status, cls: 'text-ink-3' }
   return (
     <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', s.cls)}>
       <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', s.live && 'animate-pulse-dot')} />
@@ -243,9 +245,9 @@ export function StatusText({ status }: { status?: SessionStatus | null }) {
 export function Bar({ value, ticks, tone = 'teal' }: { value: number | null | undefined; ticks?: number[]; tone?: 'teal' | 'risk' }) {
   const v = typeof value === 'number' ? Math.max(0, Math.min(100, value)) : 0
   return (
-    <div className="relative h-1 w-full bg-[#ECE9E1]">
+    <div className="relative h-1 w-full bg-g-200">
       <div
-        className={clsx('h-full transition-[width] duration-700 ease-out', tone === 'risk' && v >= 60 ? 'bg-[#B8625C]' : 'bg-teal')}
+        className={clsx('h-full transition-[width] duration-700 ease-out', tone === 'risk' && v >= 60 ? 'bg-risk' : 'bg-teal')}
         style={{ width: `${v}%` }}
       />
       {ticks?.map((t) => (
@@ -285,7 +287,7 @@ export function SkeletonList({ rows = 5, title = false }: { rows?: number; title
   return (
     <div role="status" aria-label="加载中">
       {title && <SkeletonLine w="w-28" h="h-3.5" className="mb-4" />}
-      <ul className="divide-y divide-rule border-y border-rule">
+      <ul className="divide-y divide-rule">
         {Array.from({ length: rows }).map((_, i) => (
           <li key={i} className="flex items-center gap-4 py-3.5">
             <SkeletonLine w="w-10" h="h-2.5" />
@@ -316,33 +318,33 @@ export function PageSkeleton({ stats = true, chart = true, rows = 5 }: { stats?:
 const ART = {
   // an empty office chair with the patch resting on the seat
   session: (
-    <svg viewBox="0 0 120 96" fill="none" stroke="#50B9AF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
+    <svg viewBox="0 0 120 96" fill="none" stroke={C.teal} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
       <path d="M34 14h40a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4Z" />
       <path d="M28 56h52a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H28a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3Z" />
       <path d="M54 64v12M34 76h40M54 76l-20 14M54 76l20 14M54 76v14" />
-      <rect x="44" y="35" width="28" height="9" rx="3" fill="#FBFAF7" stroke="#A6DB50" />
-      <path d="M48 39.5h.01M52 39.5h.01M56 39.5h.01M60 39.5h.01M64 39.5h.01M68 39.5h.01" stroke="#2F7F78" strokeWidth="2" />
-      <path d="M8 90h104" stroke="#E8E4DB" />
+      <rect x="44" y="35" width="28" height="9" rx="3" fill={C.g50} stroke={C.lime} />
+      <path d="M48 39.5h.01M52 39.5h.01M56 39.5h.01M60 39.5h.01M64 39.5h.01M68 39.5h.01" stroke={C.teal700} strokeWidth="2" />
+      <path d="M8 90h104" stroke={C.g250} />
     </svg>
   ),
   // an unplugged patch with a loose cable
   device: (
-    <svg viewBox="0 0 120 96" fill="none" stroke="#50B9AF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
-      <rect x="22" y="30" width="56" height="22" rx="6" fill="#FBFAF7" stroke="#A6DB50" />
-      <path d="M32 38h.01M40 38h.01M48 38h.01M56 38h.01M64 38h.01M72 38h.01M32 45h.01M40 45h.01M48 45h.01M56 45h.01M64 45h.01M72 45h.01" stroke="#2F7F78" strokeWidth="2" />
+    <svg viewBox="0 0 120 96" fill="none" stroke={C.teal} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
+      <rect x="22" y="30" width="56" height="22" rx="6" fill={C.g50} stroke={C.lime} />
+      <path d="M32 38h.01M40 38h.01M48 38h.01M56 38h.01M64 38h.01M72 38h.01M32 45h.01M40 45h.01M48 45h.01M56 45h.01M64 45h.01M72 45h.01" stroke={C.teal700} strokeWidth="2" />
       <path d="M78 41h8c6 0 8 6 8 10s-4 10-10 10-10 6-10 12" />
-      <path d="M100 30l6-6M104 36h6M98 26v-6" stroke="#B8625C" />
-      <path d="M8 90h104" stroke="#E8E4DB" />
+      <path d="M100 30l6-6M104 36h6M98 26v-6" stroke={C.risk} />
+      <path d="M8 90h104" stroke={C.g250} />
     </svg>
   ),
   // a flat line waiting to become a curve
   data: (
-    <svg viewBox="0 0 120 96" fill="none" stroke="#50B9AF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
-      <path d="M16 70V22M16 70h88" stroke="#E8E4DB" />
+    <svg viewBox="0 0 120 96" fill="none" stroke={C.teal} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-24 w-[120px]">
+      <path d="M16 70V22M16 70h88" stroke={C.g250} />
       <path d="M22 62h22l6-10 6 10h10" />
       <path d="M66 62h30" strokeDasharray="3 4" />
-      <circle cx="96" cy="62" r="3" fill="#FBFAF7" />
-      <path d="M8 90h104" stroke="#E8E4DB" />
+      <circle cx="96" cy="62" r="3" fill={C.g50} />
+      <path d="M8 90h104" stroke={C.g250} />
     </svg>
   )
 } as const
@@ -353,7 +355,7 @@ export function EmptyState({ title, hint, action, art }: { title: string; hint?:
       {art && <div className="shrink-0">{ART[art]}</div>}
       <div>
         <p className="text-[15px] text-ink">{title}</p>
-        {hint && <p className="mt-1.5 max-w-[460px] text-[13px] leading-relaxed text-ink/50">{hint}</p>}
+        {hint && <p className="mt-1.5 max-w-[460px] text-[13px] leading-relaxed text-ink-3">{hint}</p>}
         {action && <div className="mt-5">{action}</div>}
       </div>
     </div>
@@ -362,7 +364,7 @@ export function EmptyState({ title, hint, action, art }: { title: string; hint?:
 
 export function LoadingState({ text = '加载中…' }: { text?: string }) {
   return (
-    <p className="flex items-center gap-2.5 py-6 text-[13px] text-ink/45">
+    <p className="flex items-center gap-2.5 py-6 text-[13px] text-ink-3">
       <Spinner className="h-3.5 w-3.5 text-teal" />
       {text}
     </p>
@@ -374,7 +376,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
     <p role="alert" className="flex flex-wrap items-center gap-3 py-2 text-[13px] text-err">
       <span>{message}</span>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="text-ink/55 underline-offset-4 hover:text-ink hover:underline">
+        <button type="button" onClick={onRetry} className="text-ink-3 underline-offset-4 hover:text-ink hover:underline">
           重试
         </button>
       )}
@@ -384,12 +386,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 
 // ---------------------------------------------------------------- form fields (inputs may have a border)
 export const INPUT_CLS =
-  'h-9 w-full rounded-lg border border-rule bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-ink/30 disabled:bg-[#F5F3EE] disabled:text-ink/45'
+  'h-9 w-full rounded-lg border border-rule bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-ink/30 disabled:bg-g-100 disabled:text-ink-3'
 
 export function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={clsx('block', className)}>
-      <span className="mb-1.5 block text-[12px] text-ink/50">{label}</span>
+      <span className="mb-1.5 block text-[12px] text-ink-3">{label}</span>
       {children}
     </label>
   )
@@ -402,8 +404,8 @@ export function DataSourceText({ source }: { source?: string | null }) {
     s === 'REAL'
       ? ['bg-teal', 'text-teal', '真实受试者数据']
       : s === 'SIMULATED'
-        ? ['bg-ink/35', 'text-ink/55', '仿真数据 · 非论文复现精度']
-        : ['bg-ink/20', 'text-ink/40', '数据来源未标注']
+        ? ['bg-ink/35', 'text-ink-3', '仿真数据 · 非论文复现精度']
+        : ['bg-ink/20', 'text-ink-3', '数据来源未标注']
   return (
     <span className={clsx('inline-flex items-center gap-1.5 text-[12px]', text)}>
       <span className={clsx('h-1.5 w-1.5 rounded-full', dot)} />
@@ -423,7 +425,7 @@ export function TextTabs<T extends string>({ tabs, value, onChange }: { tabs: { 
           role="tab"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={clsx('relative shrink-0 pb-3 transition-colors', value === t.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+          className={clsx('relative shrink-0 pb-3 transition-colors', value === t.key ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
         >
           {t.label}
           {value === t.key && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
@@ -437,15 +439,68 @@ export function Pager({ page, pages, onChange }: { page: number; pages: number; 
   if (pages <= 1) return null
   return (
     <div className="mt-6 flex items-center justify-between text-[13px]">
-      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="text-ink/55 transition-colors hover:text-ink disabled:text-ink/20">
+      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="text-ink-3 transition-colors hover:text-ink disabled:text-ink-4">
         ← 上一页
       </button>
-      <span className="tabular-nums text-ink/45">
+      <span className="tabular-nums text-ink-3">
         第 {page} 页，共 {pages} 页
       </span>
-      <button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)} className="text-ink/55 transition-colors hover:text-ink disabled:text-ink/20">
+      <button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)} className="text-ink-3 transition-colors hover:text-ink disabled:text-ink-4">
         下一页 →
       </button>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- confirm dialog (replaces window.confirm)
+type ConfirmOpts = { title: string; body?: React.ReactNode; confirmText?: string; danger?: boolean }
+type ConfirmReq = ConfirmOpts & { resolve: (ok: boolean) => void }
+let pushConfirm: ((r: ConfirmReq) => void) | null = null
+
+/** Ask before an irreversible action. Resolves true on confirm; falls back to window.confirm outside the workspace. */
+export function confirmDialog(opts: ConfirmOpts): Promise<boolean> {
+  if (!pushConfirm) return Promise.resolve(window.confirm(opts.title))
+  const push = pushConfirm
+  return new Promise((resolve) => push({ ...opts, resolve }))
+}
+
+export function ConfirmHost() {
+  const [req, setReq] = useState<ConfirmReq | null>(null)
+  const close = useCallback((ok: boolean) => {
+    setReq((r) => {
+      r?.resolve(ok)
+      return null
+    })
+  }, [])
+  useEffect(() => {
+    pushConfirm = (r) => setReq(r)
+    return () => {
+      pushConfirm = null
+    }
+  }, [])
+  useEffect(() => {
+    if (!req) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [req, close])
+  if (!req) return null
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/20 px-5 print:hidden" onMouseDown={(e) => e.target === e.currentTarget && close(false)}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-[400px] rounded-2xl bg-white p-6 shadow-[0_24px_60px_-20px_rgba(20,20,20,0.35)]">
+        <p id="confirm-title" className="text-[15px] font-medium text-ink">
+          {req.title}
+        </p>
+        {req.body && <p className="mt-2 text-[13px] leading-relaxed text-ink-3">{req.body}</p>}
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="ghost" autoFocus onClick={() => close(false)}>
+            取消
+          </Button>
+          <Button variant={req.danger ? 'danger' : 'primary'} onClick={() => close(true)}>
+            {req.confirmText ?? '确定'}
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

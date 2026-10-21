@@ -68,22 +68,22 @@ export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: st
   }
 
   if (!rows.length) {
-    return <p className="py-2 text-[13px] text-ink/45">还没有提醒。风险升高时，提醒和干预建议会出现在这里。</p>
+    return <p className="py-2 text-[13px] text-ink-3">还没有提醒。风险升高时，提醒和干预建议会出现在这里。</p>
   }
 
   return (
     <div>
       {err && <p className="pb-3 text-[13px] text-err">{err}</p>}
-      <ul className="divide-y divide-rule border-y border-rule">
+      <ul className="divide-y divide-rule">
         {rows.map((r) => {
           if (r.kind === 'alert') {
             return (
               <li key={r.key} className="flex items-start gap-4 py-3.5">
-                <span className="w-11 shrink-0 pt-px text-[12px] tabular-nums text-ink/40">{timeOf(r.t)}</span>
-                <span className={clsx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', r.high ? 'bg-[#B8625C]' : 'bg-teal')} />
+                <span className="w-11 shrink-0 pt-px text-[12px] tabular-nums text-ink-3">{timeOf(r.t)}</span>
+                <span className={clsx('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', r.high ? 'bg-risk' : 'bg-teal')} />
                 <div className="min-w-0 flex-1">
-                  <p className={clsx('text-[14px]', r.high ? 'text-[#9E4A44]' : 'text-ink')}>{r.title}</p>
-                  {r.text && <p className="mt-0.5 text-[13px] leading-relaxed text-ink/50">{r.text}</p>}
+                  <p className={clsx('text-[14px]', r.high ? 'text-risk-ink' : 'text-ink')}>{r.title}</p>
+                  {r.text && <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{r.text}</p>}
                 </div>
               </li>
             )
@@ -93,21 +93,21 @@ export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: st
           const canComplete = status === 'IN_PROGRESS' || status === 'STARTED'
           return (
             <li key={r.key} className="flex items-start gap-4 py-3.5">
-              <span className="w-11 shrink-0 pt-px text-[12px] tabular-nums text-ink/40">{timeOf(r.t)}</span>
+              <span className="w-11 shrink-0 pt-px text-[12px] tabular-nums text-ink-3">{timeOf(r.t)}</span>
               <span className="mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] border-teal" />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] text-ink">
                   {r.iv.title}
-                  <span className="ml-2 text-[12px] text-ink/40">干预 · {IV_STATUS[status] ?? status}</span>
+                  <span className="ml-2 text-[12px] text-ink-3">干预 · {IV_STATUS[status] ?? status}</span>
                 </p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-ink/50">{r.iv.content}</p>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{r.iv.content}</p>
               </div>
               {(canStart || canComplete) && (
                 <button
                   type="button"
                   disabled={busy === r.iv.interventionId}
                   onClick={() => void act(r.iv, canStart ? 'start' : 'complete')}
-                  className="shrink-0 rounded-full border border-[#DEDAD0] px-3 py-1 text-[12px] text-ink/75 transition-colors hover:border-teal hover:text-teal disabled:opacity-50"
+                  className="shrink-0 rounded-full border border-g-300 px-3 py-1 text-[12px] text-ink-2 transition-colors hover:border-teal hover:text-teal disabled:opacity-50"
                 >
                   {canStart ? '开始干预' : '完成并复测'}
                 </button>

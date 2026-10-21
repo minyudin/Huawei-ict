@@ -4,14 +4,15 @@
 // passing `active` from the strip under the waveform) lifts it and names its reading.
 import { LEFT_GROUP, PATCH_CHANNELS } from '@/lib/channels'
 import type { ChannelType, SignalQuality } from '@/lib/types'
+import { C } from './palette'
 
 const COLS = [52, 84, 116, 184, 216, 248]
 const ROWS = [50, 88]
 const GOLD = '#D2AE48'
 
 export function sqiTone(sqi?: number) {
-  if (typeof sqi !== 'number') return '#E4E0D6'
-  if (sqi >= 70) return '#50B9AF'
+  if (typeof sqi !== 'number') return C.g250
+  if (sqi >= 70) return C.teal
   if (sqi >= 40) return '#A9DCD1'
   return '#D9A39C'
 }
@@ -70,10 +71,10 @@ export default function PatchMap({
       <svg viewBox="0 0 300 140" className="h-auto w-full" role="img" aria-label="L4–L5 处 12 电极贴片与各电极信号质量" onMouseLeave={() => onActive(null)}>
         <rect x={28} y={26} width={244} height={92} rx={22} fill="#F5FAF8" stroke="#D9ECE6" />
         <line x1={150} x2={150} y1={10} y2={132} stroke="#C9C3B6" strokeDasharray="3 4" />
-        <text x={156} y={18} fontSize={10} fill="#9A978F">L4</text>
-        <text x={156} y={130} fontSize={10} fill="#9A978F">L5</text>
-        <text x={34} y={18} fontSize={10} fill="#9A978F">左侧竖脊肌</text>
-        <text x={266} y={18} fontSize={10} fill="#9A978F" textAnchor="end">右侧竖脊肌</text>
+        <text x={156} y={18} fontSize={10} fill={C.ink4}>L4</text>
+        <text x={156} y={130} fontSize={10} fill={C.ink4}>L5</text>
+        <text x={34} y={18} fontSize={10} fill={C.ink4}>左侧竖脊肌</text>
+        <text x={266} y={18} fontSize={10} fill={C.ink4} textAnchor="end">右侧竖脊肌</text>
         {LINKS.map(([p, q], i) => (
           <path key={i} d={bridge(pos(p), pos(q))} fill="none" stroke="#C8E3DC" strokeWidth={1.4} />
         ))}
@@ -84,14 +85,14 @@ export default function PatchMap({
           return (
             <g key={ch} onMouseEnter={() => onActive(ch)} className="cursor-default">
               <circle cx={cx} cy={cy} r={15} fill="transparent" />
-              {on && <circle cx={cx} cy={cy} r={14} fill="none" stroke="#3E9E96" strokeWidth={1.2} />}
-              <path d={star(cx, cy, on ? 10 : 8.5, on ? 5 : 4.2)} fill={sqiTone(sqi)} stroke="#FFFFFF" strokeWidth={1.2} style={{ transition: 'all 200ms ease' }} />
+              {on && <circle cx={cx} cy={cy} r={14} fill="none" stroke={C.teal600} strokeWidth={1.2} />}
+              <path d={star(cx, cy, on ? 10 : 8.5, on ? 5 : 4.2)} fill={sqiTone(sqi)} stroke={C.white} strokeWidth={1.2} style={{ transition: 'all 200ms ease' }} />
               <circle cx={cx} cy={cy} r={2.4} fill={GOLD} />
             </g>
           )
         })}
       </svg>
-      <p className="mt-1 h-5 text-center text-[12px] tabular-nums text-ink/55">
+      <p className="mt-1 h-5 text-center text-[12px] tabular-nums text-ink-3">
         {active ? `${active} · ${typeof a?.sqi === 'number' ? `SQI ${Math.round(a.sqi)}` : '无数据'}` : 'L4–L5 · 12 电极柔性贴片'}
       </p>
     </div>

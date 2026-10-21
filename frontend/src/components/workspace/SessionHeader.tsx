@@ -80,7 +80,7 @@ export default function SessionHeader({ id }: { id: string }) {
                 aria-hidden
                 className={clsx(
                   'flex h-11 w-11 shrink-0 items-end justify-center overflow-hidden rounded-full',
-                  { LOW: 'bg-[#E3F1EE]', MEDIUM: 'bg-[#CFEBE5]', HIGH: 'bg-[#F3DDDA]' }[riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore) ?? 'LOW']
+                  { LOW: 'bg-teal-150', MEDIUM: 'bg-teal-200', HIGH: 'bg-risk-100' }[riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore) ?? 'LOW']
                 )}
               >
                 <BodyFigure level={riskLevelOf(session.latestRiskLevel ?? null, session.latestRiskScore)} live={session.status === 'RUNNING'} className="!h-[52px] !w-auto translate-y-[6px]" />
@@ -88,7 +88,7 @@ export default function SessionHeader({ id }: { id: string }) {
             )}
             <span>
             {session ? sessionName(session) : '监测会话'}
-            <span className="ml-3 text-[19px] font-normal tabular-nums text-ink/35">{shortId(id)}</span>
+            <span className="ml-3 text-[19px] font-normal tabular-nums text-ink-3">{shortId(id)}</span>
             </span>
           </span>
         }
@@ -109,7 +109,7 @@ export default function SessionHeader({ id }: { id: string }) {
           <Link
             key={t.label}
             href={t.href}
-            className={clsx('relative -mb-px pb-3 transition-colors', t.active ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+            className={clsx('relative -mb-px pb-3 transition-colors', t.active ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
           >
             {t.label}
             {t.active && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}

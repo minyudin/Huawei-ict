@@ -11,7 +11,7 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { dateTime } from '@/lib/format'
 import type { Device, DeviceRealtimeStatus, DeviceRegisterRequest, DeviceRegisterResult, DeviceStatus } from '@/lib/types'
-import { Button, EmptyState, ErrorState, Field, INPUT_CLS as INPUT, LoadingState, PageHeading, Section, SkeletonList, Spinner, Stat, Stats, TextTabs } from '@/components/workspace/ui'
+import { confirmDialog, Button, EmptyState, ErrorState, Field, INPUT_CLS as INPUT, LoadingState, PageHeading, Section, SkeletonList, Spinner, Stat, Stats, TextTabs } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
 
 const EMPTY: DeviceRegisterRequest = {
@@ -33,14 +33,14 @@ const FILTERS: { key: DeviceStatus | ''; label: string }[] = [
 
 const DEVICE_STATUS: Record<DeviceStatus, { label: string; cls: string; live?: boolean }> = {
   ONLINE: { label: '在线', cls: 'text-teal', live: true },
-  BUSY: { label: '采集中', cls: 'text-[#2F7F78]', live: true },
-  OFFLINE: { label: '离线', cls: 'text-ink/45' },
+  BUSY: { label: '采集中', cls: 'text-teal-700', live: true },
+  OFFLINE: { label: '离线', cls: 'text-ink-3' },
   ERROR: { label: '异常', cls: 'text-err' }
 }
 
 function DeviceStatusText({ status }: { status?: DeviceStatus | null }) {
-  if (!status) return <span className="text-ink/35">—</span>
-  const s = DEVICE_STATUS[status] ?? { label: status, cls: 'text-ink/55' }
+  if (!status) return <span className="text-ink-3">—</span>
+  const s = DEVICE_STATUS[status] ?? { label: status, cls: 'text-ink-3' }
   return (
     <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', s.cls)}>
       <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', s.live && 'animate-pulse-dot')} />
@@ -115,11 +115,11 @@ function SecretNote({ result, onClose }: { result: DeviceRegisterResult; onClose
   const [copied, setCopied] = useState<boolean | null>(null)
   return (
     <Section title="设备已注册，请立即保存密钥" meta={`${result.deviceCode} · ${shortId(result.deviceId)}`}>
-      <p className="max-w-[600px] text-[13px] leading-relaxed text-ink/55">
-        设备心跳和数据上传都使用请求头 <code className="text-ink/80">X-Device-Secret</code>。密钥只显示这一次，系统只保存它的哈希值，关闭后无法再次查看。
+      <p className="max-w-[600px] text-[13px] leading-relaxed text-ink-3">
+        设备心跳和数据上传都使用请求头 <code className="text-ink-2">X-Device-Secret</code>。密钥只显示这一次，系统只保存它的哈希值，关闭后无法再次查看。
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <code className="min-w-0 flex-1 break-all rounded-lg border border-rule bg-white px-3 py-2 text-[13px] tabular-nums text-ink">{result.deviceSecret}</code>
+        <code className="min-w-0 flex-1 break-all rounded-lg bg-g-100 px-3 py-2 text-[13px] tabular-nums text-ink">{result.deviceSecret}</code>
         <Button
           variant="secondary"
           size="sm"
@@ -215,25 +215,25 @@ export default function DevicesPage() {
               const mine = !!bound && !!user && String(bound) === String(user.userId)
               const st = statusMap[id]
               return (
-                <li key={id} className="group px-3 py-4 transition-colors hover:bg-[#F5F3EE]">
+                <li key={id} className="group px-3 py-4 transition-colors hover:bg-g-100">
                   <div className="grid gap-x-6 gap-y-2 md:grid-cols-[1fr_88px_150px_150px] md:items-center">
                     <div className="min-w-0">
                       <p className="truncate text-[14px] text-ink">
                         {d.name || d.deviceCode}
-                        <span className="ml-2 text-[13px] tabular-nums text-ink/40">{d.deviceCode}</span>
+                        <span className="ml-2 text-[13px] tabular-nums text-ink-3">{d.deviceCode}</span>
                       </p>
-                      <p className="mt-1 text-[12px] tabular-nums text-ink/45">
+                      <p className="mt-1 text-[12px] tabular-nums text-ink-3">
                         {d.channelCount ?? '—'} 通道 · {d.defaultSamplingRate ?? '—'} Hz · 固件 {d.firmwareVersion || '—'}
                         {d.deviceType ? ` · ${d.deviceType}` : ''}
                       </p>
                     </div>
                     <DeviceStatusText status={d.status} />
-                    <div className="text-[12px] leading-relaxed text-ink/45">
-                      <p className={clsx(mine ? 'text-ink/80' : bound ? 'tabular-nums' : '')}>{mine ? '已绑定到我' : bound ? `绑定用户 ${shortId(bound)}` : '未绑定'}</p>
+                    <div className="text-[12px] leading-relaxed text-ink-3">
+                      <p className={clsx(mine ? 'text-ink-2' : bound ? 'tabular-nums' : '')}>{mine ? '已绑定到我' : bound ? `绑定用户 ${shortId(bound)}` : '未绑定'}</p>
                       <p className="tabular-nums">最后在线 {dateTime(d.lastSeen).slice(5, 16) || '—'}</p>
                     </div>
                     <div className="flex items-center gap-4 text-[13px] md:justify-end md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-within:opacity-100">
-                      <button type="button" onClick={() => void loadStatus(id)} className="text-ink/55 transition-colors hover:text-ink">
+                      <button type="button" onClick={() => void loadStatus(id)} className="text-ink-3 transition-colors hover:text-ink">
                         实时状态
                       </button>
                       {!bound && user && (
@@ -241,7 +241,7 @@ export default function DevicesPage() {
                           type="button"
                           disabled={!!busy}
                           onClick={() => act(`b-${id}`, () => api.devices.bind(id, user.userId))}
-                          className="text-teal transition-colors hover:text-[#3E9E96] disabled:opacity-50"
+                          className="text-teal transition-colors hover:text-teal-600 disabled:opacity-50"
                         >
                           {busy === `b-${id}` ? <Spinner className="h-3 w-3" /> : '绑定到我'}
                         </button>
@@ -251,9 +251,11 @@ export default function DevicesPage() {
                           type="button"
                           disabled={!!busy}
                           onClick={() => {
-                            if (window.confirm(`确定解绑设备 ${d.deviceCode}？`)) void act(`u-${id}`, () => api.devices.unbind(id))
+                            void confirmDialog({ title: `解绑设备 ${d.deviceCode}？`, body: '解绑后，其他账号可以绑定这台设备。', confirmText: '解绑', danger: true }).then((ok) => {
+                              if (ok) void act(`u-${id}`, () => api.devices.unbind(id))
+                            })
                           }}
-                          className="text-ink/45 transition-colors hover:text-err disabled:opacity-50"
+                          className="text-ink-3 transition-colors hover:text-err disabled:opacity-50"
                         >
                           {busy === `u-${id}` ? <Spinner className="h-3 w-3" /> : '解绑'}
                         </button>
@@ -261,7 +263,7 @@ export default function DevicesPage() {
                     </div>
                   </div>
                   {st && (
-                    <div className="mt-3 flex items-center justify-between gap-4 text-[12px] text-ink/50">
+                    <div className="mt-3 flex items-center justify-between gap-4 text-[12px] text-ink-3">
                       <LiveStatusLine st={st} />
                       <button
                         type="button"
@@ -272,7 +274,7 @@ export default function DevicesPage() {
                             return next
                           })
                         }
-                        className="shrink-0 text-ink/35 transition-colors hover:text-ink"
+                        className="shrink-0 text-ink-3 transition-colors hover:text-ink"
                       >
                         收起
                       </button>
@@ -340,7 +342,7 @@ export default function DevicesPage() {
           {/* eslint-disable-next-line @next/next/no-img-element -- static paper figure crop */}
           <img src="/paper/fes-patch-forearm.webp" alt="FES 柔性电极贴片贴附在前臂上的实物照片" className="w-full rounded-[14px] border border-rule bg-white" />
           <figcaption>
-            <ul className="divide-y divide-rule border-y border-rule text-[13px]">
+            <ul className="divide-y divide-rule text-[13px]">
               {[
                 ['电极', '12 个单极电极，两排各 6 个'],
                 ['结构', '岛桥式网格，蛇形互连可拉伸'],
@@ -348,12 +350,12 @@ export default function DevicesPage() {
                 ['佩戴', '腰部 L4–L5，脊柱两侧各 6 通道']
               ].map(([k, v]) => (
                 <li key={k} className="grid grid-cols-[48px_1fr] gap-3 py-2.5">
-                  <span className="text-ink/45">{k}</span>
+                  <span className="text-ink-3">{k}</span>
                   <span className="text-ink">{v}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11px] leading-[1.7] text-ink/40">图源：InfoMat 2025 论文 Fig.3(G)，贴片贴附于前臂的实物照片。电极规格按论文 Fig.S19 的腰部 12 电极贴片，本系统中贴片佩戴于腰部。</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-ink-3">图源：InfoMat 2025 论文 Fig.3(G)，贴片贴附于前臂的实物照片。电极规格按论文 Fig.S19 的腰部 12 电极贴片，本系统中贴片佩戴于腰部。</p>
           </figcaption>
         </figure>
       </Section>
@@ -368,7 +370,7 @@ export default function DevicesPage() {
                 key={f.key}
                 type="button"
                 onClick={() => setStatus(f.key)}
-                className={clsx('relative pb-1 transition-colors', status === f.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+                className={clsx('relative pb-1 transition-colors', status === f.key ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
               >
                 {f.label}
                 {status === f.key && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
@@ -388,7 +390,7 @@ export default function DevicesPage() {
           />
         )}
         {shown.length > 0 && (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y divide-rule">
             {shown.map(renderItem)}
           </ul>
         )}
@@ -396,7 +398,7 @@ export default function DevicesPage() {
 
       {bindable.length > 0 && (
         <Section title="可以绑定的设备" meta="已登记、还没有绑定给任何人">
-          <ul className="divide-y divide-rule border-y border-rule">{bindable.map(renderItem)}</ul>
+          <ul className="divide-y divide-rule">{bindable.map(renderItem)}</ul>
         </Section>
       )}
     </div>

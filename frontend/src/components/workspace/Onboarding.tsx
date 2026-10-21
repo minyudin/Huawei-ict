@@ -39,7 +39,7 @@ function Dialog({ label, children }: { label: string; children: React.ReactNode 
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="font-hmos w-full max-w-[540px] rounded-2xl border border-rule bg-[#FBFAF7] p-8 shadow-[0_24px_64px_rgba(20,20,20,0.14)]"
+        className="font-hmos w-full max-w-[540px] rounded-2xl bg-g-50 p-8 shadow-[0_24px_64px_rgba(20,20,20,0.14)]"
       >
         {children}
       </div>
@@ -108,22 +108,22 @@ export default function Onboarding() {
       <Dialog label="知情同意">
         <p className="text-[12px] tracking-[0.12em] text-teal">首次使用</p>
         <h2 className="mt-2 text-[19px] font-medium text-ink">知情同意</h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-ink/55">开始使用 MyoGuard 前，请先了解我们会如何处理你的数据。</p>
-        <ul className="mt-6 divide-y divide-rule border-y border-rule">
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">开始使用 MyoGuard 前，请先了解我们会如何处理你的数据。</p>
+        <ul className="mt-6 divide-y divide-rule">
           {CONSENT.map((c) => (
             <li key={c.title} className="grid grid-cols-[84px_1fr] gap-4 py-3 text-[13px] leading-relaxed">
-              <span className="text-ink/45">{c.title}</span>
-              <span className="text-ink/80">{c.text}</span>
+              <span className="text-ink-3">{c.title}</span>
+              <span className="text-ink-2">{c.text}</span>
             </li>
           ))}
         </ul>
-        <label className="mt-6 flex cursor-pointer items-center gap-2.5 text-[14px] text-ink/80">
-          <input type="checkbox" className="h-3.5 w-3.5 accent-[#50B9AF]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <label className="mt-6 flex cursor-pointer items-center gap-2.5 text-[14px] text-ink-2">
+          <input type="checkbox" className="h-3.5 w-3.5 accent-teal" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           我已阅读并同意以上内容
         </label>
         {err && <p className="mt-3 text-[13px] text-err">{err}</p>}
         <div className="mt-7 flex items-center justify-between gap-3">
-          <button type="button" onClick={() => void logout()} className="text-[13px] text-ink/45 transition-colors hover:text-ink">
+          <button type="button" onClick={() => void logout()} className="text-[13px] text-ink-3 transition-colors hover:text-ink">
             不同意，退出登录
           </button>
           <Button onClick={() => void agree()} disabled={!agreed || busy}>
@@ -143,12 +143,12 @@ export default function Onboarding() {
           <p className="text-[12px] tabular-nums tracking-[0.12em] text-teal">
             使用引导 · {step + 1} / {STEPS.length}
           </p>
-          <button type="button" onClick={finish} className="text-[13px] text-ink/45 transition-colors hover:text-ink">
+          <button type="button" onClick={finish} className="text-[13px] text-ink-3 transition-colors hover:text-ink">
             跳过
           </button>
         </div>
         <h2 className="mt-4 text-[19px] font-medium text-ink">{s.title}</h2>
-        <p className="mt-3 min-h-[72px] text-[14px] leading-[1.8] text-ink/70">{s.text}</p>
+        <p className="mt-3 min-h-[72px] text-[14px] leading-[1.8] text-ink-2">{s.text}</p>
         {last && (
           <Link href="/guide" onClick={finish} className="mt-2 inline-block text-[13px] text-teal underline-offset-4 hover:underline">
             查看完整使用说明 →
@@ -157,7 +157,7 @@ export default function Onboarding() {
         <div className="mt-8 flex items-center justify-between">
           <div className="flex gap-1.5">
             {STEPS.map((_, i) => (
-              <span key={i} className={clsx('h-1.5 rounded-full transition-all', i === step ? 'w-5 bg-teal' : 'w-1.5 bg-[#DEDAD0]')} />
+              <span key={i} className={clsx('h-1.5 rounded-full transition-all', i === step ? 'w-5 bg-teal' : 'w-1.5 bg-g-300')} />
             ))}
           </div>
           <div className="flex gap-2">

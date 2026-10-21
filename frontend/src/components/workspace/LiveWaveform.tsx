@@ -7,6 +7,7 @@
 import { useEffect, useRef } from 'react'
 import { LEFT_GROUP, PATCH_CHANNELS } from '@/lib/channels'
 import type { WaveSeries } from '@/hooks/useSessionSocket'
+import { C } from './palette'
 
 const LABEL_W = 46
 const SIDE_W = 34
@@ -79,7 +80,7 @@ export default function LiveWaveform({ getWaveform, height = 420 }: { getWavefor
           if (a > peak) peak = a
         }
         const amp = (rowH * 0.42) / (peak || 1)
-        ctx.strokeStyle = left ? '#50B9AF' : '#2F7F78'
+        ctx.strokeStyle = left ? C.teal : C.teal700
         ctx.lineWidth = 1.1
         ctx.beginPath()
         for (let k = 0; k < pts.length; k++) {

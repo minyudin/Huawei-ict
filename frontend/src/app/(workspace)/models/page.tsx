@@ -11,7 +11,7 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { DISCLAIMER, dateTime, fmt, isNum, pct } from '@/lib/format'
 import type { ModelCompareItem, ModelInfo, ModelRegisterRequest } from '@/lib/types'
-import {
+import { confirmDialog,
   Button,
   DataSourceText,
   EmptyState,
@@ -24,6 +24,7 @@ import {
   Spinner
 } from '@/components/workspace/ui'
 import MultiViewDiagram from '@/components/workspace/MultiViewDiagram'
+import { C } from '@/components/workspace/palette'
 
 const METRICS = [
   { k: 'accuracy', label: 'Acc' },
@@ -33,7 +34,7 @@ const METRICS = [
   { k: 'auc', label: 'AUC' }
 ] as const
 type MetricKey = (typeof METRICS)[number]['k']
-const SERIES = ['#50B9AF', '#2F7F78', '#94D4C6', '#A6DB50', '#141414']
+const SERIES = [C.teal, C.teal700, C.teal400, C.lime, C.ink]
 const isProd = (m: ModelInfo) => !!(m.production ?? m.isProduction)
 
 const EMPTY: ModelRegisterRequest = {
@@ -64,8 +65,8 @@ function CompareChart({ items, label }: { items: ModelCompareItem[]; label: (m: 
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="模型指标对比">
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#EAE7DF" />
-            <text x={pad.l - 8} y={y(t) + 4} fontSize="10" textAnchor="end" fill="#141414" fillOpacity="0.4">
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke={C.g200} />
+            <text x={pad.l - 8} y={y(t) + 4} fontSize="10" textAnchor="end" fill={C.ink} fillOpacity="0.4">
               {t * 100}
             </text>
           </g>
@@ -79,7 +80,7 @@ function CompareChart({ items, label }: { items: ModelCompareItem[]; label: (m: 
                 if (v === null) return null
                 return <rect key={m.modelId} x={x0 + i * (bw + 4)} y={y(v)} width={bw} height={y(0) - y(v)} rx="2" fill={SERIES[i % SERIES.length]} />
               })}
-              <text x={pad.l + gi * gw + gw / 2} y={H - 8} fontSize="11" textAnchor="middle" fill="#141414" fillOpacity="0.55">
+              <text x={pad.l + gi * gw + gw / 2} y={H - 8} fontSize="11" textAnchor="middle" fill={C.ink} fillOpacity="0.55">
                 {mk.label}
               </text>
             </g>
@@ -88,7 +89,7 @@ function CompareChart({ items, label }: { items: ModelCompareItem[]; label: (m: 
       </svg>
       <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
         {items.map((m, i) => (
-          <li key={m.modelId} className="flex items-center gap-2 text-[13px] text-ink/70">
+          <li key={m.modelId} className="flex items-center gap-2 text-[13px] text-ink-2">
             <span className="h-2 w-2 rounded-sm" style={{ background: SERIES[i % SERIES.length] }} />
             {label(m)}
             <DataSourceText source={m.dataSource as string | undefined} />
@@ -225,7 +226,7 @@ export default function ModelsPage() {
             <Button variant="secondary" disabled={sel.length < 2 || busy === 'compare'} onClick={compare}>
               {busy === 'compare' && <Spinner className="h-3.5 w-3.5" />}对比所选（{sel.length}）
             </Button>
-            {canManage && !open && <Button onClick={() => setOpen(true)}>注册模型</Button>}
+            {canManage && !open && models.length > 0 && <Button onClick={() => setOpen(true)}>注册模型</Button>}
           </>
         }
       />
@@ -248,21 +249,21 @@ export default function ModelsPage() {
       )}
 
       <Section title="已注册模型" meta={list.data ? `${models.length} 个` : undefined}>
-        {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</p>}
+        {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink-3' : 'text-err')}>{note.text}</p>}
         {list.error && !list.data && <ErrorState message={list.error.message} onRetry={list.reload} />}
         {list.loading && !list.data && <LoadingState />}
-        {list.data && models.length === 0 && <EmptyState art="data" title="尚未注册任何模型" />}
+        {list.data && models.length === 0 && <EmptyState art="data" title="尚未注册任何模型" hint="注册一个模型版本后，可以把它设为生产模型，或与其他版本对比评估结果。" action={canManage && !open ? <Button onClick={() => setOpen(true)}>注册模型</Button> : undefined} />}
         {models.length > 0 && (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y divide-rule">
             {models.map((m) => {
               const prod = isProd(m)
               return (
-                <li key={m.modelId} className="group px-3 py-5 transition-colors hover:bg-[#F5F3EE]">
+                <li key={m.modelId} className="group px-3 py-5 transition-colors hover:bg-g-100">
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
                       aria-label={`对比 ${m.version}`}
-                      className="mt-1.5 h-3.5 w-3.5 accent-[#50B9AF]"
+                      className="mt-1.5 h-3.5 w-3.5 accent-teal"
                       checked={sel.includes(m.modelId)}
                       onChange={() => toggle(m.modelId)}
                     />
@@ -277,18 +278,18 @@ export default function ModelsPage() {
                         )}
                         <DataSourceText source={m.dataSource} />
                       </div>
-                      <p className="mt-1 truncate text-[13px] text-ink/50">
+                      <p className="mt-1 truncate text-[13px] text-ink-3">
                         {[m.name, m.framework, m.architecture, m.fusion].filter(Boolean).join(' · ')}
                       </p>
                       <dl className="mt-3 flex flex-wrap gap-x-7 gap-y-2">
                         {METRICS.map(({ k, label: l }) => (
                           <div key={k} className="flex items-baseline gap-1.5">
-                            <dt className="text-[12px] text-ink/40">{l}</dt>
+                            <dt className="text-[12px] text-ink-3">{l}</dt>
                             <dd className="text-[14px] tabular-nums text-ink">{k === 'auc' ? fmt(m.metrics?.[k], 3) : pct(m.metrics?.[k], 1)}</dd>
                           </div>
                         ))}
                       </dl>
-                      <p className="mt-2 text-[12px] text-ink/40">
+                      <p className="mt-2 text-[12px] text-ink-3">
                         {[
                           m.task,
                           m.datasetVersion && `数据集 ${m.datasetVersion}`,
@@ -315,7 +316,9 @@ export default function ModelsPage() {
                           variant="ghost"
                           disabled={!!busy}
                           onClick={() => {
-                            if (window.confirm(`回滚到 ${m.version}？`)) void act(`r-${m.modelId}`, () => api.models.rollback(m.modelId), `已回滚到 ${m.version}。`)
+                            void confirmDialog({ title: `回滚到 ${m.version}？`, body: '生产模型会切换到这个版本，之后的推理都使用它。', confirmText: '回滚', danger: true }).then((ok) => {
+                              if (ok) void act(`r-${m.modelId}`, () => api.models.rollback(m.modelId), `已回滚到 ${m.version}。`)
+                            })
                           }}
                         >
                           {busy === `r-${m.modelId}` && <Spinner className="h-3.5 w-3.5" />}回滚
@@ -333,11 +336,11 @@ export default function ModelsPage() {
       {(cmp || cmpErr) && (
         <Section title="指标对比" meta="单位 %">
           {cmpErr && <ErrorState message={cmpErr} />}
-          {cmp && (cmp.length ? <CompareChart items={cmp} label={label} /> : <EmptyState title="对比结果为空" />)}
+          {cmp && (cmp.length ? <CompareChart items={cmp} label={label} /> : <EmptyState title="对比结果为空" hint="所选模型还没有评估结果，先在「科研」中运行交叉验证。" />)}
         </Section>
       )}
 
-      <p className="text-[12px] text-ink/35">{DISCLAIMER}</p>
+      <p className="text-[12px] text-ink-3">{DISCLAIMER}</p>
     </div>
   )
 }

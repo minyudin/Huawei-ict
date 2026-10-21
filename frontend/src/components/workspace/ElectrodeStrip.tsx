@@ -6,10 +6,10 @@ import { LEFT_GROUP, RIGHT_GROUP } from '@/lib/channels'
 import type { ChannelType, SignalQuality } from '@/lib/types'
 
 function tone(sqi?: number) {
-  if (typeof sqi !== 'number') return 'bg-[#ECE9E1]'
+  if (typeof sqi !== 'number') return 'bg-g-200'
   if (sqi >= 70) return 'bg-teal'
-  if (sqi >= 40) return 'bg-[#BFE3DA]'
-  return 'bg-[#E3B8B2]'
+  if (sqi >= 40) return 'bg-teal-300'
+  return 'bg-risk-200'
 }
 
 export default function ElectrodeStrip({
@@ -26,7 +26,7 @@ export default function ElectrodeStrip({
   const total = quality?.totalChannels ?? 12
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <span className="text-[12px] text-ink/50">电极</span>
+      <span className="text-[12px] text-ink-3">电极</span>
       <div className="flex flex-1 items-center gap-3">
         {[LEFT_GROUP, RIGHT_GROUP].map((g, gi) => (
           <div key={gi} className="flex flex-1 gap-1">
@@ -45,7 +45,7 @@ export default function ElectrodeStrip({
           </div>
         ))}
       </div>
-      <span className="text-[12px] tabular-nums text-ink/50">
+      <span className="text-[12px] tabular-nums text-ink-3">
         {typeof good === 'number' ? `${good} / ${total} 良好` : typeof quality?.sqi === 'number' ? `SQI ${Math.round(quality.sqi)}` : '等待信号'}
       </span>
     </div>

@@ -6,10 +6,11 @@
 import { api, asList } from '@/lib/api'
 import { useApi } from '@/hooks/useApi'
 import type { RiskTimelinePoint } from '@/lib/types'
+import { C } from './palette'
 
 const W = 96
 const H = 22
-const COLOR = { LOW: '#CFEBE5', MEDIUM: '#50B9AF', HIGH: '#B8625C' } as const
+const COLOR = { LOW: C.teal200, MEDIUM: C.teal, HIGH: C.risk } as const
 const levelOf = (v: number) => (v > 60 ? 'HIGH' : v > 30 ? 'MEDIUM' : 'LOW')
 
 export default function RiskSpark({ sessionId, enabled = true }: { sessionId: string; enabled?: boolean }) {
@@ -18,7 +19,7 @@ export default function RiskSpark({ sessionId, enabled = true }: { sessionId: st
     .map((p) => p.riskScore)
     .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
   if (!enabled || tl.loading) return <span className="inline-block h-[22px] w-[96px] rounded-sm bg-rule/60" aria-hidden />
-  if (ys.length < 2) return <span className="inline-block h-[22px] w-[96px] text-[11px] leading-[22px] text-ink/30">—</span>
+  if (ys.length < 2) return <span className="inline-block h-[22px] w-[96px] text-[11px] leading-[22px] text-ink-4">—</span>
 
   // ≤ 48 points keep the path light in long lists
   const step = Math.max(1, Math.ceil(ys.length / 48))
@@ -34,7 +35,7 @@ export default function RiskSpark({ sessionId, enabled = true }: { sessionId: st
       {pts.map((v, i) => (
         <rect key={i} x={i * segW} y={H - 2} width={segW + 0.3} height={2} fill={COLOR[levelOf(v)]} />
       ))}
-      <polyline points={line} fill="none" stroke={peak > 60 ? '#B8625C' : '#50B9AF'} strokeWidth={1.2} strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={line} fill="none" stroke={peak > 60 ? C.risk : C.teal} strokeWidth={1.2} strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   )
 }

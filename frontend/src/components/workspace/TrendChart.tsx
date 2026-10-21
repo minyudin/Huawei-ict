@@ -3,6 +3,7 @@
 // labelled start / end on the x axis. Width follows the container, so text never stretches.
 import { useEffect, useId, useRef, useState } from 'react'
 import { CHART } from './chart'
+import { C } from './palette'
 
 export interface TrendPoint {
   x: number
@@ -59,13 +60,13 @@ export default function TrendChart({
         <svg width={w} height={height} role="img">
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#50B9AF" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#50B9AF" stopOpacity="0" />
+              <stop offset="0%" stopColor={C.teal} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={C.teal} stopOpacity="0" />
             </linearGradient>
           </defs>
           <line x1={PAD.l} x2={PAD.l + plotW} y1={yOf(0)} y2={yOf(0)} stroke={CHART.grid} strokeOpacity={CHART.gridOpacity} />
           {thresholds.map((v) => (
-            <line key={v} x1={PAD.l} x2={PAD.l + plotW} y1={yOf(v)} y2={yOf(v)} stroke="#141414" strokeOpacity="0.16" strokeDasharray="3 4" />
+            <line key={v} x1={PAD.l} x2={PAD.l + plotW} y1={yOf(v)} y2={yOf(v)} stroke={C.ink} strokeOpacity="0.16" strokeDasharray="3 4" />
           ))}
           {ticks.map((v) => (
             <text key={v} x={PAD.l - 8} y={yOf(v)} textAnchor="end" dominantBaseline="middle" fontSize={CHART.axisFont} fill={CHART.axisFill} fillOpacity={CHART.axisOpacity}>
@@ -89,7 +90,7 @@ export default function TrendChart({
             </>
           )}
           {n === 0 && (
-            <text x={PAD.l + plotW / 2} y={PAD.t + plotH / 2} textAnchor="middle" fontSize="13" fill="#141414" fillOpacity="0.4">
+            <text x={PAD.l + plotW / 2} y={PAD.t + plotH / 2} textAnchor="middle" fontSize="13" fill={C.ink} fillOpacity="0.4">
               {empty}
             </text>
           )}

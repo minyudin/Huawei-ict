@@ -85,9 +85,9 @@ function Scrubber({
             style={{ left: pctOf(m.x) }}
           >
             {m.kind === 'alert' ? (
-              <span className={clsx('block h-1.5 w-1.5 rounded-full', m.high ? 'bg-[#B8625C]' : 'bg-teal')} />
+              <span className={clsx('block h-1.5 w-1.5 rounded-full', m.high ? 'bg-risk' : 'bg-teal')} />
             ) : (
-              <span className="block h-2 w-2 rounded-full border-[1.5px] border-[#2F7F78]" />
+              <span className="block h-2 w-2 rounded-full border-[1.5px] border-teal-700" />
             )}
           </button>
         ))}
@@ -124,12 +124,12 @@ function Scrubber({
           if (e.key === 'ArrowLeft') onSeek(Math.max(0, shown - 10))
         }}
       >
-        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-[#ECE9E1]">
+        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-g-200">
           {segs.map((s, i) => (
             <span key={i} className={clsx('absolute inset-y-0', s.tone)} style={{ left: pctOf(s.from), width: `${((s.to - s.from) / span) * 100}%` }} />
           ))}
           {/* the part not yet played is veiled */}
-          <span className="absolute inset-y-0 right-0 bg-[#FBFAF7]/55" style={{ left: pctOf(shown) }} />
+          <span className="absolute inset-y-0 right-0 bg-g-50/55" style={{ left: pctOf(shown) }} />
         </div>
         <span
           aria-hidden
@@ -253,7 +253,7 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
     return (
       <div className="py-6">
         <p className="text-[15px] text-ink">会话结束后才能回放。</p>
-        <p className="mt-1.5 text-[13px] text-ink/50">
+        <p className="mt-1.5 text-[13px] text-ink-3">
           这次会话还在进行，可以先在
           <Link href={`/s/${id}`} className="mx-1 text-teal underline-offset-4 hover:underline">实时</Link>
           视图里查看。
@@ -271,7 +271,7 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
         <div className="flex flex-wrap items-end justify-between gap-4">
           <p className="tabular-nums">
             <span className="text-[30px] leading-none text-ink">{clock(pos)}</span>
-            <span className="ml-2 text-[15px] text-ink/40">/ {clock(total)}</span>
+            <span className="ml-2 text-[15px] text-ink-3">/ {clock(total)}</span>
           </p>
           <div className="flex items-center gap-4 text-[13px]" role="group" aria-label="回放速度">
             {SPEEDS.map((s) => (
@@ -280,7 +280,7 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
                 type="button"
                 onClick={() => changeSpeed(s)}
                 disabled={busy === 'speed'}
-                className={clsx('relative pb-1 tabular-nums transition-colors', speed === s ? 'font-medium text-ink' : 'text-ink/40 hover:text-ink')}
+                className={clsx('relative pb-1 tabular-nums transition-colors', speed === s ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
               >
                 {s}×
                 {speed === s && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
@@ -299,7 +299,7 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
             onClick={toggle}
             disabled={!!busy && busy !== 'speed'}
             aria-label={playing ? '暂停' : '播放'}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-[#3E9E96] disabled:opacity-60"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-teal-600 disabled:opacity-60"
           >
             {busy === 'start' ? <Spinner className="h-4 w-4" /> : playing ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
           </button>
@@ -308,13 +308,13 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
               type="button"
               onClick={stop}
               disabled={!!busy}
-              className="flex items-center gap-1.5 text-[13px] text-ink/55 transition-colors hover:text-ink disabled:opacity-50"
+              className="flex items-center gap-1.5 text-[13px] text-ink-3 transition-colors hover:text-ink disabled:opacity-50"
             >
               <Square className="h-3.5 w-3.5" /> 停止
             </button>
           )}
-          <span className="text-[13px] text-ink/50">{stateText}</span>
-          <span className="ml-auto text-[12px] text-ink/35">点击进度条跳转 · ← → 每次 10 秒</span>
+          <span className="text-[13px] text-ink-3">{stateText}</span>
+          <span className="ml-auto text-[12px] text-ink-3">点击进度条跳转 · ← → 每次 10 秒</span>
         </div>
         {err && (
           <div className="mt-3">
@@ -343,7 +343,7 @@ export default function SessionReplayPage({ params }: { params: { sessionId: str
         {history.length > 1 ? (
           <RiskChart points={history} markers={markers} xLabel={clock} height={200} />
         ) : (
-          <p className="text-[13px] text-ink/45">播放后，风险会沿着回放进度画出来。</p>
+          <p className="text-[13px] text-ink-3">播放后，风险会沿着回放进度画出来。</p>
         )}
       </Section>
     </div>

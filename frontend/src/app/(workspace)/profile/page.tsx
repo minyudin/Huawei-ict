@@ -10,19 +10,19 @@ import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { DISCLAIMER, isNum } from '@/lib/format'
 import type { HealthProfile, UserProfile } from '@/lib/types'
-import { Button, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
+import { confirmDialog, Button, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
 import { TOUR_EVENT } from '@/components/workspace/Onboarding'
 
 const ROLE_LABEL: Record<string, string> = { USER: '普通用户', RESEARCHER: '科研人员', ADMIN: '管理员' }
 type Note = { ok: boolean; text: string } | null
 
-function SaveRow({ onSave, busy, disabled, note }: { onSave: () => void; busy: boolean; disabled?: boolean; note: Note }) {
+function SaveRow({ onSave, busy, disabled, note, secondary }: { onSave: () => void; busy: boolean; disabled?: boolean; note: Note; secondary?: boolean }) {
   return (
     <div className="mt-6 flex flex-wrap items-center gap-4">
-      <Button onClick={onSave} disabled={busy || disabled}>
+      <Button variant={secondary ? 'secondary' : 'primary'} onClick={onSave} disabled={busy || disabled}>
         {busy && <Spinner className="h-3.5 w-3.5" />}保存
       </Button>
-      {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</span>}
+      {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink-3' : 'text-err')}>{note.text}</span>}
     </div>
   )
 }
@@ -34,7 +34,7 @@ function DemoReset() {
   const [note, setNote] = useState<Note>(null)
 
   const run = async () => {
-    if (!window.confirm(`确定重置 ${who.trim()} 的演示数据吗？进行中的会话会被结束，未读通知会标为已读。`)) return
+    if (!(await confirmDialog({ title: `重置 ${who.trim()} 的演示数据？`, body: '进行中的会话会被结束，未读通知会标为已读。', confirmText: '重置', danger: true }))) return
     setBusy(true)
     setNote(null)
     try {
@@ -60,16 +60,16 @@ function DemoReset() {
   return (
     <div className="mt-12">
       <p className="text-[14px] text-ink">重置演示数据</p>
-      <p className="mt-1 text-[12px] text-ink/45">演示前使用：结束该账号进行中的会话，清掉未读通知。历史会话和报告都会保留，不会删除。</p>
+      <p className="mt-1 text-[12px] text-ink-3">演示前使用：结束该账号进行中的会话，清掉未读通知。历史会话和报告都会保留，不会删除。</p>
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
         <Field label="用户名" className="w-full max-w-[200px]">
           <input className={INPUT_CLS} value={who} onChange={(e) => setWho(e.target.value)} />
         </Field>
-        <label className="flex items-center gap-2 pb-2 text-[13px] text-ink/70">
+        <label className="flex items-center gap-2 pb-2 text-[13px] text-ink-2">
           <input type="checkbox" checked={opts.startSimulation} onChange={(e) => setOpts({ ...opts, startSimulation: e.target.checked })} />
           重新跑一次 1 小时仿真
         </label>
-        <label className="flex items-center gap-2 pb-2 text-[13px] text-ink/70">
+        <label className="flex items-center gap-2 pb-2 text-[13px] text-ink-2">
           <input type="checkbox" checked={opts.resetConsent} onChange={(e) => setOpts({ ...opts, resetConsent: e.target.checked })} />
           清除知情同意
         </label>
@@ -77,7 +77,7 @@ function DemoReset() {
           {busy && <Spinner className="h-3.5 w-3.5" />}一键重置
         </Button>
       </div>
-      {note && <p className={clsx('mt-4 text-[13px]', note.ok ? 'text-ink/70' : 'text-err')}>{note.text}</p>}
+      {note && <p className={clsx('mt-4 text-[13px]', note.ok ? 'text-ink-2' : 'text-err')}>{note.text}</p>}
     </div>
   )
 }
@@ -132,16 +132,16 @@ function Security({ admin }: { admin: boolean }) {
         </Field>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <Button onClick={() => void change()} disabled={busy !== null || !pw.old || !pw.next || !pw.again}>
+        <Button variant="secondary" onClick={() => void change()} disabled={busy !== null || !pw.old || !pw.next || !pw.again}>
           {busy === 'pw' && <Spinner className="h-3.5 w-3.5" />}修改密码
         </Button>
-        {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</span>}
+        {note && <span className={clsx('text-[13px]', note.ok ? 'text-ink-3' : 'text-err')}>{note.text}</span>}
       </div>
 
       {admin && (
         <div className="mt-12">
           <p className="text-[14px] text-ink">重置其他用户的密码</p>
-          <p className="mt-1 text-[12px] text-ink/45">用户忘记密码时，由管理员生成一个临时密码。临时密码只显示这一次。</p>
+          <p className="mt-1 text-[12px] text-ink-3">用户忘记密码时，由管理员生成一个临时密码。临时密码只显示这一次。</p>
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <Field label="用户名" className="w-full max-w-[280px]">
               <input className={INPUT_CLS} value={who} onChange={(e) => setWho(e.target.value)} />
@@ -151,9 +151,9 @@ function Security({ admin }: { admin: boolean }) {
             </Button>
           </div>
           {reset && (
-            <p className={clsx('mt-4 text-[13px]', reset.ok ? 'text-ink/70' : 'text-err')}>
+            <p className={clsx('mt-4 text-[13px]', reset.ok ? 'text-ink-2' : 'text-err')}>
               {reset.text}
-              {reset.temp && <code className="ml-2 select-all rounded-md bg-[#F0EEE7] px-2 py-1 font-mono text-[13px] text-ink">{reset.temp}</code>}
+              {reset.temp && <code className="ml-2 select-all rounded-md bg-g-150 px-2 py-1 font-mono text-[13px] text-ink">{reset.temp}</code>}
             </p>
           )}
         </div>
@@ -162,8 +162,8 @@ function Security({ admin }: { admin: boolean }) {
       {admin && <DemoReset />}
 
       <div className="mt-12 flex items-center justify-between text-[13px]">
-        <span className="text-ink/55">首次使用引导</span>
-        <button type="button" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} className="text-ink/70 underline-offset-4 hover:text-ink hover:underline">
+        <span className="text-ink-3">首次使用引导</span>
+        <button type="button" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">
           重新查看
         </button>
       </div>
@@ -258,9 +258,9 @@ export default function ProfilePage() {
                 <input className={clsx(INPUT_CLS, 'tabular-nums')} type="number" step="0.1" value={p.weightKg ?? ''} onChange={(e) => setP({ ...p, weightKg: num(e.target.value) })} />
               </Field>
             </div>
-            <p className="mt-5 text-[13px] text-ink/55">
+            <p className="mt-5 text-[13px] text-ink-3">
               BMI <span className="ml-1 tabular-nums text-ink">{bmi ? bmi.toFixed(1) : '—'}</span>
-              <span className="ml-2 text-[12px] text-ink/40">根据身高体重自动计算</span>
+              <span className="ml-2 text-[12px] text-ink-3">根据身高体重自动计算</span>
             </p>
             <SaveRow onSave={saveProfile} busy={saving === 'p'} note={noteP} />
           </>
@@ -291,15 +291,15 @@ export default function ProfilePage() {
                   onChange={(e) => setH({ ...h, exerciseFrequencyPerWeek: num(e.target.value) })}
                 />
               </Field>
-              <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-ink/80 md:col-span-2">
+              <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-ink-2 md:col-span-2">
                 <input
                   type="checkbox"
-                  className="h-3.5 w-3.5 accent-[#50B9AF]"
+                  className="h-3.5 w-3.5 accent-teal"
                   checked={!!h.lowBackDiscomfort}
                   onChange={(e) => setH({ ...h, lowBackDiscomfort: e.target.checked })}
                 />
                 近期有腰背部不适
-                <span className="text-[12px] text-ink/40">自述，仅作健康管理参考</span>
+                <span className="text-[12px] text-ink-3">自述，仅作健康管理参考</span>
               </label>
               <Field label="备注" className="md:col-span-2">
                 <textarea
@@ -310,19 +310,19 @@ export default function ProfilePage() {
               </Field>
             </div>
             {isNum(h.averageSittingMinutes) && h.averageSittingMinutes >= 360 && (
-              <p className="mt-5 flex items-start gap-2 text-[13px] leading-relaxed text-ink/70">
+              <p className="mt-5 flex items-start gap-2 text-[13px] leading-relaxed text-ink-2">
                 <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />
                 日均久坐超过 6 小时，建议每 45–60 分钟起身活动 3–5 分钟。
               </p>
             )}
-            <SaveRow onSave={saveHealth} busy={saving === 'h'} note={noteH} />
+            <SaveRow secondary onSave={saveHealth} busy={saving === 'h'} note={noteH} />
           </>
         )}
       </Section>
 
       <Security admin={user?.role === 'ADMIN'} />
 
-      <p className="text-[12px] text-ink/35">{DISCLAIMER}</p>
+      <p className="text-[12px] text-ink-3">{DISCLAIMER}</p>
     </div>
   )
 }

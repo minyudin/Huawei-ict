@@ -56,11 +56,11 @@ function NavItem({ entry, active, folded, onClick }: { entry: Entry; active: boo
         className={clsx(
           'relative flex items-center gap-2.5 rounded-md px-3 py-[7px] text-[14px] transition-colors',
           folded && 'lg:justify-center lg:px-0 lg:py-[9px]',
-          active ? 'font-medium text-ink' : 'text-ink/60 hover:bg-[#EFECE6] hover:text-ink'
+          active ? 'font-medium text-ink' : 'text-ink-3 hover:bg-g-150 hover:text-ink'
         )}
       >
         {active && <span aria-hidden className="absolute inset-y-[9px] left-0 w-[2px] rounded-full bg-teal" />}
-        <entry.icon aria-hidden className={clsx('h-4 w-4 shrink-0', active ? 'text-teal' : 'text-ink/45')} strokeWidth={1.75} />
+        <entry.icon aria-hidden className={clsx('h-4 w-4 shrink-0', active ? 'text-teal' : 'text-ink-3')} strokeWidth={1.75} />
         <span className={clsx(folded && 'lg:hidden')}>{entry.label}</span>
       </Link>
       {folded && <Tip>{entry.label}</Tip>}
@@ -71,7 +71,7 @@ function NavItem({ entry, active, folded, onClick }: { entry: Entry; active: boo
 function GroupTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between px-3 pb-1.5">
-      <span className="text-[12px] text-ink/40">{children}</span>
+      <span className="text-[12px] text-ink-3">{children}</span>
       {action}
     </div>
   )
@@ -100,14 +100,14 @@ export default function LeftRail({
   return (
     <aside
       className={clsx(
-        'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-[#F5F3EE] transition-[transform,width] duration-300 ease-out lg:z-20 lg:translate-x-0 print:hidden',
+        'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-g-100 transition-[transform,width] duration-300 ease-out lg:z-20 lg:translate-x-0 print:hidden',
         folded && 'lg:w-[68px]',
         open ? 'translate-x-0' : '-translate-x-full'
       )}
     >
       <div className={clsx('flex h-16 items-center justify-between pl-5 pr-3', folded && 'lg:justify-center lg:px-0')}>
         {folded && (
-          <button type="button" onClick={() => onFold(false)} aria-label="展开导航" title="展开导航" className="hidden h-9 w-9 items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-[#E9E6DF] hover:text-ink lg:flex">
+          <button type="button" onClick={() => onFold(false)} aria-label="展开导航" title="展开导航" className="hidden h-9 w-9 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-g-250 hover:text-ink lg:flex">
             <PanelLeftOpen className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </button>
         )}
@@ -124,15 +124,15 @@ export default function LeftRail({
             }}
             aria-label="搜索（Ctrl + K）"
             title="搜索（Ctrl + K）"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-[#E9E6DF] hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-g-250 hover:text-ink"
           >
             <Search className="h-[17px] w-[17px]" />
           </button>
           <NotificationBell />
-          <button type="button" onClick={() => onFold(true)} aria-label="收起导航" title="收起导航" className="hidden h-8 w-8 items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-[#E9E6DF] hover:text-ink lg:flex">
+          <button type="button" onClick={() => onFold(true)} aria-label="收起导航" title="收起导航" className="hidden h-8 w-8 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-g-250 hover:text-ink lg:flex">
             <PanelLeftClose className="h-[17px] w-[17px]" strokeWidth={1.75} />
           </button>
-          <button type="button" onClick={onClose} aria-label="关闭导航" className="ml-1 text-ink/45 hover:text-ink lg:hidden">
+          <button type="button" onClick={onClose} aria-label="关闭导航" className="ml-1 text-ink-3 hover:text-ink lg:hidden">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -156,7 +156,7 @@ export default function LeftRail({
           disabled={busy}
           aria-label="开始监测"
           className={clsx(
-            'flex h-9 w-full items-center justify-center gap-2 rounded-full bg-teal text-[14px] font-medium text-white transition-colors hover:bg-[#3E9E96] disabled:cursor-wait',
+            'flex h-9 w-full items-center justify-center gap-2 rounded-full bg-teal text-[14px] font-medium text-white transition-colors hover:bg-teal-600 disabled:cursor-wait',
             folded && 'lg:mx-auto lg:w-9'
           )}
         >
@@ -177,7 +177,7 @@ export default function LeftRail({
         <div className={clsx(folded && 'lg:hidden')}>
           <GroupTitle
             action={
-              <Link href="/history" onClick={onClose} className="text-[12px] text-ink/40 transition-colors hover:text-ink">
+              <Link href="/history" onClick={onClose} className="text-[12px] text-ink-3 transition-colors hover:text-ink">
                 全部
               </Link>
             }
@@ -200,7 +200,7 @@ export default function LeftRail({
         </Link>
         <Link href="/profile" onClick={onClose} className={clsx('min-w-0 flex-1', folded && 'lg:hidden')}>
           <span className="block truncate text-[13px] font-medium text-ink">{name}</span>
-          <span className="block text-[11px] text-ink/45">{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</span>
+          <span className="block text-[11px] text-ink-3">{ROLE_LABEL[user?.role ?? ''] ?? user?.role}</span>
         </Link>
         <button
           type="button"
@@ -210,7 +210,7 @@ export default function LeftRail({
             await logout()
             router.replace('/login')
           }}
-          className={clsx('flex h-8 w-8 items-center justify-center text-ink/40 transition-colors hover:text-ink', folded && 'lg:hidden')}
+          className={clsx('flex h-8 w-8 items-center justify-center text-ink-3 transition-colors hover:text-ink', folded && 'lg:hidden')}
         >
           <LogOut className="h-4 w-4" />
         </button>

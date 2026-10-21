@@ -33,9 +33,9 @@ const STAGE_N: Partial<Record<FatigueStage, StageN>> = {
   HIGH_RISK: 3
 }
 const STAGE_META: Record<StageN, { label: string; tone: string }> = {
-  1: { label: '非疲劳', tone: 'bg-[#CFEBE5]' },
+  1: { label: '非疲劳', tone: 'bg-teal-200' },
   2: { label: '疲劳累积', tone: 'bg-teal' },
-  3: { label: '过度疲劳', tone: 'bg-[#B8625C]' }
+  3: { label: '过度疲劳', tone: 'bg-risk' }
 }
 
 function headline(r: SessionReport) {
@@ -74,7 +74,7 @@ const CHANGE_ROWS: { key: BaselineChangeKey; label: string }[] = [
 // ---------------------------------------------------------------- blocks
 function StageBar({ points }: { points: FatigueTimelinePoint[] }) {
   const segs = stageSegments(points)
-  if (!segs.length) return <p className="text-[13px] text-ink/45">还没有疲劳阶段数据。</p>
+  if (!segs.length) return <p className="text-[13px] text-ink-3">还没有疲劳阶段数据。</p>
   const t0 = segs[0].from
   const total = segs[segs.length - 1].to - t0 || 1
   const sum: Record<StageN, number> = { 1: 0, 2: 0, 3: 0 }
@@ -91,13 +91,13 @@ function StageBar({ points }: { points: FatigueTimelinePoint[] }) {
           />
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-[11px] tabular-nums text-ink/35">
+      <div className="mt-2 flex justify-between text-[11px] tabular-nums text-ink-3">
         <span>{clock(t0)}</span>
         <span>{clock(t0 + total)}</span>
       </div>
       <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[13px]">
         {([1, 2, 3] as StageN[]).map((n) => (
-          <span key={n} className="flex items-center gap-2 text-ink/70">
+          <span key={n} className="flex items-center gap-2 text-ink-2">
             <span className={clsx('h-2 w-2 rounded-full', STAGE_META[n].tone)} />
             {STAGE_META[n].label}
             <span className="tabular-nums text-ink">{sum[n] > 0 ? spoken(sum[n]) : '—'}</span>
@@ -111,7 +111,7 @@ function StageBar({ points }: { points: FatigueTimelinePoint[] }) {
 function BaselineRows({ data }: { data: BaselineComparison | null | undefined }) {
   if (!data || CHANGE_ROWS.every((r) => typeof data[r.key] !== 'number')) {
     return (
-      <div className="flex flex-wrap items-center gap-4 text-[13px] text-ink/50">
+      <div className="flex flex-wrap items-center gap-4 text-[13px] text-ink-3">
         还没有个人基线，无法对比。
         <ArrowLink href="/baseline">建立个人基线</ArrowLink>
       </div>
@@ -121,15 +121,15 @@ function BaselineRows({ data }: { data: BaselineComparison | null | undefined })
   const scale = Math.max(30, ...values.map((v) => Math.abs(v)))
   return (
     <div>
-      <ul className="divide-y divide-rule border-y border-rule">
+      <ul className="divide-y divide-rule">
         {CHANGE_ROWS.map((r) => {
           const v = data[r.key]
           const has = typeof v === 'number'
           const w = has ? (Math.min(Math.abs(v as number), scale) / scale) * 50 : 0
           return (
             <li key={String(r.key)} className="grid grid-cols-[120px_1fr_72px] items-center gap-5 py-3.5 text-[14px]">
-              <span className="text-ink/70">{r.label}</span>
-              <span className="relative h-1.5 bg-[#ECE9E1]">
+              <span className="text-ink-2">{r.label}</span>
+              <span className="relative h-1.5 bg-g-200">
                 <span aria-hidden className="absolute -top-1 left-1/2 h-3.5 w-px bg-ink/25" />
                 {has && (
                   <span
@@ -145,7 +145,7 @@ function BaselineRows({ data }: { data: BaselineComparison | null | undefined })
           )
         })}
       </ul>
-      <p className="mt-3 text-[12px] text-ink/45">中值频率下降、多峰比例上升，通常提示腰部肌肉进入疲劳。</p>
+      <p className="mt-3 text-[12px] text-ink-3">中值频率下降、多峰比例上升，通常提示腰部肌肉进入疲劳。</p>
     </div>
   )
 }
@@ -188,7 +188,7 @@ function ExportActions({ id }: { id: string }) {
         </Button>
       </div>
       {err && <p className="text-[12px] text-err">{err}</p>}
-      {note && <p className="max-w-[360px] text-[12px] text-ink/45 md:text-right">{note}</p>}
+      {note && <p className="max-w-[360px] text-[12px] text-ink-3 md:text-right">{note}</p>}
     </div>
   )
 }
@@ -205,7 +205,7 @@ function EffectRow({ iv }: { iv: Intervention }) {
     <li className="grid gap-2 py-4 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
       <div>
         <p className="text-[14px] text-ink">{iv.title}</p>
-        <p className="mt-0.5 text-[12px] text-ink/45">
+        <p className="mt-0.5 text-[12px] text-ink-3">
           {timeOf(iv.completedAt || iv.endTime || iv.createdAt)} 完成{iv.durationMinutes ? ` · ${iv.durationMinutes} 分钟` : ''}
         </p>
       </div>
@@ -213,20 +213,20 @@ function EffectRow({ iv }: { iv: Intervention }) {
         <Spinner className="h-3.5 w-3.5 text-teal" />
       ) : cmp.data ? (
         <div className="flex flex-wrap gap-x-8 gap-y-1 text-[13px] tabular-nums">
-          <span className="text-ink/55">
+          <span className="text-ink-3">
             风险 <span className="text-ink">{Math.round(b?.riskScore ?? 0)} → {Math.round(a?.riskScore ?? 0)}</span>
             {delta !== null && (
-              <span className={clsx('ml-2', delta < 0 ? 'text-teal' : 'text-ink/45')}>
+              <span className={clsx('ml-2', delta < 0 ? 'text-teal' : 'text-ink-3')}>
                 {delta > 0 ? '+' : ''}
                 {Math.round(delta)}
               </span>
             )}
           </span>
-          <span className="text-ink/55">
+          <span className="text-ink-3">
             疲劳概率 <span className="text-ink">{pct(b?.fatigueProbability, 0)} → {pct(a?.fatigueProbability, 0)}</span>
           </span>
           <span
-            className={clsx('basis-full text-[12px] md:text-right', few ? 'text-err/80' : 'text-ink/40')}
+            className={clsx('basis-full text-[12px] md:text-right', few ? 'text-err/80' : 'text-ink-3')}
             title="干预前取开始前 60 秒内的有效窗口；干预后取完成后 60 秒内的有效窗口"
           >
             样本：干预前 {bw} 个窗口 · 干预后 {aw} 个窗口
@@ -235,7 +235,7 @@ function EffectRow({ iv }: { iv: Intervention }) {
           </span>
         </div>
       ) : (
-        <span className="text-[12px] text-ink/40">暂无对比数据</span>
+        <span className="text-[12px] text-ink-3">暂无对比数据</span>
       )}
     </li>
   )
@@ -274,14 +274,14 @@ function AiInterpretation({ id }: { id: string }) {
         <LoadingState text="正在生成 AI 解读，约需 30–40 秒…" />
       ) : text ? (
         <div>
-          <Typewriter text={text} className="whitespace-pre-wrap text-[15px] leading-[1.85] text-ink/85" />
-          <p className="mt-3 text-[12px] text-ink/40">
+          <Typewriter text={text} className="whitespace-pre-wrap text-[15px] leading-[1.8] text-ink-2" />
+          <p className="mt-3 text-[12px] text-ink-3">
             {meta.by === 'HUAWEI_LLM' ? '由华为云提供服务 · ' : ''}
             {meta.disclaimer || '仅供健康管理参考，不作为诊断依据。'}
           </p>
         </div>
       ) : (
-        !err && <p className="text-[13px] text-ink/45">用通俗的话总结这次监测。也可以在右侧助手里继续追问。</p>
+        !err && <p className="text-[13px] text-ink-3">用通俗的话总结这次监测。也可以在右侧助手里继续追问。</p>
       )}
     </Section>
   )
@@ -328,8 +328,8 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
         <div className="flex items-start gap-6">
           <LumbarFigure level={riskLevelOf(null, r.maxRisk ?? null)} className="hidden w-[88px] shrink-0 sm:block print:block" />
           <div className="max-w-[640px]">
-          <p className="text-[26px] leading-[1.45] text-ink">{headline(r)}</p>
-          <p className="mt-2 text-[13px] text-ink/45">
+          <p className="text-[26px] leading-snug text-ink">{headline(r)}</p>
+          <p className="mt-2 text-[13px] text-ink-3">
             {r.startTime ? new Date(r.startTime).toLocaleString('zh-CN', { hour12: false }) : '—'}
             {r.endTime ? ` 至 ${timeOf(r.endTime)}` : ongoing ? ' · 仍在进行，报告会随监测更新' : ''}
           </p>
@@ -363,7 +363,7 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
           markers.length ? (
             <span className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-teal" />提醒</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[#2F7F78]" />干预</span>
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-teal-700" />干预</span>
             </span>
           ) : undefined
         }
@@ -378,7 +378,7 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
             {r.keyFindings.map((f, i) => (
               <li key={i} className="grid grid-cols-[32px_1fr] gap-3 text-[15px] leading-relaxed">
                 <span className="pt-0.5 text-[13px] tabular-nums text-teal">{String(i + 1).padStart(2, '0')}</span>
-                <span className="text-ink/85">{f}</span>
+                <span className="text-ink-2">{f}</span>
               </li>
             ))}
           </ol>
@@ -393,20 +393,20 @@ export default function SessionReportPage({ params }: { params: { sessionId: str
       {/* 7 interventions */}
       <Section title="干预效果" meta={interventions.length ? `${completed.length} / ${interventions.length} 次完成` : undefined}>
         {completed.length ? (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y divide-rule">
             {completed.map((iv) => (
               <EffectRow key={iv.interventionId} iv={iv} />
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-ink/45">这次会话没有完成的干预。</p>
+          <p className="text-[13px] text-ink-3">这次会话没有完成的干预。</p>
         )}
       </Section>
 
       {/* 8 AI */}
       <AiInterpretation id={id} />
 
-      <p className="text-[12px] text-ink/35">本报告由 MyoGuard 自动生成，仅供健康管理参考，不作为临床诊断依据。</p>
+      <p className="text-[12px] text-ink-3">本报告由 MyoGuard 自动生成，仅供健康管理参考，不作为临床诊断依据。</p>
     </div>
   )
 }

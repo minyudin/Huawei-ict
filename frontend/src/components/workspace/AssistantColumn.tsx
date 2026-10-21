@@ -68,7 +68,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
     <aside
       aria-hidden={!open}
       className={clsx(
-        'fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[92vw] flex-col bg-[#F5F3EE] transition-transform duration-300 ease-out print:hidden',
+        'fixed inset-y-0 right-0 z-50 flex w-[380px] max-w-[92vw] flex-col bg-g-100 transition-transform duration-300 ease-out print:hidden',
         'xl:z-20',
         open ? 'translate-x-0 shadow-[0_0_40px_rgba(20,20,20,0.10)] xl:shadow-none' : 'translate-x-full'
       )}
@@ -76,15 +76,15 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
       {/* header */}
       <div className="flex h-14 shrink-0 items-center gap-3 px-6">
         <span className="text-[15px] font-medium text-ink">助手</span>
-        {sessionId && <span className="truncate text-[12px] text-ink/45">关联 会话 {shortId(sessionId)}</span>}
+        {sessionId && <span className="truncate text-[12px] text-ink-3">关联 会话 {shortId(sessionId)}</span>}
         <div className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={reset} title="新对话" aria-label="新对话" className="flex h-8 w-8 items-center justify-center text-ink/45 transition-colors hover:text-ink">
+          <button type="button" onClick={reset} title="新对话" aria-label="新对话" className="flex h-8 w-8 items-center justify-center text-ink-3 transition-colors hover:text-ink">
             <SquarePen className="h-4 w-4" />
           </button>
-          <Link href="/knowledge" className="px-2 text-[12px] text-ink/45 transition-colors hover:text-ink">
+          <Link href="/knowledge" className="px-2 text-[12px] text-ink-3 transition-colors hover:text-ink">
             全部对话
           </Link>
-          <button type="button" onClick={onClose} title="收起助手" aria-label="收起助手" className="flex h-8 w-8 items-center justify-center text-ink/45 transition-colors hover:text-ink">
+          <button type="button" onClick={onClose} title="收起助手" aria-label="收起助手" className="flex h-8 w-8 items-center justify-center text-ink-3 transition-colors hover:text-ink">
             <PanelRightClose className="h-4 w-4" />
           </button>
         </div>
@@ -95,7 +95,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
         {msgs.length === 0 ? (
           <div className="pt-10">
             <p className="text-[19px] font-medium text-ink">有什么想了解的？</p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink/50">
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
               {sessionId ? '提问会自动附带这次会话的监测数据。' : '关于久坐、腰部肌肉疲劳和 MyoGuard 的使用，都可以问。'}
             </p>
             <div className="mt-6 space-y-1">
@@ -104,10 +104,10 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
                   key={x}
                   type="button"
                   onClick={() => void ask(x)}
-                  className="group flex w-full items-center justify-between py-2 text-left text-[14px] text-ink/70 transition-colors hover:text-ink"
+                  className="group flex w-full items-center justify-between py-2 text-left text-[14px] text-ink-2 transition-colors hover:text-ink"
                 >
                   {x}
-                  <span className="text-ink/30 transition-transform group-hover:translate-x-0.5 group-hover:text-teal">→</span>
+                  <span className="text-ink-4 transition-transform group-hover:translate-x-0.5 group-hover:text-teal">→</span>
                 </button>
               ))}
             </div>
@@ -117,7 +117,7 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
             {msgs.map((msg, i) =>
               msg.role === 'user' ? (
                 <div key={i} className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[#F0EEE7] px-3.5 py-2 text-[14px] leading-relaxed text-ink">{msg.text}</p>
+                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-g-150 px-3.5 py-2 text-[14px] leading-relaxed text-ink">{msg.text}</p>
                 </div>
               ) : (
                 <div key={i}>
@@ -125,14 +125,14 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
                     text={msg.text}
                     animate={msg.animate}
                     onTick={() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight })}
-                    className="whitespace-pre-wrap text-[14px] leading-[1.75] text-ink/85"
-                    after={!!msg.sources && <p className="mt-1.5 text-[12px] text-ink/40">参考 {msg.sources} 条资料</p>}
+                    className="whitespace-pre-wrap text-[14px] leading-relaxed text-ink-2"
+                    after={!!msg.sources && <p className="mt-1.5 text-[12px] text-ink-3">参考 {msg.sources} 条资料</p>}
                   />
                 </div>
               )
             )}
             {busy && (
-              <p className="flex items-center gap-2 text-[13px] text-ink/45">
+              <p className="flex items-center gap-2 text-[13px] text-ink-3">
                 <Spinner className="h-3 w-3 text-teal" /> 正在思考…
               </p>
             )}
@@ -161,14 +161,14 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
             }}
             rows={2}
             placeholder={sessionId ? '问问这次会话…' : '输入问题…'}
-            className="block max-h-36 min-h-[44px] w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink/35"
+            className="block max-h-36 min-h-[44px] w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink-3"
           />
           <div className="mt-1 flex items-center justify-end">
             <button
               type="submit"
               disabled={!q.trim() || busy}
               aria-label="发送"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-[#3E9E96] disabled:bg-ink/15"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-teal-600 disabled:bg-ink/15"
             >
               <ArrowUp className="h-4 w-4" />
             </button>

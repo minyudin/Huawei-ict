@@ -20,8 +20,9 @@ import RiskSpark from '@/components/workspace/RiskSpark'
 import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { duration, pct, today } from '@/lib/format'
-import { EmptyState, ErrorState, LoadingState, PageHeading, RiskText, Section, SkeletonList, Stat, Stats, StatusText, TextTabs } from '@/components/workspace/ui'
+import { confirmDialog, EmptyState, ErrorState, LoadingState, PageHeading, RiskText, Section, SkeletonList, Stat, Stats, StatusText, TextTabs } from '@/components/workspace/ui'
 import { sessionHref, sessionName, shortId, spoken, timeOf, useWorkspace } from '@/components/workspace/context'
+import { C } from '@/components/workspace/palette'
 
 type View = 'sessions' | 'daily' | 'trend'
 
@@ -96,7 +97,7 @@ function SessionsView() {
   }
 
   const remove = async (s: SessionDetail) => {
-    if (!window.confirm(`确定删除会话 ${shortId(s.sessionId)}？`)) return
+    if (!(await confirmDialog({ title: `删除会话 ${shortId(s.sessionId)}？`, body: '删除后无法恢复。', confirmText: '删除', danger: true }))) return
     setErr(null)
     try {
       await api.sessions.remove(s.sessionId)
@@ -120,13 +121,13 @@ function SessionsView() {
                 setPage(1)
                 setStatus(f.key)
               }}
-              className={clsx('transition-colors', status === f.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+              className={clsx('transition-colors', status === f.key ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
             >
               {f.label}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-5 text-[13px] text-ink/50">
+        <div className="flex items-center gap-5 text-[13px] text-ink-3">
           <span className="flex gap-4">
             {SCOPES.map((x) => (
               <button
@@ -136,7 +137,7 @@ function SessionsView() {
                   setPage(1)
                   setScope(x.key)
                 }}
-                className={clsx('transition-colors', scope === x.key ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+                className={clsx('transition-colors', scope === x.key ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
               >
                 {x.label}
               </button>
@@ -151,7 +152,7 @@ function SessionsView() {
                   setPage(1)
                   setOnlyMine(e.target.checked)
                 }}
-                className="h-3.5 w-3.5 accent-[#50B9AF]"
+                className="h-3.5 w-3.5 accent-teal"
               />
               仅我的
             </label>
@@ -169,7 +170,7 @@ function SessionsView() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-[13px]">
             <thead>
-              <tr className="whitespace-nowrap border-b border-rule text-[12px] text-ink/45">
+              <tr className="whitespace-nowrap border-b border-rule text-[12px] text-ink-3">
                 <th className="py-2.5 pr-4 font-normal">会话</th>
                 <th className="py-2.5 pr-4 font-normal">状态</th>
                 <th className="py-2.5 pr-4 font-normal">开始</th>
@@ -185,7 +186,7 @@ function SessionsView() {
                 <tr
                   key={s.sessionId}
                   onClick={() => editing !== s.sessionId && router.push(sessionHref(s))}
-                  className="group cursor-pointer transition-colors hover:bg-[#F5F3EE]"
+                  className="group cursor-pointer transition-colors hover:bg-g-100"
                 >
                   <td className="py-3 pr-4">
                     {editing === s.sessionId ? (
@@ -200,14 +201,14 @@ function SessionsView() {
                     ) : (
                       <span className="text-[14px] text-ink">{sessionName(s)}</span>
                     )}
-                    <span className="ml-2 tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
+                    <span className="ml-2 tabular-nums text-ink-3">{shortId(s.sessionId)}</span>
                     {s.pinned && <Flag aria-label="已标记" className="ml-2 inline h-3 w-3 fill-teal align-[-1px] text-teal" />}
-                    {s.sourceType === 'SIMULATION' && <span className="ml-2 whitespace-nowrap text-[11px] text-ink/35">仿真</span>}
+                    {s.sourceType === 'SIMULATION' && <span className="ml-2 whitespace-nowrap text-[11px] text-ink-3">仿真</span>}
                   </td>
                   <td className="whitespace-nowrap py-3 pr-4">
                     <StatusText status={s.status} />
                   </td>
-                  <td className="whitespace-nowrap py-3 pr-4 tabular-nums text-ink/50">{dateTimeShort(s.startTime || s.createdAt)}</td>
+                  <td className="whitespace-nowrap py-3 pr-4 tabular-nums text-ink-3">{dateTimeShort(s.startTime || s.createdAt)}</td>
                   <td className="py-3 pr-4 text-right tabular-nums text-ink">{duration(s.durationSeconds)}</td>
                   <td className="py-3 pr-4 text-right tabular-nums text-ink">{pct(s.latestFatigueProbability, 0)}</td>
                   <td className="whitespace-nowrap py-3 pr-4">
@@ -222,7 +223,7 @@ function SessionsView() {
                         <Link
                           href={`/s/${s.sessionId}/replay`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-ink/55 transition-colors hover:text-ink"
+                          className="text-ink-3 transition-colors hover:text-ink"
                         >
                           回放
                         </Link>
@@ -233,7 +234,7 @@ function SessionsView() {
                           e.stopPropagation()
                           setEditing(s.sessionId)
                         }}
-                        className="text-ink/55 transition-colors hover:text-ink"
+                        className="text-ink-3 transition-colors hover:text-ink"
                       >
                         重命名
                       </button>
@@ -243,7 +244,7 @@ function SessionsView() {
                           e.stopPropagation()
                           void flag(s, { pinned: !s.pinned })
                         }}
-                        className="text-ink/55 transition-colors hover:text-ink"
+                        className="text-ink-3 transition-colors hover:text-ink"
                       >
                         {s.pinned ? '取消标记' : '标记'}
                       </button>
@@ -254,7 +255,7 @@ function SessionsView() {
                             e.stopPropagation()
                             void flag(s, { archived: !s.archived })
                           }}
-                          className="text-ink/55 transition-colors hover:text-ink"
+                          className="text-ink-3 transition-colors hover:text-ink"
                         >
                           {s.archived ? '恢复' : '归档'}
                         </button>
@@ -265,7 +266,7 @@ function SessionsView() {
                           e.stopPropagation()
                           void remove(s)
                         }}
-                        className="text-ink/45 transition-colors hover:text-err"
+                        className="text-ink-3 transition-colors hover:text-err"
                       >
                         删除
                       </button>
@@ -284,18 +285,18 @@ function SessionsView() {
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="text-ink/55 transition-colors hover:text-ink disabled:text-ink/20"
+            className="text-ink-3 transition-colors hover:text-ink disabled:text-ink-4"
           >
             ← 上一页
           </button>
-          <span className="tabular-nums text-ink/45">
+          <span className="tabular-nums text-ink-3">
             第 {page} 页，共 {pages} 页
           </span>
           <button
             type="button"
             disabled={page >= pages}
             onClick={() => setPage((p) => p + 1)}
-            className="text-ink/55 transition-colors hover:text-ink disabled:text-ink/20"
+            className="text-ink-3 transition-colors hover:text-ink disabled:text-ink-4"
           >
             下一页 →
           </button>
@@ -318,10 +319,10 @@ function DayDuration({ s }: { s: SessionDetail & { durationInDaySeconds?: number
   const inDay = s.durationInDaySeconds
   const cross = typeof inDay === 'number' && typeof s.durationSeconds === 'number' && s.durationSeconds - inDay > 1
   return (
-    <span className="tabular-nums text-ink/60" title={cross ? `跨天会话，总时长 ${duration(s.durationSeconds)}` : undefined}>
+    <span className="tabular-nums text-ink-3" title={cross ? `跨天会话，总时长 ${duration(s.durationSeconds)}` : undefined}>
       {cross ? (
         <>
-          <span className="mr-1.5 text-[12px] text-ink/40">当天</span>
+          <span className="mr-1.5 text-[12px] text-ink-3">当天</span>
           {duration(inDay)}
         </>
       ) : (
@@ -344,7 +345,7 @@ function DailyView() {
   return (
     <div className="space-y-12">
       <div data-reveal className="flex flex-wrap items-center gap-3">
-        <button type="button" aria-label="前一天" onClick={() => setDate((x) => shiftDate(x, -1))} className="flex h-8 w-8 items-center justify-center rounded-full text-ink/55 transition-colors hover:bg-[#F0EEE7] hover:text-ink">
+        <button type="button" aria-label="前一天" onClick={() => setDate((x) => shiftDate(x, -1))} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-g-150 hover:text-ink">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <input
@@ -359,12 +360,12 @@ function DailyView() {
           aria-label="后一天"
           disabled={isToday}
           onClick={() => setDate((x) => shiftDate(x, 1))}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-ink/55 transition-colors hover:bg-[#F0EEE7] hover:text-ink disabled:text-ink/20 disabled:hover:bg-transparent"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-g-150 hover:text-ink disabled:text-ink-4 disabled:hover:bg-transparent"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
         {!isToday && (
-          <button type="button" onClick={() => setDate(today())} className="text-[13px] text-ink/55 transition-colors hover:text-ink">
+          <button type="button" onClick={() => setDate(today())} className="text-[13px] text-ink-3 transition-colors hover:text-ink">
             回到今天
           </button>
         )}
@@ -397,7 +398,7 @@ function DailyView() {
                 {findings.map((f, i) => (
                   <li key={i} className="grid grid-cols-[32px_1fr] gap-3 text-[14px] leading-relaxed">
                     <span className="pt-0.5 text-[12px] tabular-nums text-teal">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="text-ink/80">{f}</span>
+                    <span className="text-ink-2">{f}</span>
                   </li>
                 ))}
               </ol>
@@ -406,16 +407,16 @@ function DailyView() {
 
           <Section title="当天的会话" meta={sessions.length ? `${sessions.length} 次` : undefined}>
             {sessions.length === 0 ? (
-              <p className="text-[13px] text-ink/45">这一天没有监测记录。</p>
+              <p className="text-[13px] text-ink-3">这一天没有监测记录。</p>
             ) : (
-              <ul className="divide-y divide-rule border-y border-rule">
+              <ul className="divide-y divide-rule">
                 {sessions.map((s) => (
                   <li key={s.sessionId}>
-                    <Link href={sessionHref(s)} className="flex items-center gap-5 py-3 text-[13px] transition-colors hover:bg-[#F5F3EE]">
-                      <span className="w-12 tabular-nums text-ink/45">{timeOf(s.startTime || s.createdAt)}</span>
+                    <Link href={sessionHref(s)} className="flex items-center gap-5 py-3 text-[13px] transition-colors hover:bg-g-100">
+                      <span className="w-12 tabular-nums text-ink-3">{timeOf(s.startTime || s.createdAt)}</span>
                       <span className="flex-1 text-[14px] text-ink">
                         {sessionName(s)}
-                        <span className="ml-2 text-[13px] tabular-nums text-ink/40">{shortId(s.sessionId)}</span>
+                        <span className="ml-2 text-[13px] tabular-nums text-ink-3">{shortId(s.sessionId)}</span>
                       </span>
                       <DayDuration s={s} />
                       <span className="w-24 text-right">
@@ -479,31 +480,31 @@ function DailyTrendChart({ points, height = 260 }: { points: TrendPoint[]; heigh
         <svg width={w} height={height} role="img" aria-label="每日风险与疲劳趋势">
           {[0, 50, 100].map((v) => (
             <g key={v}>
-              <line x1={PAD.l} x2={PAD.l + plotW} y1={yR(v)} y2={yR(v)} stroke="#141414" strokeOpacity={v === 0 ? 0.12 : 0.06} />
-              <text x={PAD.l - 8} y={yR(v)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill="#141414" fillOpacity="0.38">
+              <line x1={PAD.l} x2={PAD.l + plotW} y1={yR(v)} y2={yR(v)} stroke={C.ink} strokeOpacity={v === 0 ? 0.12 : 0.06} />
+              <text x={PAD.l - 8} y={yR(v)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill={C.ink} fillOpacity="0.38">
                 {v}
               </text>
             </g>
           ))}
-          <text x={PAD.l + plotW + 8} y={yC(maxCount)} dominantBaseline="middle" fontSize="11" fill="#141414" fillOpacity="0.38">
+          <text x={PAD.l + plotW + 8} y={yC(maxCount)} dominantBaseline="middle" fontSize="11" fill={C.ink} fillOpacity="0.38">
             {maxCount}次
           </text>
           {points.map((p, i) =>
             typeof p.sessionCount === 'number' && p.sessionCount > 0 ? (
-              <rect key={`b${i}`} x={xc(i) - barW / 2} y={yC(p.sessionCount)} width={barW} height={yC(0) - yC(p.sessionCount)} rx={2} fill="#E6E2D8">
+              <rect key={`b${i}`} x={xc(i) - barW / 2} y={yC(p.sessionCount)} width={barW} height={yC(0) - yC(p.sessionCount)} rx={2} fill={C.g250}>
                 <title>{`${p.date} · ${p.sessionCount} 次`}</title>
               </rect>
             ) : null
           )}
-          <path d={path((p) => p.maxRisk)} fill="none" stroke="#B8625C" strokeWidth="1.4" strokeDasharray="4 4" />
-          <path d={path((p) => (typeof p.averageFatigueProbability === 'number' ? p.averageFatigueProbability * 100 : null))} fill="none" stroke="#2F7F78" strokeWidth="1.6" />
-          <path d={path((p) => p.averageRisk)} fill="none" stroke="#50B9AF" strokeWidth="2" />
+          <path d={path((p) => p.maxRisk)} fill="none" stroke={C.risk} strokeWidth="1.4" strokeDasharray="4 4" />
+          <path d={path((p) => (typeof p.averageFatigueProbability === 'number' ? p.averageFatigueProbability * 100 : null))} fill="none" stroke={C.teal700} strokeWidth="1.6" />
+          <path d={path((p) => p.averageRisk)} fill="none" stroke={C.teal} strokeWidth="2" />
           {points.map((p, i) =>
-            typeof p.averageRisk === 'number' ? <circle key={`c${i}`} cx={xc(i)} cy={yR(p.averageRisk)} r="2.5" fill="#50B9AF" /> : null
+            typeof p.averageRisk === 'number' ? <circle key={`c${i}`} cx={xc(i)} cy={yR(p.averageRisk)} r="2.5" fill={C.teal} /> : null
           )}
           {points.map((p, i) =>
             i % every === 0 || i === n - 1 ? (
-              <text key={`t${i}`} x={xc(i)} y={height - 6} textAnchor="middle" fontSize="11" fill="#141414" fillOpacity="0.38">
+              <text key={`t${i}`} x={xc(i)} y={height - 6} textAnchor="middle" fontSize="11" fill={C.ink} fillOpacity="0.38">
                 {String(p.date).slice(5).replace('-', '/')}
               </text>
             ) : null
@@ -535,7 +536,7 @@ function TrendView() {
             key={r}
             type="button"
             onClick={() => setRange(r)}
-            className={clsx('relative pb-1 transition-colors', range === r ? 'font-medium text-ink' : 'text-ink/45 hover:text-ink')}
+            className={clsx('relative pb-1 transition-colors', range === r ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink')}
           >
             {r === '7d' ? '近 7 天' : '近 30 天'}
             {range === r && <span aria-hidden className="absolute bottom-0 left-0 h-[2px] w-full bg-ink" />}
@@ -560,13 +561,13 @@ function TrendView() {
             meta={
               <span className="flex flex-wrap items-center gap-4">
                 <span className="flex items-center gap-1.5"><span className="h-[2px] w-3 bg-teal" />平均风险</span>
-                <span className="flex items-center gap-1.5"><span className="h-0 w-3 border-t-[1.5px] border-dashed border-[#B8625C]" />最高风险</span>
-                <span className="flex items-center gap-1.5"><span className="h-[2px] w-3 bg-[#2F7F78]" />平均疲劳概率</span>
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#E6E2D8]" />监测次数</span>
+                <span className="flex items-center gap-1.5"><span className="h-0 w-3 border-t-[1.5px] border-dashed border-risk" />最高风险</span>
+                <span className="flex items-center gap-1.5"><span className="h-[2px] w-3 bg-teal-700" />平均疲劳概率</span>
+                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-g-250" />监测次数</span>
               </span>
             }
           >
-            {pts.length ? <DailyTrendChart points={pts} /> : <p className="text-[13px] text-ink/45">这段时间没有监测数据。</p>}
+            {pts.length ? <DailyTrendChart points={pts} /> : <p className="text-[13px] text-ink-3">这段时间没有监测数据。</p>}
           </Section>
         </>
       )}

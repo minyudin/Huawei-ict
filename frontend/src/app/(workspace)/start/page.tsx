@@ -34,7 +34,7 @@ function apiOrigin() {
 
 function Dot({ online, inUse }: { online: boolean; inUse?: string }) {
   return (
-    <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', inUse ? 'text-[#B08A2E]' : online ? 'text-teal' : 'text-ink/45')}>
+    <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', inUse ? 'text-warn-ink' : online ? 'text-teal' : 'text-ink-3')}>
       <span className={clsx('h-1.5 w-1.5 rounded-full bg-current', online && !inUse && 'animate-pulse-dot')} />
       {inUse ? `使用中 · 会话 ${inUse}` : online ? '在线' : '离线'}
     </span>
@@ -45,7 +45,7 @@ function Steps({ steps, at }: { steps: string[]; at: number }) {
   return (
     <ol className="mt-4 space-y-1.5 text-[13px]">
       {steps.map((s, i) => (
-        <li key={s} className={clsx('flex items-center gap-2', i < at ? 'text-ink/45' : i === at ? 'text-ink' : 'text-ink/30')}>
+        <li key={s} className={clsx('flex items-center gap-2', i < at ? 'text-ink-3' : i === at ? 'text-ink' : 'text-ink-4')}>
           {i === at ? <Spinner className="h-3 w-3 text-teal" /> : <span className={clsx('h-1.5 w-1.5 rounded-full', i < at ? 'bg-teal' : 'bg-ink/15')} />}
           {s}
         </li>
@@ -64,7 +64,7 @@ const DURATIONS: { v: number | null; label: string }[] = [
 function DurationPicker({ value, onChange, disabled, hint }: { value: number | null; onChange: (v: number | null) => void; disabled?: boolean; hint: string }) {
   return (
     <div className="mt-5">
-      <p className="mb-2 text-[12px] text-ink/50">监测时长</p>
+      <p className="mb-2 text-[12px] text-ink-3">监测时长</p>
       <div role="radiogroup" aria-label="监测时长" className="inline-flex rounded-full border border-rule bg-white/60 p-0.5 text-[13px]">
         {DURATIONS.map((d) => (
           <button
@@ -74,13 +74,13 @@ function DurationPicker({ value, onChange, disabled, hint }: { value: number | n
             aria-checked={value === d.v}
             disabled={disabled}
             onClick={() => onChange(d.v)}
-            className={clsx('rounded-full px-3.5 py-1.5 transition-colors', value === d.v ? 'bg-teal text-white' : 'text-ink/55 hover:text-ink')}
+            className={clsx('rounded-full px-3.5 py-1.5 transition-colors', value === d.v ? 'bg-teal text-white' : 'text-ink-3 hover:text-ink')}
           >
             {d.label}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[12px] leading-relaxed text-ink/45">{hint}</p>
+      <p className="mt-2 text-[12px] leading-relaxed text-ink-3">{hint}</p>
     </div>
   )
 }
@@ -104,7 +104,7 @@ function SubjectPicker({ value, onChange, disabled }: { value: string | null; on
           ))}
         </select>
       </Field>
-      <p className="mt-2 text-[12px] leading-relaxed text-ink/45">
+      <p className="mt-2 text-[12px] leading-relaxed text-ink-3">
         {list.data && !subjects.length ? '还没有受试者，可以在「科研实验 → 受试者」里新增。' : '关联后，这次会话会计入该受试者和所属实验的统计。'}
       </p>
     </div>
@@ -161,7 +161,7 @@ function DeviceMode() {
   return (
     <div className="space-y-12">
       <Section title="选择设备" meta="每 5 秒刷新在线状态">
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-rule">
           {devices.map((d) => {
             const inUse = d.status === 'BUSY'
             const on = d.status === 'ONLINE' || inUse
@@ -175,14 +175,14 @@ function DeviceMode() {
                   aria-pressed={sel}
                   className={clsx(
                     'flex w-full items-center gap-4 px-3 py-3.5 text-left transition-colors',
-                    inUse ? 'cursor-not-allowed opacity-55' : sel ? 'bg-[#F0EEE7]' : 'hover:bg-[#F5F3EE]'
+                    inUse ? 'cursor-not-allowed opacity-55' : sel ? 'bg-g-150' : 'hover:bg-g-100'
                   )}
                 >
                   <span className={clsx('h-3.5 w-3.5 shrink-0 rounded-full border', sel ? 'border-[4px] border-teal' : 'border-ink/25')} />
                   <span className="min-w-0 flex-1">
                     <span className="text-[14px] text-ink">{d.name || d.deviceCode}</span>
-                    <span className="ml-2 text-[12px] text-ink/40">{d.deviceCode}</span>
-                    <span className="mt-0.5 block text-[12px] text-ink/45">
+                    <span className="ml-2 text-[12px] text-ink-3">{d.deviceCode}</span>
+                    <span className="mt-0.5 block text-[12px] text-ink-3">
                       {d.channelCount ?? 12} 通道 · {d.defaultSamplingRate ?? 1000} Hz{d.lastSeen ? ` · 最近心跳 ${dateTime(d.lastSeen)}` : ''}
                     </span>
                   </span>
@@ -195,7 +195,7 @@ function DeviceMode() {
       </Section>
 
       <Section title="开始采集">
-        <p className="text-[14px] leading-relaxed text-ink/65">
+        <p className="text-[14px] leading-relaxed text-ink-2">
           {!device
             ? '所有设备都在使用中。请先结束对应的会话，或者换一台设备。'
             : online
@@ -215,24 +215,24 @@ function DeviceMode() {
 
       {device && (
         <details data-reveal className="group">
-          <summary className="flex cursor-pointer list-none items-baseline gap-3 text-[13px] text-ink/45 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-baseline gap-3 text-[13px] text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
             <span className="inline-block transition-transform group-open:rotate-90">›</span>
             <span>开发者信息</span>
-            <span className="text-[12px] text-ink/35">写入贴片（ESP32）固件的参数，普通使用不需要</span>
+            <span className="text-[12px] text-ink-3">写入贴片（ESP32）固件的参数，普通使用不需要</span>
           </summary>
           <dl className="mt-4 grid grid-cols-[84px_minmax(0,1fr)] gap-x-4 gap-y-2.5 pl-5 text-[13px] sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-x-6 [&_dd]:break-words">
-            <dt className="text-ink/45">API 地址</dt>
+            <dt className="text-ink-3">API 地址</dt>
             <dd className="break-all tabular-nums text-ink">{apiOrigin()}</dd>
-            <dt className="text-ink/45">设备 ID</dt>
+            <dt className="text-ink-3">设备 ID</dt>
             <dd className="break-all tabular-nums text-ink">{device.deviceId}</dd>
-            <dt className="text-ink/45">设备密钥</dt>
-            <dd className="text-ink/65">注册时显示一次（请求头 X-Device-Secret）</dd>
-            <dt className="text-ink/45">心跳</dt>
-            <dd className="text-ink/65">每 5 s POST /devices/{device.deviceId}/heartbeat，返回 currentSessionId</dd>
-            <dt className="text-ink/45">数据</dt>
-            <dd className="text-ink/65">每 250 ms POST /emg/chunks，CH1–CH12 各 250 点，单位 mV</dd>
-            <dt className="text-ink/45">源码</dt>
-            <dd className="text-ink/65">仓库 firmware/esp32-wifi</dd>
+            <dt className="text-ink-3">设备密钥</dt>
+            <dd className="text-ink-2">注册时显示一次（请求头 X-Device-Secret）</dd>
+            <dt className="text-ink-3">心跳</dt>
+            <dd className="text-ink-2">每 5 s POST /devices/{device.deviceId}/heartbeat，返回 currentSessionId</dd>
+            <dt className="text-ink-3">数据</dt>
+            <dd className="text-ink-2">每 250 ms POST /emg/chunks，CH1–CH12 各 250 点，单位 mV</dd>
+            <dt className="text-ink-3">源码</dt>
+            <dd className="text-ink-2">仓库 firmware/esp32-wifi</dd>
           </dl>
         </details>
       )}
@@ -296,18 +296,18 @@ function CsvMode() {
   const busy = step >= 0
   return (
     <div className="space-y-12">
-      <Section title="选择文件" meta={<a href="/samples/myoguard-12ch-sample.csv" download className="text-teal hover:text-[#3E9E96]">下载示例 CSV（12 通道 · 20 s）</a>}>
+      <Section title="选择文件" meta={<a href="/samples/myoguard-12ch-sample.csv" download className="text-teal hover:text-teal-600">下载示例 CSV（12 通道 · 20 s）</a>}>
         <label
           className={clsx(
             'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-6 py-10 text-center transition-colors',
-            file ? 'border-teal/60 bg-[#F3FAF8]' : 'border-[#DEDAD0] hover:border-ink/30'
+            file ? 'border-teal/60 bg-teal-50' : 'border-g-300 hover:border-ink/30'
           )}
         >
           <input type="file" accept=".csv,text/csv" className="sr-only" disabled={busy} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <span className="text-[14px] text-ink">{file ? file.name : '点击选择 CSV 文件'}</span>
-          <span className="text-[12px] text-ink/45">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : '第一行是通道名，之后每行一个采样点'}</span>
+          <span className="text-[12px] text-ink-3">{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : '第一行是通道名，之后每行一个采样点'}</span>
         </label>
-        <ul className="mt-4 space-y-1 text-[13px] leading-relaxed text-ink/55">
+        <ul className="mt-4 space-y-1 text-[13px] leading-relaxed text-ink-3">
           <li>· 列名：CH1…CH12（CH1–CH6 左侧竖脊肌，CH7–CH12 右侧），或 LEFT,RIGHT</li>
           <li>· 单位 mV，逗号 / 分号 / Tab 分隔，至少 2 秒数据</li>
           <li>· 导入后按 2 s 窗口逐段推理，生成疲劳、风险与信号质量分析</li>
@@ -338,7 +338,7 @@ function SimMode() {
   const [subject, setSubject] = useState<string | null>(null)
   return (
     <Section title="仿真监测" meta="12 通道 · 久坐协议 · 20 倍速">
-      <p className="text-[14px] leading-relaxed text-ink/65">没有贴片时，用内置虚拟设备生成久坐疲劳信号，数据走与真实设备相同的入口，用于演示和联调。</p>
+      <p className="text-[14px] leading-relaxed text-ink-2">没有贴片时，用内置虚拟设备生成久坐疲劳信号，数据走与真实设备相同的入口，用于演示和联调。</p>
       <DurationPicker value={planned} onChange={setPlanned} disabled={busy} hint="按仿真时间计，20 倍速下 1 小时约 3 分钟跑完，到时间自动结束并生成报告。" />
       <SubjectPicker value={subject} onChange={setSubject} disabled={busy} />
       <div className="mt-5 flex items-center gap-3">

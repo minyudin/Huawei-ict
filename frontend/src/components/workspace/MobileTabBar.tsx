@@ -21,7 +21,7 @@ export default function MobileTabBar() {
   return (
     <nav
       aria-label="底部导航"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-[#FBFAF7]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-g-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
     >
       {TABS.map((t) => {
         const on = active(t.href)
@@ -31,7 +31,7 @@ export default function MobileTabBar() {
             key={t.href}
             href={t.href}
             aria-current={on ? 'page' : undefined}
-            className={clsx('flex h-14 flex-col items-center justify-center gap-1 text-[11px] transition-colors', on ? 'text-ink' : 'text-ink/45')}
+            className={clsx('flex h-14 flex-col items-center justify-center gap-1 text-[11px] transition-colors', on ? 'text-ink' : 'text-ink-3')}
           >
             {'primary' in t && t.primary ? (
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal text-white">

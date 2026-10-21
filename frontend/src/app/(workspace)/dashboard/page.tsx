@@ -38,6 +38,7 @@ import { ButtonLink, ErrorState, RISK_DOT, riskLevelOf } from '@/components/work
 import { clock, sessionHref, sessionName, shortId, timeOf } from '@/components/workspace/context'
 import OverviewFigure from '@/components/workspace/OverviewFigure'
 import type { WaveSeries } from '@/hooks/useSessionSocket'
+import { C } from '@/components/workspace/palette'
 
 let introPlayed = false
 
@@ -45,12 +46,12 @@ const settled = (s: { data: unknown; error: unknown }) => s.data !== undefined |
 const SOURCE_LABEL: Record<string, string> = { SIMULATION: '仿真数据', DEVICE: '设备实测', FILE_IMPORT: 'CSV 导入', REPLAY: '回放' }
 const LEVEL_TEXT: Record<RiskLevel, string> = { LOW: '低风险', MEDIUM: '中风险', HIGH: '高风险' }
 const STAGES: { key: FatigueStage; text: string; color: string }[] = [
-  { key: 'NORMAL', text: '正常', color: '#CFEBE5' },
-  { key: 'STABLE', text: '稳定', color: '#94D4C6' },
-  { key: 'MILD_FATIGUE', text: '轻度疲劳', color: '#50B9AF' },
-  { key: 'FATIGUE_ACCUMULATION', text: '疲劳累积', color: '#2F7F78' },
-  { key: 'HIGH_RISK', text: '高风险', color: '#B8625C' },
-  { key: 'RECOVERY', text: '恢复', color: '#A6DB50' }
+  { key: 'NORMAL', text: '正常', color: C.teal200 },
+  { key: 'STABLE', text: '稳定', color: C.teal400 },
+  { key: 'MILD_FATIGUE', text: '轻度疲劳', color: C.teal },
+  { key: 'FATIGUE_ACCUMULATION', text: '疲劳累积', color: C.teal700 },
+  { key: 'HIGH_RISK', text: '高风险', color: C.risk },
+  { key: 'RECOVERY', text: '恢复', color: C.lime }
 ]
 const SERVICES: [string, string][] = [
   ['mysql', 'MySQL'],
@@ -108,8 +109,8 @@ function useCountUp(target: number | null) {
 function Eyebrow({ title, meta }: { title: string; meta?: React.ReactNode }) {
   return (
     <div className="mb-2 flex items-baseline justify-between gap-3">
-      <p className="text-[11px] tracking-[0.12em] text-ink/55">{title}</p>
-      {meta && <p className="truncate text-[11px] tabular-nums text-ink/40">{meta}</p>}
+      <p className="text-[11px] tracking-[0.12em] text-ink-3">{title}</p>
+      {meta && <p className="truncate text-[11px] tabular-nums text-ink-3">{meta}</p>}
     </div>
   )
 }
@@ -121,11 +122,11 @@ function Spark({ series, colors, height = 40, bands = [], range }: { series: num
   const hi = range ? range[1] : Math.max(...all)
   const span = hi - lo || 1
   const y = (v: number) => height - ((v - lo) / span) * (height - 4) - 2
-  if (!all.length) return <div className="flex items-center text-[11px] text-ink/35" style={{ height }}>还没有数据</div>
+  if (!all.length) return <div className="flex items-center text-[11px] text-ink-3" style={{ height }}>还没有数据</div>
   return (
     <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="block w-full" style={{ height }} aria-hidden>
       {bands.map((b) => (
-        <line key={b} x1={0} x2={100} y1={y(b)} y2={y(b)} stroke="#E4E0D6" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
+        <line key={b} x1={0} x2={100} y1={y(b)} y2={y(b)} stroke={C.g250} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
       ))}
       {series.map((s, si) => {
         const pts = s.map((v, i) => `${((i / Math.max(1, s.length - 1)) * 100).toFixed(2)},${y(v).toFixed(2)}`).join(' ')
@@ -143,10 +144,10 @@ function Spark({ series, colors, height = 40, bands = [], range }: { series: num
 function Kpi({ label, value, unit, tone }: { label: string; value: React.ReactNode; unit?: string; tone?: 'risk' }) {
   return (
     <div className="ov-kpi min-w-0">
-      <p className="truncate text-[11px] text-ink/45">{label}</p>
-      <p className={clsx('mt-1 truncate text-[19px] font-medium leading-none tabular-nums tracking-tight', tone === 'risk' ? 'text-[#9E4A44]' : 'text-ink')}>
+      <p className="truncate text-[11px] text-ink-3">{label}</p>
+      <p className={clsx('mt-1 truncate text-[19px] font-medium leading-none tabular-nums tracking-tight', tone === 'risk' ? 'text-risk-ink' : 'text-ink')}>
         {value}
-        {unit && value !== '—' && <span className="ml-1 text-[11px] font-normal text-ink/40">{unit}</span>}
+        {unit && value !== '—' && <span className="ml-1 text-[11px] font-normal text-ink-3">{unit}</span>}
       </p>
     </div>
   )
@@ -267,7 +268,7 @@ function PeakTrace({ getWaveform }: { getWaveform: () => WaveSeries }) {
         const x0 = X(e[0] - rate * 0.05)
         g.fillRect(x0, 0, X(e[e.length - 1] + rate * 0.05) - x0, h)
       }
-      g.strokeStyle = '#2F7F78'
+      g.strokeStyle = C.teal700
       g.lineWidth = 1.2
       g.beginPath()
       low.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))))
@@ -276,7 +277,7 @@ function PeakTrace({ getWaveform }: { getWaveform: () => WaveSeries }) {
       for (const pk of peaks) {
         const x = X(pk)
         const y = Math.max(5, Y(low[pk]) - 3)
-        g.fillStyle = inMulti.has(pk) ? '#B8625C' : 'rgba(47,127,120,0.55)'
+        g.fillStyle = inMulti.has(pk) ? C.risk : 'rgba(47,127,120,0.55)'
         g.beginPath()
         g.moveTo(x, y)
         g.lineTo(x - 3, y - 5)
@@ -552,16 +553,16 @@ export default function HomePage() {
         <h1 className="flex min-w-0 items-center gap-2.5 truncate text-[19px] font-medium text-ink">
           <span className={clsx('h-2 w-2 shrink-0 rounded-full', isLive ? 'animate-pulse-dot bg-teal' : 'bg-ink/25')} />
           {target ? `${isLive ? '正在监测' : '最近一次'} · ${sessionName(target)}` : '还没有监测'}
-          {target?.sourceType && <span className="rounded-full border border-rule px-2 py-px text-[10px] font-normal text-ink/50">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
-          {isNum(target?.timeScale) && target!.timeScale! > 1 && <span className="rounded-full border border-rule px-2 py-px text-[10px] font-normal tabular-nums text-ink/50">时间加速 ×{target!.timeScale}</span>}
+          {target?.sourceType && <span className="rounded-full bg-g-150 px-2 py-px text-[11px] font-normal text-ink-2">{SOURCE_LABEL[target.sourceType] ?? target.sourceType}</span>}
+          {isNum(target?.timeScale) && target!.timeScale! > 1 && <span className="rounded-full bg-g-150 px-2 py-px text-[11px] font-normal tabular-nums text-ink-2">时间加速 ×{target!.timeScale}</span>}
         </h1>
-        <div className="ml-auto flex items-center gap-5 text-[12px] text-ink/50">
+        <div className="ml-auto flex items-center gap-5 text-[12px] text-ink-3">
           <span className="flex items-center gap-1.5" title={SERVICES.map(([k, l]) => `${l} ${(s?.services as Record<string, string> | undefined)?.[k] ?? '—'}`).join(' · ')}>
-            <span className={clsx('h-1.5 w-1.5 rounded-full', s ? (servicesUp === SERVICES.length ? 'bg-teal' : 'bg-[#B8625C]') : 'bg-ink/20')} />
+            <span className={clsx('h-1.5 w-1.5 rounded-full', s ? (servicesUp === SERVICES.length ? 'bg-teal' : 'bg-risk') : 'bg-ink/20')} />
             服务 {s ? `${servicesUp}/${SERVICES.length}` : '—'}
           </span>
           <span className="tabular-nums">设备 {online.length}/{deviceList.length}</span>
-          <span className="w-[62px] tabular-nums text-ink/80">{nowText}</span>
+          <span className="w-[62px] tabular-nums text-ink-2">{nowText}</span>
           <ButtonLink href={isLive && target ? sessionHref(target) : target ? sessionHref(target) : '/start'} size="sm">
             {isLive ? '进入实时视图' : target ? '查看报告' : '开始监测'}
           </ButtonLink>
@@ -588,15 +589,15 @@ export default function HomePage() {
 
           {/* hero number */}
           <div className="ov-hero pointer-events-none absolute left-8 top-7 text-ink">
-            <p className="text-[11px] tracking-[0.24em] text-ink/45">疲劳风险</p>
-            <p className={clsx('mt-1 text-[80px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-[#B8625C]' : 'text-ink')}>{shown ?? '—'}</p>
-            <p className="mt-3 flex items-center gap-2 text-[13px] text-ink/60">
-              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-[#B8625C] text-white' : 'bg-ink/[0.06] text-ink/70')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
-              {stageText !== '—' && stageText !== (level ? LEVEL_TEXT[level] : '') && <span className="text-ink/45">{stageText}</span>}
+            <p className="text-[11px] tracking-[0.24em] text-ink-3">疲劳风险</p>
+            <p className={clsx('mt-1 text-[80px] font-extralight leading-[0.86] tracking-[-0.05em] tabular-nums 2xl:text-[136px]', level === 'HIGH' ? 'text-risk-ink' : 'text-ink')}>{shown ?? '—'}</p>
+            <p className="mt-3 flex items-center gap-2 text-[13px] text-ink-3">
+              <span className={clsx('rounded-full px-2.5 py-0.5 text-[11px]', level === 'HIGH' ? 'bg-risk text-white' : 'bg-ink/[0.06] text-ink-2')}>{level ? LEVEL_TEXT[level] : '无评分'}</span>
+              {stageText !== '—' && stageText !== (level ? LEVEL_TEXT[level] : '') && <span className="text-ink-3">{stageText}</span>}
             </p>
-            <div className="mt-5 flex gap-6 text-[11px] text-ink/45">
+            <div className="mt-5 flex gap-6 text-[11px] text-ink-3">
               <span>
-                <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-[#A6DB50]" />
+                <span className="mr-1.5 inline-block h-[2px] w-3 -translate-y-[3px] bg-lime" />
                 疲劳概率 <span className="tabular-nums text-ink">{pct(fatigue, 0)}</span>
               </span>
             </div>
@@ -604,18 +605,18 @@ export default function HomePage() {
 
           {/* seated plate: lumbar tint follows the sitting-duration risk factor */}
           <div className="ov-hero pointer-events-none absolute left-8 top-[max(33%,200px)] hidden xl:block">
-            <p className="text-[11px] tracking-[0.24em] text-ink/45">连续久坐</p>
+            <p className="text-[11px] tracking-[0.24em] text-ink-3">连续久坐</p>
             <p className="mt-1 text-[30px] font-extralight leading-none tabular-nums tracking-tight text-ink">
               {isNum(elapsed) ? (
                 <>
                   {elapsed >= 3600 && (
                     <>
                       {Math.floor(elapsed / 3600)}
-                      <span className="ml-1 mr-2 text-[13px] text-ink/45">小时</span>
+                      <span className="ml-1 mr-2 text-[13px] text-ink-3">小时</span>
                     </>
                   )}
                   {Math.floor((elapsed % 3600) / 60)}
-                  <span className="ml-1 text-[13px] text-ink/45">分</span>
+                  <span className="ml-1 text-[13px] text-ink-3">分</span>
                 </>
               ) : (
                 '—'
@@ -627,8 +628,8 @@ export default function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/myoguard/seated.webp" alt="" className="absolute inset-0 h-full w-full transition-opacity duration-700" style={{ opacity: sitLoad ?? 0 }} />
             </div>
-            <p className="-mt-6 text-[11px] text-ink/45">
-              久坐负荷 <span className={clsx('tabular-nums', (sitLoad ?? 0) >= 0.6 ? 'text-[#B8625C]' : 'text-ink/80')}>{sitLoad !== null ? Math.round(sitLoad * 100) : '—'}</span>
+            <p className="-mt-6 text-[11px] text-ink-3">
+              久坐负荷 <span className={clsx('tabular-nums', (sitLoad ?? 0) >= 0.6 ? 'text-risk-ink' : 'text-ink-2')}>{sitLoad !== null ? Math.round(sitLoad * 100) : '—'}</span>
             </p>
           </div>
 
@@ -636,25 +637,25 @@ export default function HomePage() {
           <div className="ov-hero pointer-events-none absolute right-8 top-[36%] hidden w-[96px] text-right xl:block min-[1400px]:w-[118px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/myoguard/stretch.webp" alt="" className="ml-auto w-full transition-opacity duration-700" style={{ opacity: openIv || level === 'HIGH' ? 1 : 0.35 }} />
-            <p className="mt-2 text-[11px] tracking-[0.24em] text-ink/45">休息建议</p>
-            <p className={clsx('mt-1 text-[13px] leading-snug', openIv || level === 'HIGH' ? 'text-[#B8625C]' : 'text-ink/60')}>
+            <p className="mt-2 text-[11px] tracking-[0.24em] text-ink-3">休息建议</p>
+            <p className={clsx('mt-1 text-[13px] leading-snug', openIv || level === 'HIGH' ? 'text-risk-ink' : 'text-ink-3')}>
               {openIv?.title ?? (level === 'HIGH' ? '建议起身活动' : '暂无')}
             </p>
-            {sinceAlert !== null && <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-ink/45">距上次提醒 {sinceAlert} 分钟</p>}
+            {sinceAlert !== null && <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-ink-3">距上次提醒 {sinceAlert} 分钟</p>}
           </div>
 
           <div className="pointer-events-none absolute right-8 top-7 text-right">
-            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-ink/45">
-              {isLive && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#A6DB50]" />}
+            <p className="flex items-center justify-end gap-2 text-[11px] tracking-[0.24em] text-ink-3">
+              {isLive && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-lime" />}
               {isLive ? '实时 LIVE' : '未在采集'}
             </p>
             <p className="mt-1 text-[26px] font-extralight tabular-nums tracking-tight text-ink">{isNum(elapsed) ? clock(elapsed) : '—'}</p>
           </div>
 
-          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-ink/45">
+          <p className="pointer-events-none absolute bottom-5 left-8 text-[11px] tracking-[0.16em] text-ink-3">
             L4–L5 · 12 CH · {target?.samplingRate ?? '—'} Hz
           </p>
-          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-ink/45">
+          <p className="pointer-events-none absolute bottom-5 right-8 text-[11px] tabular-nums tracking-[0.16em] text-ink-3">
             信号质量 SQI <span className="text-ink">{num(sqi?.sqi, 0)}</span>
           </p>
         </div>
@@ -667,7 +668,7 @@ export default function HomePage() {
           />
           <section>
             <Eyebrow title="风险演变" meta={riskSeries.length ? `峰值 ${Math.round(Math.max(...riskSeries))}` : undefined} />
-            <Spark series={[thin(riskSeries, 140)]} colors={[level === 'HIGH' ? '#B8625C' : '#50B9AF']} height={64} bands={[30, 60]} range={[0, 100]} />
+            <Spark series={[thin(riskSeries, 140)]} colors={[level === 'HIGH' ? C.risk : C.teal]} height={64} bands={[30, 60]} range={[0, 100]} />
           </section>
 
           <section>
@@ -676,15 +677,15 @@ export default function HomePage() {
               {factors.map((f) => (
                 <li key={f.name} className="text-[12px]">
                   <div className="flex items-baseline justify-between gap-2">
-                    <Term className="truncate text-ink/65" text={RISK_FACTOR_TEXT[f.name] ?? f.name} />
-                    {f.name === 'BASELINE_DEVIATION' && !f.weight ? <span className="shrink-0 text-ink/40">{target?.status === 'RUNNING' ? '基线校准中' : '未建立基线'}</span> : <span className="shrink-0 tabular-nums text-ink/80">{num((f.normalized ?? 0) * 100, 0)}</span>}
+                    <Term className="truncate text-ink-2" text={RISK_FACTOR_TEXT[f.name] ?? f.name} />
+                    {f.name === 'BASELINE_DEVIATION' && !f.weight ? <span className="shrink-0 text-ink-3">{target?.status === 'RUNNING' ? '基线校准中' : '未建立基线'}</span> : <span className="shrink-0 tabular-nums text-ink-2">{num((f.normalized ?? 0) * 100, 0)}</span>}
                   </div>
                   <div className="mt-1.5">
-                    <Meter value={(f.normalized ?? 0) * 100} color={(f.normalized ?? 0) >= 0.6 ? 'bg-[#B8625C]' : 'bg-teal'} />
+                    <Meter value={(f.normalized ?? 0) * 100} color={(f.normalized ?? 0) >= 0.6 ? 'bg-risk' : 'bg-teal'} />
                   </div>
                 </li>
               ))}
-              {!factors.length && <li className="text-[12px] text-ink/35">还没有风险因子</li>}
+              {!factors.length && <li className="text-[12px] text-ink-3">还没有风险因子</li>}
             </ul>
           </section>
 
@@ -696,9 +697,9 @@ export default function HomePage() {
             <div className="mt-2 flex items-baseline justify-between gap-2">
               <p className="text-[24px] font-extralight leading-none tabular-nums text-ink">
                 {isNum(mpNow) ? num(mpNow * 100, 1) : '—'}
-                <span className="ml-1 text-[11px] text-ink/45">% 多峰占比</span>
+                <span className="ml-1 text-[11px] text-ink-3">% 多峰占比</span>
               </p>
-              <p className="truncate text-[10px] text-ink/40">柱 本会话 · 虚线 论文 Fig.5J</p>
+              <p className="truncate text-[11px] text-ink-3">柱 本会话 · 虚线 论文 Fig.5J</p>
             </div>
             <div className="mt-2.5 grid grid-cols-3 gap-3">
               {MP_PHASES.map((ph, i) => {
@@ -707,11 +708,11 @@ export default function HomePage() {
                 return (
                   <div key={ph.text} className="min-w-0">
                     <div className="relative h-[28px] border-b border-rule">
-                      {isNum(v) && <span className={clsx('absolute bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-t-[2px]', cur ? 'bg-[#B8625C]' : 'bg-[#94D4C6]')} style={{ height: `${Math.min(1, v / MP_MAX) * 100}%` }} />}
+                      {isNum(v) && <span className={clsx('absolute bottom-0 left-1/2 w-3 -translate-x-1/2 rounded-t-[2px]', cur ? 'bg-risk' : 'bg-teal-400')} style={{ height: `${Math.min(1, v / MP_MAX) * 100}%` }} />}
                       <span className="absolute left-[16%] right-[16%] border-t border-dashed border-ink/45" style={{ bottom: `${(ph.paper / MP_MAX) * 100}%` }} />
                     </div>
-                    <p className={clsx('mt-1 text-center text-[11px]', cur ? 'text-ink' : 'text-ink/45')}>{ph.text}</p>
-                    <p className="text-center text-[10px] tabular-nums text-ink/40">
+                    <p className={clsx('mt-1 text-center text-[11px]', cur ? 'text-ink' : 'text-ink-3')}>{ph.text}</p>
+                    <p className="text-center text-[11px] tabular-nums text-ink-3">
                       {isNum(v) ? `${num(v * 100, 1)}%` : '—'} / {ph.paperText}
                     </p>
                   </div>
@@ -726,16 +727,16 @@ export default function HomePage() {
               {alertGroups.slice(0, 3).map((g) => (
                 <li key={g.title} className="border-b border-rule py-1.5 last:border-b-0">
                   <div className="flex items-baseline gap-2.5">
-                    <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (g.latest.riskLevel ?? g.latest.level) === 'HIGH' ? 'bg-[#B8625C]' : 'bg-teal')} />
-                    <span className="min-w-0 flex-1 truncate text-ink/70">{g.title}</span>
-                    <span className="shrink-0 tabular-nums text-ink/40">{g.list.length} 次</span>
+                    <span className={clsx('h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full', (g.latest.riskLevel ?? g.latest.level) === 'HIGH' ? 'bg-risk' : 'bg-teal')} />
+                    <span className="min-w-0 flex-1 truncate text-ink-2">{g.title}</span>
+                    <span className="shrink-0 tabular-nums text-ink-3">{g.list.length} 次</span>
                   </div>
-                  <p className="mt-0.5 truncate pl-4 text-[11px] tabular-nums text-ink/40">
+                  <p className="mt-0.5 truncate pl-4 text-[11px] tabular-nums text-ink-3">
                     {isNum(g.every) && g.list.length > 1 ? `约每 ${Math.max(1, Math.round(g.every / 60))} 分钟一次 · ` : ''}最近 {isNum(g.latest.elapsedSecond) ? clock(g.latest.elapsedSecond) : timeOf(g.latest.timestamp)}
                   </p>
                 </li>
               ))}
-              {!evList.length && <li className="py-1 text-ink/35">还没有提醒</li>}
+              {!evList.length && <li className="py-1 text-ink-3">还没有提醒</li>}
             </ul>
           </section>
         </aside>
@@ -764,22 +765,22 @@ export default function HomePage() {
                   <li key={`${ch.stage}-${ch.from}`} title={`${st?.text ?? ch.stage} · ${clock(ch.from)} 起 · 持续 ${clock(span)}`} className="flex min-w-0 flex-1 flex-col items-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/myoguard/pose-${POSE_OF[ch.stage] ?? 'upright'}.webp`} alt="" className={clsx('h-[50px] w-auto transition-opacity', current ? 'opacity-100' : 'opacity-75')} />
-                    <span className={clsx('mt-1.5 w-full', current ? 'h-[4px]' : 'h-[2px]')} style={{ background: st?.color ?? '#CFEBE5' }} />
-                    <p className={clsx('mt-1 max-w-full truncate text-[11px]', current ? (ch.stage === 'HIGH_RISK' ? 'text-[#B8625C]' : 'text-ink') : 'text-ink/55')}>{st?.text ?? ch.stage}</p>
-                    <p className="max-w-full truncate text-[10px] tabular-nums text-ink/40">{current ? `持续 ${clock(span)}` : clock(ch.from)}</p>
+                    <span className={clsx('mt-1.5 w-full', current ? 'h-[4px]' : 'h-[2px]')} style={{ background: st?.color ?? C.teal200 }} />
+                    <p className={clsx('mt-1 max-w-full truncate text-[11px]', current ? (ch.stage === 'HIGH_RISK' ? 'text-risk-ink' : 'text-ink') : 'text-ink-3')}>{st?.text ?? ch.stage}</p>
+                    <p className="max-w-full truncate text-[11px] tabular-nums text-ink-3">{current ? `持续 ${clock(span)}` : clock(ch.from)}</p>
                   </li>
                 )
               })}
             </ol>
           ) : (
-            <p className="flex h-[50px] items-center text-[12px] text-ink/35">还没有阶段数据</p>
+            <p className="flex h-[50px] items-center text-[12px] text-ink-3">还没有阶段数据</p>
           )}
         </section>
 
         <section className="min-w-0 md:col-span-2 xl:col-span-1">
           <Eyebrow title={latestIv?.title ?? '干预建议'} meta={
               latestIv && (latestIv.status === 'SUGGESTED' || latestIv.status === 'IN_PROGRESS') ? (
-                <button type="button" disabled={ivBusy} onClick={() => void actIv()} className="rounded-full border border-[#B8625C]/50 px-2.5 py-px text-[11px] text-[#B8625C] transition-colors hover:bg-[#B8625C] hover:text-white disabled:opacity-50">
+                <button type="button" disabled={ivBusy} onClick={() => void actIv()} className="rounded-full border border-risk/50 px-2.5 py-px text-[11px] text-risk-ink transition-colors hover:bg-risk hover:text-white disabled:opacity-50">
                   {latestIv.status === 'SUGGESTED' ? '开始干预' : '完成干预'}
                 </button>
               ) : ivList.length ? (
@@ -793,20 +794,20 @@ export default function HomePage() {
                 <li key={m.key} className="flex flex-col items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/myoguard/act-${m.key}.webp`} alt="" className={clsx('h-[50px] w-auto', latestIv?.status === 'COMPLETED' ? 'opacity-50' : 'opacity-100')} />
-                  <p className="mt-1.5 text-[11px] text-ink/60">{m.text}</p>
+                  <p className="mt-1.5 text-[11px] text-ink-3">{m.text}</p>
                 </li>
               ))}
-              {isNum(latestIv?.durationMinutes) && <li className="pb-0.5 text-[11px] tabular-nums text-ink/45">{latestIv!.durationMinutes} 分钟</li>}
+              {isNum(latestIv?.durationMinutes) && <li className="pb-0.5 text-[11px] tabular-nums text-ink-3">{latestIv!.durationMinutes} 分钟</li>}
             </ol>
           ) : (
-            <p className="flex h-[50px] max-w-[260px] items-center text-[12px] leading-snug text-ink/45">{latestIv?.content ?? '还没有干预'}</p>
+            <p className="flex h-[50px] max-w-[260px] items-center text-[12px] leading-snug text-ink-3">{latestIv?.content ?? '还没有干预'}</p>
           )}
         </section>
       </div>
-      <div className="-mt-1 flex items-center justify-between gap-4 text-[10px]">
-        <p className="text-ink/30">{DISCLAIMER}</p>
+      <div className="-mt-1 flex items-center justify-between gap-4 text-[11px]">
+        <p className="text-ink-4">{DISCLAIMER}</p>
         {todos[0] && (
-          <Link href={todos[0].href} className={clsx('shrink-0 transition-colors hover:text-teal', todos[0].alert ? 'text-[#B8625C]' : 'text-ink/50')}>
+          <Link href={todos[0].href} className={clsx('shrink-0 transition-colors hover:text-teal', todos[0].alert ? 'text-risk-ink' : 'text-ink-3')}>
             {todos[0].text} →
           </Link>
         )}

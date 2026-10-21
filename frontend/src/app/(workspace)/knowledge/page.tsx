@@ -13,7 +13,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useCurrentSession } from '@/context/SessionContext'
 import { DISCLAIMER, dateTime } from '@/lib/format'
 import type { Conversation, KnowledgeDocument, KnowledgeSource } from '@/lib/types'
-import { Button, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
+import { confirmDialog, Button, EmptyState, ErrorState, Field, INPUT_CLS, LoadingState, PageHeading, Section, Spinner } from '@/components/workspace/ui'
 import { shortId } from '@/components/workspace/context'
 import Typewriter from '@/components/workspace/Typewriter'
 
@@ -31,21 +31,21 @@ function Sources({ items }: { items: KnowledgeSource[] }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="mt-2">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="text-[12px] text-ink/45 transition-colors hover:text-ink">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="text-[12px] text-ink-3 transition-colors hover:text-ink">
         参考 {items.length} 条资料 {open ? '↑' : '↓'}
       </button>
       {open && (
-        <ol className="mt-2 divide-y divide-rule border-y border-rule">
+        <ol className="mt-2 divide-y divide-rule">
           {items.map((s, i) => (
             <li key={i} className="py-3">
               <p className="flex items-baseline justify-between gap-4 text-[13px] text-ink">
                 <span>
-                  <span className="mr-1.5 tabular-nums text-ink/40">[{i + 1}]</span>
+                  <span className="mr-1.5 tabular-nums text-ink-3">[{i + 1}]</span>
                   {s.title}
                 </span>
-                {typeof s.score === 'number' && <span className="text-[11px] tabular-nums text-ink/35">{s.score.toFixed(2)}</span>}
+                {typeof s.score === 'number' && <span className="text-[11px] tabular-nums text-ink-3">{s.score.toFixed(2)}</span>}
               </p>
-              <p className="mt-1 line-clamp-4 text-[12px] leading-relaxed text-ink/55">{s.chunk}</p>
+              <p className="mt-1 line-clamp-4 text-[12px] leading-relaxed text-ink-3">{s.chunk}</p>
             </li>
           ))}
         </ol>
@@ -78,7 +78,7 @@ function Documents() {
     }
   }
   const remove = async (d: KnowledgeDocument) => {
-    if (!window.confirm(`删除文档「${d.title}」？`)) return
+    if (!(await confirmDialog({ title: `删除文档「${d.title}」？`, body: '删除后助手不再引用这份文档。', confirmText: '删除', danger: true }))) return
     setNote(null)
     try {
       await api.knowledge.deleteDocument(d.documentId)
@@ -129,21 +129,21 @@ function Documents() {
           </div>
         </form>
       )}
-      {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink/55' : 'text-err')}>{note.text}</p>}
+      {note && <p className={clsx('mb-4 text-[13px]', note.ok ? 'text-ink-3' : 'text-err')}>{note.text}</p>}
       {docs.error && !docs.data && <ErrorState message={docs.error.message} onRetry={docs.reload} />}
       {docs.loading && !docs.data && <LoadingState />}
-      {docs.data && list.length === 0 && <EmptyState art="data" title="暂无文档" />}
+      {docs.data && list.length === 0 && <EmptyState art="data" title="还没有文档" hint="用上方表单上传说明文档或论文摘要，助手回答时会引用它们。" />}
       {list.length > 0 && (
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-rule">
           {list.map((d) => (
-            <li key={d.documentId} className="group flex items-center gap-4 px-3 py-3 text-[14px] transition-colors hover:bg-[#F5F3EE]">
-              <span className="min-w-0 flex-1 truncate text-ink/85">{d.title}</span>
-              {d.chunkCount !== undefined && <span className="text-[12px] tabular-nums text-ink/40">{d.chunkCount} 段</span>}
+            <li key={d.documentId} className="group flex items-center gap-4 px-3 py-3 text-[14px] transition-colors hover:bg-g-100">
+              <span className="min-w-0 flex-1 truncate text-ink-2">{d.title}</span>
+              {d.chunkCount !== undefined && <span className="text-[12px] tabular-nums text-ink-3">{d.chunkCount} 段</span>}
               <button
                 type="button"
                 onClick={() => void remove(d)}
                 aria-label={`删除 ${d.title}`}
-                className="text-ink/35 opacity-100 transition-all hover:text-err md:opacity-0 md:group-hover:opacity-100"
+                className="text-ink-3 opacity-100 transition-all hover:text-err md:opacity-0 md:group-hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -213,7 +213,7 @@ export default function KnowledgePage() {
   }
 
   const removeConv = async (id: string) => {
-    if (!window.confirm('删除这段对话？')) return
+    if (!(await confirmDialog({ title: '删除这段对话？', body: '删除后无法恢复。', confirmText: '删除', danger: true }))) return
     try {
       await api.knowledge.deleteConversation(id)
       if (cid === id) reset()
@@ -237,10 +237,10 @@ export default function KnowledgePage() {
 
       <div className="grid gap-10 md:grid-cols-[200px_1fr]">
         <nav aria-label="对话历史">
-          <p className="mb-3 text-[12px] text-ink/45">对话历史</p>
+          <p className="mb-3 text-[12px] text-ink-3">对话历史</p>
           {convs.error && !convs.data && <ErrorState message={convs.error.message} onRetry={convs.reload} />}
-          {convs.loading && !convs.data && <Spinner className="h-3.5 w-3.5 text-ink/40" />}
-          {convs.data && list.length === 0 && <p className="text-[13px] text-ink/40">暂无对话</p>}
+          {convs.loading && !convs.data && <Spinner className="h-3.5 w-3.5 text-ink-3" />}
+          {convs.data && list.length === 0 && <p className="text-[13px] text-ink-3">暂无对话</p>}
           <ul className="space-y-0.5">
             {list.map((c) => (
               <li key={c.conversationId} className="group relative">
@@ -249,19 +249,19 @@ export default function KnowledgePage() {
                   onClick={() => void openConv(c.conversationId)}
                   className={clsx(
                     'block w-full rounded-lg py-2 pl-2.5 pr-7 text-left transition-colors',
-                    cid === c.conversationId ? 'bg-[#F0EEE7]' : 'hover:bg-[#F5F3EE]'
+                    cid === c.conversationId ? 'bg-g-150' : 'hover:bg-g-100'
                   )}
                 >
-                  <span className={clsx('block truncate text-[13px]', cid === c.conversationId ? 'text-ink' : 'text-ink/70')}>
+                  <span className={clsx('block truncate text-[13px]', cid === c.conversationId ? 'text-ink' : 'text-ink-2')}>
                     {c.title || `对话 ${shortId(c.conversationId)}`}
                   </span>
-                  <span className="block text-[11px] tabular-nums text-ink/35">{dateTime(c.updatedAt || c.createdAt)}</span>
+                  <span className="block text-[11px] tabular-nums text-ink-3">{dateTime(c.updatedAt || c.createdAt)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void removeConv(c.conversationId)}
                   aria-label="删除对话"
-                  className="absolute right-1.5 top-2.5 text-ink/35 opacity-100 transition-all hover:text-err md:opacity-0 md:group-hover:opacity-100"
+                  className="absolute right-1.5 top-2.5 text-ink-3 opacity-100 transition-all hover:text-err md:opacity-0 md:group-hover:opacity-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -275,17 +275,17 @@ export default function KnowledgePage() {
           {!loadingConv && msgs.length === 0 && (
             <div>
               <p className="text-[19px] font-medium text-ink">有什么想了解的？</p>
-              <p className="mt-1.5 text-[13px] text-ink/50">关于 sEMG 指标、论文发现、贴片佩戴和信号质量，都可以问。</p>
-              <div className="mt-6 divide-y divide-rule border-y border-rule">
+              <p className="mt-1.5 text-[13px] text-ink-3">关于 sEMG 指标、论文发现、贴片佩戴和信号质量，都可以问。</p>
+              <div className="mt-6 divide-y divide-rule">
                 {SUGGESTED.map((x) => (
                   <button
                     key={x}
                     type="button"
                     onClick={() => void ask(x)}
-                    className="group flex w-full items-center justify-between px-1 py-3 text-left text-[14px] text-ink/70 transition-colors hover:text-ink"
+                    className="group flex w-full items-center justify-between px-1 py-3 text-left text-[14px] text-ink-2 transition-colors hover:text-ink"
                   >
                     {x}
-                    <span className="text-ink/30 transition-transform group-hover:translate-x-0.5 group-hover:text-teal">→</span>
+                    <span className="text-ink-4 transition-transform group-hover:translate-x-0.5 group-hover:text-teal">→</span>
                   </button>
                 ))}
               </div>
@@ -296,7 +296,7 @@ export default function KnowledgePage() {
               {msgs.map((m, i) =>
                 m.role === 'user' ? (
                   <div key={i} className="flex justify-end">
-                    <p className="max-w-[80%] whitespace-pre-wrap rounded-2xl bg-[#F0EEE7] px-4 py-2.5 text-[14px] leading-relaxed text-ink">{m.content}</p>
+                    <p className="max-w-[80%] whitespace-pre-wrap rounded-2xl bg-g-150 px-4 py-2.5 text-[14px] leading-relaxed text-ink">{m.content}</p>
                   </div>
                 ) : (
                   <div key={i}>
@@ -304,14 +304,14 @@ export default function KnowledgePage() {
                       text={m.content}
                       animate={m.animate}
                       onTick={() => endRef.current?.scrollIntoView({ block: 'nearest' })}
-                      className="whitespace-pre-wrap text-[14px] leading-[1.8] text-ink/85"
+                      className="whitespace-pre-wrap text-[14px] leading-[1.8] text-ink-2"
                       after={m.sources && m.sources.length > 0 && <Sources items={m.sources} />}
                     />
                   </div>
                 )
               )}
               {busy && (
-                <p className="flex items-center gap-2 text-[13px] text-ink/45">
+                <p className="flex items-center gap-2 text-[13px] text-ink-3">
                   <Spinner className="h-3 w-3 text-teal" /> 正在检索知识库并生成回答…
                 </p>
               )}
@@ -338,13 +338,13 @@ export default function KnowledgePage() {
               }}
               rows={3}
               placeholder="输入问题…"
-              className="block max-h-48 min-h-[64px] w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink/35"
+              className="block max-h-48 min-h-[64px] w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink-3"
             />
             <div className="mt-1 flex items-center justify-between gap-3">
-              <label className={clsx('flex items-center gap-2 px-1 text-[12px]', sessionId ? 'text-ink/60' : 'text-ink/35')}>
+              <label className={clsx('flex items-center gap-2 px-1 text-[12px]', sessionId ? 'text-ink-3' : 'text-ink-3')}>
                 <input
                   type="checkbox"
-                  className="h-3.5 w-3.5 accent-[#50B9AF]"
+                  className="h-3.5 w-3.5 accent-teal"
                   disabled={!sessionId}
                   checked={withCtx && !!sessionId}
                   onChange={(e) => setWithCtx(e.target.checked)}
@@ -355,7 +355,7 @@ export default function KnowledgePage() {
                 type="submit"
                 disabled={!q.trim() || busy}
                 aria-label="发送"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-[#3E9E96] disabled:bg-ink/15"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-teal-600 disabled:bg-ink/15"
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -366,7 +366,7 @@ export default function KnowledgePage() {
 
       {hasRole('RESEARCHER', 'ADMIN') && <Documents />}
 
-      <p className="text-[12px] text-ink/35">
+      <p className="text-[12px] text-ink-3">
         {msgs.some((m) => m.generatedBy === 'HUAWEI_LLM') && '由华为云提供服务 · '}
         {DISCLAIMER}
       </p>

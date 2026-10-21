@@ -21,12 +21,13 @@ import { pct } from '@/lib/format'
 import { ErrorState, LoadingState, Section, SkeletonChart, SkeletonList, SkeletonStats, Stat, Stats } from '@/components/workspace/ui'
 import TrendChart from '@/components/workspace/TrendChart'
 import { clock } from '@/components/workspace/context'
+import { C } from '@/components/workspace/palette'
 
 const LABEL: Record<FatigueLabel, { text: string; tone: string }> = {
-  NORMAL: { text: '正常', tone: 'bg-[#CFEBE5]' },
+  NORMAL: { text: '正常', tone: 'bg-teal-200' },
   MILD_FATIGUE: { text: '轻度疲劳', tone: 'bg-teal' },
-  FATIGUE: { text: '疲劳', tone: 'bg-[#2F7F78]' },
-  SEVERE_FATIGUE: { text: '重度疲劳', tone: 'bg-[#B8625C]' }
+  FATIGUE: { text: '疲劳', tone: 'bg-teal-700' },
+  SEVERE_FATIGUE: { text: '重度疲劳', tone: 'bg-risk' }
 }
 
 const FEATURES: { key: string; label: string; fmt: (v: number) => string }[] = [
@@ -41,22 +42,22 @@ const PAGE = 20
 const sec = (w: AnalysisWindow) => (typeof w.windowStartMs === 'number' ? w.windowStartMs / 1000 : 0)
 
 function sqiTone(v?: number) {
-  if (typeof v !== 'number') return 'bg-[#ECE9E1]'
+  if (typeof v !== 'number') return 'bg-g-200'
   if (v >= 70) return 'bg-teal'
-  if (v >= 40) return 'bg-[#BFE3DA]'
-  return 'bg-[#E3B8B2]'
+  if (v >= 40) return 'bg-teal-300'
+  return 'bg-risk-200'
 }
 
 /** a sparkline with no text, stretched to its box */
 function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return <span className="block h-7 text-[12px] leading-7 text-ink/30">—</span>
+  if (values.length < 2) return <span className="block h-7 text-[12px] leading-7 text-ink-4">—</span>
   const min = Math.min(...values)
   const max = Math.max(...values)
   const span = max - min || 1
   const d = values.map((v, i) => `${i ? 'L' : 'M'}${((i / (values.length - 1)) * 100).toFixed(2)} ${(28 - ((v - min) / span) * 24 - 2).toFixed(2)}`).join(' ')
   return (
     <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="block h-7 w-full" aria-hidden>
-      <path d={d} fill="none" stroke="#50B9AF" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={C.teal} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -64,7 +65,7 @@ function Sparkline({ values }: { values: number[] }) {
 /** 12 electrodes × time, averaged into at most 72 columns */
 function ElectrodeHeatmap({ points }: { points: SignalQualityPoint[] }) {
   const withPer = points.filter((p) => p.perChannel && Object.keys(p.perChannel).length)
-  if (!withPer.length) return <p className="text-[13px] text-ink/45">没有逐电极的质量数据。</p>
+  if (!withPer.length) return <p className="text-[13px] text-ink-3">没有逐电极的质量数据。</p>
   const cols = Math.min(72, withPer.length)
   const per = withPer.length / cols
   const grid = PATCH_CHANNELS.map((ch) =>
@@ -81,7 +82,7 @@ function ElectrodeHeatmap({ points }: { points: SignalQualityPoint[] }) {
       <div className="space-y-[3px]">
         {PATCH_CHANNELS.map((ch, r) => (
           <div key={ch} className={clsx('grid grid-cols-[40px_1fr] items-center gap-3', r === 6 && 'pt-2')}>
-            <span className="text-[11px] tabular-nums text-ink/40">{ch}</span>
+            <span className="text-[11px] tabular-nums text-ink-3">{ch}</span>
             <div className="flex gap-px">
               {grid[r].map((v, c) => (
                 <span key={c} title={typeof v === 'number' ? `${ch} · SQI ${Math.round(v)}` : `${ch} · 无数据`} className={clsx('h-2.5 flex-1', sqiTone(v))} />
@@ -90,17 +91,17 @@ function ElectrodeHeatmap({ points }: { points: SignalQualityPoint[] }) {
           </div>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-[40px_1fr] gap-3 text-[11px] tabular-nums text-ink/35">
+      <div className="mt-2 grid grid-cols-[40px_1fr] gap-3 text-[11px] tabular-nums text-ink-3">
         <span />
         <span className="flex justify-between">
           <span>{clock(t0)}</span>
           <span>{clock(t1)}</span>
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-ink/45">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-ink-3">
         <span className="flex items-center gap-1.5"><span className="h-2 w-3 bg-teal" />良好 ≥ 70</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-3 bg-[#BFE3DA]" />一般 40–70</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-3 bg-[#E3B8B2]" />较差 &lt; 40</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-3 bg-teal-300" />一般 40–70</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-3 bg-risk-200" />较差 &lt; 40</span>
         <span>CH1–6 左侧 · CH7–12 右侧</span>
       </div>
     </div>
@@ -172,7 +173,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
         />
         {ws.length > 1 && (
           <div className="ml-[34px] mr-4 mt-2">
-            <div className="relative h-2 overflow-hidden rounded-full bg-[#ECE9E1]">
+            <div className="relative h-2 overflow-hidden rounded-full bg-g-200">
               {ws.map((w, i) => {
                 const next = ws[i + 1]
                 const from = sec(w) - sec(ws[0])
@@ -186,7 +187,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                 )
               })}
             </div>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-ink/45">
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-ink-3">
               {(Object.keys(LABEL) as FatigueLabel[]).map((k) => (
                 <span key={k} className="flex items-center gap-1.5">
                   <span className={clsx('h-2 w-3', LABEL[k].tone)} />
@@ -200,7 +201,7 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
 
       {/* 3 features */}
       <Section title="特征变化" meta="当前值 · 相对开始时的变化">
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-rule">
           {FEATURES.map((f) => {
             const vals = ws.map((w) => w.features?.[f.key]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
             const first = vals[0]
@@ -211,10 +212,10 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
               typeof first === 'number' && typeof last === 'number' && Math.abs(first) > scale * 0.05 ? ((last - first) / Math.abs(first)) * 100 : null
             return (
               <li key={f.key} className="grid grid-cols-[110px_1fr_88px_64px] items-center gap-5 py-3 text-[14px] md:grid-cols-[130px_1fr_96px_72px]">
-                <span className="text-ink/70">{f.label}</span>
+                <span className="text-ink-2">{f.label}</span>
                 <Sparkline values={vals} />
                 <span className="text-right tabular-nums text-ink">{typeof last === 'number' ? f.fmt(last) : '—'}</span>
-                <span className="text-right text-[12px] tabular-nums text-ink/50">
+                <span className="text-right text-[12px] tabular-nums text-ink-3">
                   {change === null ? '—' : `${change > 0 ? '+' : ''}${change.toFixed(0)}%`}
                 </span>
               </li>
@@ -258,13 +259,13 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
       {/* 5 windows */}
       <Section title="分析窗口" meta={`${ws.length} 个 · 最新在前`}>
         {ws.length === 0 ? (
-          <p className="text-[13px] text-ink/45">还没有分析窗口。</p>
+          <p className="text-[13px] text-ink-3">还没有分析窗口。</p>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-rule text-[12px] text-ink/45">
+                  <tr className="border-b border-rule text-[12px] text-ink-3">
                     <th className="py-2.5 pr-4 font-normal">时间</th>
                     <th className="py-2.5 pr-4 font-normal">判定</th>
                     <th className="py-2.5 pr-4 text-right font-normal">疲劳概率</th>
@@ -275,26 +276,26 @@ export default function SessionAnalysisPage({ params }: { params: { sessionId: s
                 </thead>
                 <tbody className="divide-y divide-rule">
                   {recent.slice(0, shown).map((w) => (
-                    <tr key={w.analysisId} className="transition-colors hover:bg-[#F5F3EE]">
-                      <td className="py-2.5 pr-4 tabular-nums text-ink/50">{clock(sec(w))}</td>
+                    <tr key={w.analysisId} className="transition-colors hover:bg-g-100">
+                      <td className="py-2.5 pr-4 tabular-nums text-ink-3">{clock(sec(w))}</td>
                       <td className="py-2.5 pr-4">
-                        <span className="inline-flex items-center gap-1.5 text-ink/80">
+                        <span className="inline-flex items-center gap-1.5 text-ink-2">
                           <span className={clsx('h-1.5 w-1.5 rounded-full', LABEL[w.label]?.tone ?? 'bg-ink/20')} />
                           {LABEL[w.label]?.text ?? w.label}
-                          {w.lowConfidence && <span className="text-[11px] text-ink/35">低置信</span>}
+                          {w.lowConfidence && <span className="text-[11px] text-ink-3">低置信</span>}
                         </span>
                       </td>
                       <td className="py-2.5 pr-4 text-right tabular-nums text-ink">{pct(w.fatigueProbability, 0)}</td>
                       <td className="py-2.5 pr-4 text-right tabular-nums text-ink">{pct(w.confidence, 0)}</td>
                       <td className="py-2.5 pr-4 text-right tabular-nums text-ink">{typeof w.sqi === 'number' ? Math.round(w.sqi) : '—'}</td>
-                      <td className="py-2.5 text-ink/45">{w.modelVersion}</td>
+                      <td className="py-2.5 text-ink-3">{w.modelVersion}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             {recent.length > PAGE && (
-              <div className="mt-4 flex gap-5 text-[13px] text-ink/55">
+              <div className="mt-4 flex gap-5 text-[13px] text-ink-3">
                 {shown < recent.length && (
                   <>
                     <button type="button" onClick={() => setShown((s) => s + PAGE)} className="transition-colors hover:text-ink">

@@ -150,7 +150,7 @@ export default function SessionLivePage({ params }: { params: { sessionId: strin
           ) : snapshotWave.rate ? (
             <LiveWaveform getWaveform={getSnapshot} height={380} />
           ) : (
-            <p className="py-10 text-center text-[13px] text-ink/45">这个会话没有保存原始肌电，无法显示波形。</p>
+            <p className="py-10 text-center text-[13px] text-ink-3">这个会话没有保存原始肌电，无法显示波形。</p>
           )
         ) : live ? (
           <LiveWaveform getWaveform={live.getWaveform} height={380} />

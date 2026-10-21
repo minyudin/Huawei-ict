@@ -11,6 +11,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ChannelFeatures, ChannelType, RiskLevel, SignalQuality } from '@/lib/types'
 import { BODY_OUTLINE } from '@/components/site/bodyBack'
 import { artwork } from '@/lib/assets'
+import { C } from './palette'
 
 export const VB = { x: 434, y: -70, w: 1300, h: 1450 }
 const SPINE_X = 1083.5
@@ -210,14 +211,14 @@ export default function OverviewFigure({
     >
       <defs>
         <linearGradient id={`scan${uid}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="0.85" stopColor="#FFFFFF" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0" stopColor={C.white} stopOpacity="0" />
+          <stop offset="0.85" stopColor={C.white} stopOpacity="0.55" />
+          <stop offset="1" stopColor={C.white} stopOpacity="0" />
         </linearGradient>
         <radialGradient id={`xray${uid}`}>
-          <stop offset="0" stopColor="#2F7F78" stopOpacity="0.55" />
-          <stop offset="0.7" stopColor="#2F7F78" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#2F7F78" stopOpacity="0" />
+          <stop offset="0" stopColor={C.teal700} stopOpacity="0.55" />
+          <stop offset="0.7" stopColor={C.teal700} stopOpacity="0.25" />
+          <stop offset="1" stopColor={C.teal700} stopOpacity="0" />
         </radialGradient>
         <pattern id={`fibre${uid}`} patternUnits="userSpaceOnUse" x={LENS.cx - LENS.r} y={LENS.cy - LENS.r} width={LENS.r * 2} height={LENS.r * 2}>
           <image href="/myoguard/muscle-fiber.webp" width={LENS.r * 2} height={LENS.r * 2} preserveAspectRatio="xMidYMid slice" />
@@ -229,7 +230,7 @@ export default function OverviewFigure({
 
       {/* ---------------- gauge */}
       <g className="ov-gauge">
-        <circle cx={G.cx} cy={G.cy} r={G.r} fill="none" stroke="#2F7F78" strokeOpacity={0.12} strokeWidth={1.5} />
+        <circle cx={G.cx} cy={G.cy} r={G.r} fill="none" stroke={C.teal700} strokeOpacity={0.12} strokeWidth={1.5} />
         {Array.from({ length: 101 }, (_, v) => {
           const a = angleOf(v)
           const major = v % 10 === 0
@@ -243,7 +244,7 @@ export default function OverviewFigure({
               y1={y0}
               x2={x1}
               y2={y1}
-              stroke={on ? (high && v >= 60 ? '#B8625C' : '#2F7F78') : '#2F7F78'}
+              stroke={on ? (high && v >= 60 ? C.risk : C.teal700) : C.teal700}
               strokeOpacity={on ? 1 : major ? 0.5 : 0.25}
               strokeWidth={major ? 2.5 : 1.5}
             />
@@ -257,16 +258,16 @@ export default function OverviewFigure({
             </text>
           )
         })}
-        <path d={arc(G.r - 56, G.a0, G.a1)} fill="none" stroke="#2F7F78" strokeOpacity={0.1} strokeWidth={6} strokeLinecap="round" />
+        <path d={arc(G.r - 56, G.a0, G.a1)} fill="none" stroke={C.teal700} strokeOpacity={0.1} strokeWidth={6} strokeLinecap="round" />
         {score !== null && (
           <>
-            <path d={arc(G.r + 10, G.a0, Math.max(G.a0 + 0.01, scoreA))} fill="none" stroke={high ? '#B8625C' : '#2F7F78'} strokeWidth={5} strokeLinecap="round" />
+            <path d={arc(G.r + 10, G.a0, Math.max(G.a0 + 0.01, scoreA))} fill="none" stroke={high ? C.risk : C.teal700} strokeWidth={5} strokeLinecap="round" />
             <g transform={`rotate(${scoreA + 90} ${G.cx} ${G.cy})`}>
-              <path d={`M${G.cx} ${G.cy - G.r - 18} l-9 -16 h18 z`} fill="#2F7F78" />
+              <path d={`M${G.cx} ${G.cy - G.r - 18} l-9 -16 h18 z`} fill={C.teal700} />
             </g>
           </>
         )}
-        {fatigue !== null && <path d={arc(G.r - 56, G.a0, Math.max(G.a0 + 0.01, fatA))} fill="none" stroke="#A6DB50" strokeWidth={6} strokeLinecap="round" />}
+        {fatigue !== null && <path d={arc(G.r - 56, G.a0, Math.max(G.a0 + 0.01, fatA))} fill="none" stroke={C.lime} strokeWidth={6} strokeLinecap="round" />}
       </g>
 
       {/* ---------------- body: painted plate, the lumbar tint cross-fades with the risk level; the spine shows through
@@ -313,15 +314,15 @@ export default function OverviewFigure({
           cy={PATCH_C.y}
           r={92}
           fill="none"
-          stroke="#2F7F78"
+          stroke={C.teal700}
           strokeWidth={2}
           strokeDasharray="2 10"
           className="animate-[spin_40s_linear_infinite]"
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
         />
-        <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke="#2F7F78" strokeOpacity={0.5} strokeWidth={1.5} />
+        <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke={C.teal700} strokeOpacity={0.5} strokeWidth={1.5} />
         {live && (
-          <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke="#2F7F78" strokeWidth={2}>
+          <circle cx={PATCH_C.x} cy={PATCH_C.y} r={74} fill="none" stroke={C.teal700} strokeWidth={2}>
             <animate attributeName="r" from={60} to={130} dur="2.4s" repeatCount="indefinite" />
             <animate attributeName="stroke-opacity" from={0.8} to={0} dur="2.4s" repeatCount="indefinite" />
           </circle>
@@ -333,7 +334,7 @@ export default function OverviewFigure({
           ))}
         </g>
         <rect x={SPINE_X - 11} y={EY[1] + 58} width={22} height={16} rx={2} fill={GOLD} stroke={GOLD_DEEP} strokeWidth={1} />
-        <path d={MESH} fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeOpacity={0.75} strokeLinecap="round" />
+        <path d={MESH} fill="none" stroke={C.white} strokeWidth={2.6} strokeOpacity={0.75} strokeLinecap="round" />
         <path d={MESH} fill="none" stroke={GOLD} strokeWidth={1.5} strokeLinecap="round" />
         {CHANNELS.map((ch, i) => {
           const [x, y] = electrodeOf(i)
@@ -346,8 +347,8 @@ export default function OverviewFigure({
                 cx={x}
                 cy={y}
                 r={hover === i ? 4 : 2.6}
-                fill={bad ? '#B8625C' : '#FFF6D8'}
-                stroke={hover === i ? '#2F7F78' : 'none'}
+                fill={bad ? C.risk : '#FFF6D8'}
+                stroke={hover === i ? C.teal700 : 'none'}
                 strokeWidth={2}
                 style={{ transition: 'r 200ms ease' }}
               />
@@ -382,11 +383,11 @@ export default function OverviewFigure({
               className="ov-line"
               points={`${edge},${ly} ${elbow},${ly} ${ex},${ey}`}
               fill="none"
-              stroke="#2F7F78"
+              stroke={C.teal700}
               strokeOpacity={on ? 1 : 0.55}
               strokeWidth={on ? 2.5 : 1.25}
             />
-            <circle cx={edge} cy={ly} r={4} fill="#2F7F78" />
+            <circle cx={edge} cy={ly} r={4} fill={C.teal700} />
             <rect x={bx - 12} y={ly - 40} width={LABEL_W + 24} height={84} fill="transparent" />
             <text x={bx} y={ly - 8} fontSize={30} fontWeight={500} fill="#1F2A28" fillOpacity={0.85}>
               {ch}
@@ -397,13 +398,13 @@ export default function OverviewFigure({
             <text x={bx} y={ly + 22} fontSize={21} fill="#1F2A28" fillOpacity={on ? 0.85 : 0} className="tabular-nums" style={{ transition: 'fill-opacity 200ms ease' }}>
               {sub}
             </text>
-            <rect x={bx} y={ly + 34} width={LABEL_W} height={4} fill="#2F7F78" fillOpacity={0.1} />
+            <rect x={bx} y={ly + 34} width={LABEL_W} height={4} fill={C.teal700} fillOpacity={0.1} />
             <rect
               x={bx}
               y={ly + 34}
               width={(LABEL_W * Math.max(0, Math.min(100, sqi ?? 0))) / 100}
               height={4}
-              fill={typeof sqi === 'number' && sqi < 40 ? '#B8625C' : '#2F7F78'}
+              fill={typeof sqi === 'number' && sqi < 40 ? C.risk : C.teal700}
               style={{ transition: 'width 700ms ease' }}
             />
           </g>
@@ -413,17 +414,17 @@ export default function OverviewFigure({
 
       {/* ---------------- atlas call-outs: the real electrode array and a magnified fibre field */}
       <g className="ov-specimen" pointerEvents="none">
-        <path d={`M${SPEC.x + SPEC.width * 0.62} ${SPEC.y + 8} L${SPEC.x + SPEC.width * 0.62} ${SPEC.y - 70} L${PATCH.x} ${PATCH_C.y}`} fill="none" stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
-        <circle cx={PATCH.x} cy={PATCH_C.y} r={5} fill="#2F7F78" />
+        <path d={`M${SPEC.x + SPEC.width * 0.62} ${SPEC.y + 8} L${SPEC.x + SPEC.width * 0.62} ${SPEC.y - 70} L${PATCH.x} ${PATCH_C.y}`} fill="none" stroke={C.teal700} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
+        <circle cx={PATCH.x} cy={PATCH_C.y} r={5} fill={C.teal700} />
         <image href="/myoguard/patch-array.webp" {...SPEC} preserveAspectRatio="xMidYMid meet" />
         <text x={SPEC.x} y={SPEC.y + SPEC.height + 44} fontSize={22} fill="#1F2A28" fillOpacity={0.55} stroke="#F4F2EB" strokeOpacity={0.9} strokeWidth={10} strokeLinejoin="round" paintOrder="stroke">
           12 通道柔性电极阵列
         </text>
 
-        <path d={`M${LENS.cx - LENS.r * 0.7} ${LENS.cy - LENS.r * 0.7} L${LENS.cx - LENS.r * 0.7} ${LENS.cy - LENS.r - 90} L${PATCH.x + PATCH.w + 18} ${PATCH.y - 30}`} fill="none" stroke={high ? '#B8625C' : '#2F7F78'} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
-        <circle cx={PATCH.x + PATCH.w + 18} cy={PATCH.y - 30} r={5} fill={high ? '#B8625C' : '#2F7F78'} />
-        <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r + 14} fill="#F4F2EB" stroke="#2F7F78" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="2 8" />
-        <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} fill={`url(#fibre${uid})`} stroke={high ? '#B8625C' : '#2F7F78'} strokeWidth={3} style={{ transition: 'stroke 600ms ease' }} />
+        <path d={`M${LENS.cx - LENS.r * 0.7} ${LENS.cy - LENS.r * 0.7} L${LENS.cx - LENS.r * 0.7} ${LENS.cy - LENS.r - 90} L${PATCH.x + PATCH.w + 18} ${PATCH.y - 30}`} fill="none" stroke={high ? C.risk : C.teal700} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="4 6" />
+        <circle cx={PATCH.x + PATCH.w + 18} cy={PATCH.y - 30} r={5} fill={high ? C.risk : C.teal700} />
+        <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r + 14} fill="#F4F2EB" stroke={C.teal700} strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="2 8" />
+        <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} fill={`url(#fibre${uid})`} stroke={high ? C.risk : C.teal700} strokeWidth={3} style={{ transition: 'stroke 600ms ease' }} />
         <text x={LENS.cx} y={LENS.cy + LENS.r + 58} fontSize={22} textAnchor="middle" fill="#1F2A28" fillOpacity={0.55}>
           竖脊肌纤维
         </text>
@@ -432,9 +433,9 @@ export default function OverviewFigure({
       {/* ---------------- cursor crosshair */}
       {cursor && (
         <g pointerEvents="none">
-          <line x1={BODY_IMG.x} x2={BODY_IMG.x + BODY_IMG.width} y1={cursor[1]} y2={cursor[1]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
-          <line y1={BODY_IMG.y} y2={BODY_IMG.y + BODY_IMG.height} x1={cursor[0]} x2={cursor[0]} stroke="#2F7F78" strokeOpacity={0.45} strokeWidth={1} />
-          <circle cx={cursor[0]} cy={cursor[1]} r={10} fill="none" stroke="#2F7F78" strokeWidth={2} />
+          <line x1={BODY_IMG.x} x2={BODY_IMG.x + BODY_IMG.width} y1={cursor[1]} y2={cursor[1]} stroke={C.teal700} strokeOpacity={0.45} strokeWidth={1} />
+          <line y1={BODY_IMG.y} y2={BODY_IMG.y + BODY_IMG.height} x1={cursor[0]} x2={cursor[0]} stroke={C.teal700} strokeOpacity={0.45} strokeWidth={1} />
+          <circle cx={cursor[0]} cy={cursor[1]} r={10} fill="none" stroke={C.teal700} strokeWidth={2} />
           <g transform={`translate(${Math.min(cursor[0] + 18, VB.x + VB.w - 390)} ${Math.max(cursor[1] - 18, VB.y + 30)})`}>
             <text x={4} y={0} fontSize={24} fill="#1F2A28" className="tabular-nums">
               {regionAt(cursor[1])}

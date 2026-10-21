@@ -10,6 +10,7 @@ import type { AuditLog, ServiceState, SystemHealth } from '@/lib/types'
 import { useAuth } from '@/context/AuthContext'
 import { shortId } from '@/components/workspace/context'
 import { EmptyState, ErrorState, LoadingState, PageHeading, Section } from '@/components/workspace/ui'
+import { C } from '@/components/workspace/palette'
 
 interface Node {
   id: string
@@ -69,12 +70,12 @@ function stateOf(v: unknown, failed: boolean): { label: string; dot: string; tex
   if (failed) return { label: '无法获取', dot: 'bg-err', text: 'text-err' }
   const s = String(v ?? 'UNKNOWN').toUpperCase() as ServiceState
   if (s === 'UP') return { label: '正常', dot: 'bg-teal', text: 'text-teal', live: true }
-  if (s === 'DEGRADED') return { label: '降级', dot: 'bg-[#2F7F78]', text: 'text-[#2F7F78]' }
+  if (s === 'DEGRADED') return { label: '降级', dot: 'bg-teal-700', text: 'text-teal-700' }
   if (s === 'DOWN') return { label: '停止', dot: 'bg-err', text: 'text-err' }
-  return { label: '未知', dot: 'bg-ink/30', text: 'text-ink/45' }
+  return { label: '未知', dot: 'bg-ink/30', text: 'text-ink-3' }
 }
 
-const STROKE: Record<string, string> = { 'bg-teal': '#50B9AF', 'bg-[#2F7F78]': '#2F7F78', 'bg-[#B8625C]': '#B8625C', 'bg-ink/30': '#BDB9AF' }
+const STROKE: Record<string, string> = { 'bg-teal': C.teal, 'bg-teal-700': C.teal700, 'bg-risk': C.risk, 'bg-ink/30': '#BDB9AF' }
 
 function center(n: Node) {
   return { x: n.x + n.w / 2, y: n.y + n.h / 2 }
@@ -95,14 +96,14 @@ function Architecture({ health, failed }: { health?: SystemHealth | null; failed
       <svg viewBox="0 0 1090 560" className="min-w-[760px]" role="img" aria-label="部署架构">
         <defs>
           <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10z" fill="#141414" fillOpacity="0.35" />
+            <path d="M0 0 L10 5 L0 10z" fill={C.ink} fillOpacity="0.35" />
           </marker>
         </defs>
-        <rect x="205" y="125" width="660" height="325" rx="14" fill="none" stroke="#141414" strokeOpacity="0.14" strokeDasharray="4 4" />
-        <text x="221" y="145" fontSize="11" fill="#141414" fillOpacity="0.45">华为云 ECS · Ubuntu · /opt/myoguard</text>
-        <rect x="885" y="160" width="200" height="285" rx="14" fill="none" stroke="#141414" strokeOpacity="0.14" strokeDasharray="4 4" />
-        <text x="901" y="180" fontSize="11" fill="#141414" fillOpacity="0.45">AI 平台</text>
-        <text x="340" y="555" fontSize="11" fill="#141414" fillOpacity="0.45">托管数据服务</text>
+        <rect x="205" y="125" width="660" height="325" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
+        <text x="221" y="145" fontSize="11" fill={C.ink} fillOpacity="0.45">华为云 ECS · Ubuntu · /opt/myoguard</text>
+        <rect x="885" y="160" width="200" height="285" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
+        <text x="901" y="180" fontSize="11" fill={C.ink} fillOpacity="0.45">AI 平台</text>
+        <text x="340" y="555" fontSize="11" fill={C.ink} fillOpacity="0.45">托管数据服务</text>
 
         {EDGES.map(([a, b, label], i) => {
           const A = byId[a]
@@ -113,9 +114,9 @@ function Architecture({ health, failed }: { health?: SystemHealth | null; failed
           const d = Math.abs(p.y - q.y) < 4 || Math.abs(p.x - q.x) < 4 ? `M${p.x},${p.y} L${q.x},${q.y}` : `M${p.x},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}`
           return (
             <g key={i}>
-              <path d={d} fill="none" stroke="#141414" strokeOpacity="0.22" strokeWidth="1.2" markerEnd="url(#arch-arrow)" />
+              <path d={d} fill="none" stroke={C.ink} strokeOpacity="0.22" strokeWidth="1.2" markerEnd="url(#arch-arrow)" />
               {label && (
-                <text x={mx} y={(p.y + q.y) / 2 - 6} fontSize="10" textAnchor="middle" fill="#141414" fillOpacity="0.4">
+                <text x={mx} y={(p.y + q.y) / 2 - 6} fontSize="10" textAnchor="middle" fill={C.ink} fillOpacity="0.4">
                   {label}
                 </text>
               )}
@@ -127,11 +128,11 @@ function Architecture({ health, failed }: { health?: SystemHealth | null; failed
           const st = n.health ? stateOf(health?.[n.health], failed) : null
           return (
             <g key={n.id}>
-              <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" fill="#FFFFFF" stroke={st ? STROKE[st.dot] : '#E2DED4'} strokeOpacity={st ? 0.8 : 1} />
-              <text x={n.x + 14} y={n.y + n.h / 2 - 3} fontSize="13" fill="#141414">
+              <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" fill={C.white} stroke={st ? STROKE[st.dot] : '#E2DED4'} strokeOpacity={st ? 0.8 : 1} />
+              <text x={n.x + 14} y={n.y + n.h / 2 - 3} fontSize="13" fill={C.ink}>
                 {n.title}
               </text>
-              <text x={n.x + 14} y={n.y + n.h / 2 + 15} fontSize="11" fill="#141414" fillOpacity="0.45">
+              <text x={n.x + 14} y={n.y + n.h / 2 + 15} fontSize="11" fill={C.ink} fillOpacity="0.45">
                 {n.sub}
               </text>
               {st && <circle cx={n.x + n.w - 12} cy={n.y + 12} r="3.5" fill={STROKE[st.dot]} className={st.live ? 'animate-pulse-dot' : undefined} />}
@@ -160,11 +161,11 @@ function AuditSection() {
     <Section title="访问审计" meta="通过角色查看他人数据、切换模型的记录 · 最近 30 条">
       {logs.error && !logs.data && <ErrorState message={logs.error.message} onRetry={logs.reload} />}
       {logs.loading && !logs.data && <LoadingState />}
-      {logs.data !== undefined && items.length === 0 && <p className="border-y border-rule px-3 py-4 text-[13px] text-ink/45">还没有记录。</p>}
+      {logs.data !== undefined && items.length === 0 && <p className="border-y border-rule px-3 py-4 text-[13px] text-ink-3">还没有记录。</p>}
       {items.length > 0 && (
         <table className="w-full text-left text-[13px]">
           <thead>
-            <tr className="border-b border-rule text-[12px] text-ink/45">
+            <tr className="border-b border-rule text-[12px] text-ink-3">
               <th className="px-3 py-2 font-normal">时间</th>
               <th className="py-2 font-normal">操作人</th>
               <th className="py-2 font-normal">操作</th>
@@ -173,13 +174,13 @@ function AuditSection() {
           </thead>
           <tbody className="divide-y divide-rule">
             {items.map((a) => (
-              <tr key={a.auditId} className="transition-colors hover:bg-[#F5F3EE]">
-                <td className="px-3 py-2.5 tabular-nums text-ink/55">{when(a.createdAt)}</td>
-                <td className="py-2.5 text-ink/85">
-                  {a.actorName ?? '—'} <span className="text-[12px] text-ink/40">{ROLE_TEXT[a.actorRole ?? ''] ?? a.actorRole}</span>
+              <tr key={a.auditId} className="transition-colors hover:bg-g-100">
+                <td className="px-3 py-2.5 tabular-nums text-ink-3">{when(a.createdAt)}</td>
+                <td className="py-2.5 text-ink-2">
+                  {a.actorName ?? '—'} <span className="text-[12px] text-ink-3">{ROLE_TEXT[a.actorRole ?? ''] ?? a.actorRole}</span>
                 </td>
-                <td className="py-2.5 text-ink/75">{ACTION_LABEL[a.action] ?? a.action}</td>
-                <td className="py-2.5 tabular-nums text-ink/60">
+                <td className="py-2.5 text-ink-2">{ACTION_LABEL[a.action] ?? a.action}</td>
+                <td className="py-2.5 tabular-nums text-ink-3">
                   {TARGET_LABEL[a.targetType ?? ''] ?? a.targetType} {shortId(a.targetId)}
                 </td>
               </tr>
@@ -225,16 +226,16 @@ function CloudConsole() {
         {failed && <ErrorState message={health.error!.message} onRetry={health.reload} />}
         {health.loading && !h && <LoadingState />}
         {h && (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y divide-rule">
             {Object.entries(h).map(([k, v]) => {
               const st = stateOf(v, false)
               return (
-                <li key={k} className="flex items-center justify-between gap-6 px-3 py-3 text-[14px] transition-colors hover:bg-[#F5F3EE]">
-                  <span className="text-ink/80">{SERVICE_LABEL[k] ?? k}</span>
+                <li key={k} className="flex items-center justify-between gap-6 px-3 py-3 text-[14px] transition-colors hover:bg-g-100">
+                  <span className="text-ink-2">{SERVICE_LABEL[k] ?? k}</span>
                   <span className={clsx('inline-flex items-center gap-1.5 text-[13px]', st.text)}>
                     <span className={clsx('h-1.5 w-1.5 rounded-full', st.dot, st.live && 'animate-pulse-dot')} />
                     {st.label}
-                    <span className="ml-1 text-[12px] tabular-nums text-ink/35">{infoText(v)}</span>
+                    <span className="ml-1 text-[12px] tabular-nums text-ink-3">{infoText(v)}</span>
                   </span>
                 </li>
               )
@@ -249,16 +250,16 @@ function CloudConsole() {
         {info.error && !info.data && <ErrorState message={info.error.message} onRetry={info.reload} />}
         {info.loading && !info.data && <LoadingState />}
         {info.data && (
-          <dl className="divide-y divide-rule border-y border-rule">
+          <dl className="divide-y divide-rule">
             {Object.entries(info.data).map(([k, v]) => (
               <div key={k} className="grid grid-cols-[180px_1fr] gap-6 px-3 py-3 text-[13px]">
-                <dt className="text-ink/50">{k}</dt>
-                <dd className="break-all tabular-nums text-ink/85">{infoText(v)}</dd>
+                <dt className="text-ink-3">{k}</dt>
+                <dd className="break-all tabular-nums text-ink-2">{infoText(v)}</dd>
               </div>
             ))}
           </dl>
         )}
-        <p className="mt-5 text-[12px] leading-relaxed text-ink/45">
+        <p className="mt-5 text-[12px] leading-relaxed text-ink-3">
           Nginx 路由：/ → Next.js · /api/* → Spring Boot · /ws/* → Spring Boot WebSocket。内网：backend-ai 127.0.0.1:8000 · knowledge-service 127.0.0.1:8001，不暴露公网。
         </p>
       </Section>
