@@ -52,8 +52,8 @@
 | 项 | 内容 |
 |---|---|
 | 环节 | AI 能力 |
-| 使用产品 | ModelArts Studio（MaaS），模型 `openPangu-2.0-Pro`，OpenAI 兼容接口 `https://api.modelarts-maas.com/v1` |
-| 结果 | knowledge-service 调用成功，AI 报告与问答返回 `generatedBy: HUAWEI_LLM`；报告约 43 秒，问答约 36 秒（见 ROADMAP 1.1） |
+| 使用产品 | ModelArts Studio（MaaS），模型 `openPangu-2.0-Pro`（早期）→ `openpangu-2.0-flash`（2026-10-22 起），OpenAI 兼容接口 `https://api.modelarts-maas.com/v1` |
+| 结果 | knowledge-service 调用成功，AI 报告与问答返回 `generatedBy: HUAWEI_LLM`；Pro 时报告约 43 秒、问答约 36 秒；Flash 时问答约 35 秒（含健康智能体工具查询，见 ROADMAP 1.1） |
 | 截图 | 待补：MaaS 控制台调用记录（打码 Key） |
 
 ### 3.2 候选任务（建议在 CodeArts 中完成并记录）

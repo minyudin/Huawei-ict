@@ -46,3 +46,10 @@ frontend/public/site/icons/*
 
 # ESP32 firmware secrets
 firmware/**/config.h
+
+# OBS storage: local buffer for live sessions and for uploads that have not reached the bucket yet
+data/obs-staging/
+
+# ECS deployment: filled-in settings and TLS private keys must never be committed
+.env.prod
+deploy/docker/certs/

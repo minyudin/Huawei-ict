@@ -366,6 +366,10 @@ export const api = {
   audit: {
     list: (q: { page?: number; pageSize?: number } = {}) => get<T.Page<T.AuditLog>>('/audit-logs', q)
   },
+  coach: {
+    /** MetaStudio demonstration videos per intervention type (signed OBS URLs); empty when none is configured */
+    videos: () => get<T.CoachVideo[]>('/coach/videos')
+  },
   dashboard: {
     summary: () => get<T.DashboardSummary>('/dashboard/summary')
   }

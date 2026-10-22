@@ -67,9 +67,10 @@ public class SeedDataInitializer implements ApplicationRunner {
     }
 
     private void seed() {
-        ensureUser("admin", "admin123", "系统管理员", Role.ADMIN);
-        ensureUser("researcher", "research123", "科研人员", Role.RESEARCHER);
-        UserEntity demo = ensureUser("demo", "demo123", "演示用户", Role.USER);
+        MyoGuardProperties.Seed s = props.getSeed();
+        ensureUser("admin", s.getAdminPassword(), "系统管理员", Role.ADMIN);
+        ensureUser("researcher", s.getResearcherPassword(), "科研人员", Role.RESEARCHER);
+        UserEntity demo = ensureUser("demo", s.getDemoPassword(), "演示用户", Role.USER);
         if (healthProfileRepository.getById(demo.getId()) == null) {
             HealthProfileEntity h = new HealthProfileEntity();
             h.setUserId(demo.getId());
@@ -120,6 +121,10 @@ public class SeedDataInitializer implements ApplicationRunner {
         }
         userRepository.save(u);
         log.info("Seeded user {} ({})", username, role);
+        if (role != Role.USER && (password.equals("admin123") || password.equals("research123"))) {
+            log.warn("Seeded {} account '{}' uses the built-in default password; set MYOGUARD_SEED_{}_PASSWORD before exposing the "
+                    + "service to the internet", role, username, role.name());
+        }
         return u;
     }
 }

@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import clsx from 'clsx'
 import { api, asList, errMsg } from '@/lib/api'
-import type { Intervention, RiskEvent } from '@/lib/types'
+import type { CoachVideo, Intervention, RiskEvent } from '@/lib/types'
 import type { LiveAlert } from '@/hooks/useSessionSocket'
 import { useApi } from '@/hooks/useApi'
 import { timeOf } from './context'
@@ -26,6 +26,10 @@ const IV_STATUS: Record<string, string> = {
 export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: string; liveAlerts: LiveAlert[] }) {
   const events = useApi(() => api.sessions.riskEvents(sessionId), [sessionId], { interval: 20000, keepPrevious: true })
   const ivs = useApi(() => api.sessions.interventions(sessionId), [sessionId], { interval: 20000, keepPrevious: true })
+  // MetaStudio demonstration videos, one per intervention type (signed OBS URLs, refreshed well within their lifetime)
+  const coach = useApi(() => api.coach.videos(), [], { interval: 30 * 60_000, keepPrevious: true })
+  const videoOf = new Map(asList<CoachVideo>(coach.data).map((v) => [v.type, v.url]))
+  const [playing, setPlaying] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
 
@@ -91,6 +95,8 @@ export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: st
           const status = String(r.iv.status)
           const canStart = status === 'SUGGESTED' || status === 'PENDING'
           const canComplete = status === 'IN_PROGRESS' || status === 'STARTED'
+          const video = videoOf.get(String(r.iv.type ?? '').toUpperCase())
+          const showVideo = !!video && playing === r.iv.interventionId
           return (
             <li key={r.key} className="flex items-start gap-4 py-3.5">
               <span className="w-11 shrink-0 pt-px text-[12px] tabular-nums text-ink-3">{timeOf(r.t)}</span>
@@ -101,7 +107,22 @@ export default function SessionEvents({ sessionId, liveAlerts }: { sessionId: st
                   <span className="ml-2 text-[12px] text-ink-3">干预 · {IV_STATUS[status] ?? status}</span>
                 </p>
                 <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{r.iv.content}</p>
+                {showVideo && (
+                  <div className="mt-3">
+                    <video src={video} controls autoPlay playsInline className="w-full max-w-[420px] rounded-lg bg-ink/5" />
+                    <p className="mt-1.5 text-[12px] text-ink-3">数字人动作示范 · 华为云 MetaStudio</p>
+                  </div>
+                )}
               </div>
+              {video && (
+                <button
+                  type="button"
+                  onClick={() => setPlaying(showVideo ? null : r.iv.interventionId)}
+                  className="shrink-0 rounded-full px-2 py-1 text-[12px] text-teal transition-colors hover:text-teal-700"
+                >
+                  {showVideo ? '收起示范' : '看示范'}
+                </button>
+              )}
               {(canStart || canComplete) && (
                 <button
                   type="button"

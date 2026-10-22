@@ -18,11 +18,13 @@ interface Msg {
   role: 'user' | 'assistant'
   text: string
   sources?: number
+  /** titles of the health-agent tools the answer is based on */
+  tools?: string[]
   animate?: boolean
 }
 
 const SESSION_QUICK = ['这次会话的风险为什么升高？', '我现在应该做什么？', '左右两侧有差异吗？']
-const GENERAL_QUICK = ['久坐多久需要起身活动？', '多峰弱肌电是什么意思？', '怎样贴好 12 通道贴片？']
+const GENERAL_QUICK = ['为什么今天风险比昨天高？', '我这周的状态怎么样？', '给我一个今天的活动计划']
 
 export default function AssistantColumn({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname() || ''
@@ -50,7 +52,9 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
     try {
       const r = await api.knowledge.chat({ conversationId: conv.current, question: text, sessionId, includeSessionContext: !!sessionId })
       conv.current = r.conversationId
-      setMsgs((x) => [...x, { role: 'assistant', text: r.answer, sources: r.sources?.length, animate: true }])
+      const tools = (r.toolCalls ?? []).map((t) => t.title)
+      const docs = (r.sources ?? []).filter((s) => s.type !== 'tool' && !s.documentId?.startsWith('tool:')).length
+      setMsgs((x) => [...x, { role: 'assistant', text: r.answer, sources: docs, tools, animate: true }])
     } catch (e) {
       setErr(errMsg(e))
     } finally {
@@ -126,7 +130,15 @@ export default function AssistantColumn({ open, onClose }: { open: boolean; onCl
                     animate={msg.animate}
                     onTick={() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight })}
                     className="whitespace-pre-wrap text-[14px] leading-relaxed text-ink-2"
-                    after={!!msg.sources && <p className="mt-1.5 text-[12px] text-ink-3">参考 {msg.sources} 条资料</p>}
+                    after={
+                      (!!msg.sources || !!msg.tools?.length) && (
+                        <p className="mt-1.5 text-[12px] text-ink-3">
+                          {[msg.tools?.length ? `依据：${msg.tools.join('、')}` : null, msg.sources ? `参考 ${msg.sources} 条资料` : null]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      )
+                    }
                   />
                 </div>
               )

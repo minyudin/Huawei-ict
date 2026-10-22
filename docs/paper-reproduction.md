@@ -3,6 +3,8 @@
 > 论文：Zhang M. et al., *Flexible electromyography sensor with in situ gelation hydrogel for early diagnosis of lumbar spine diseases*, InfoMat 2025, 7(12):e70066（正文 4.7 节，补充材料 Fig.S20–S22，Table S1/S2）。
 > 代码：`backend-ai/app/models/paper_multiview.py`（网络）、`app/features/extract.py`（三视图伪图像）、`app/preprocess/filters.py`（预处理）、`app/training/trainer.py`（SMOTE、五折交叉验证、消融实验）、`scripts/train_all.py`。
 > 框架：MindSpore 2.10（CPU）。
+>
+> **范围声明（2026-10）**：团队没有真实受试者数据，本文所有训练和评估都用仿真数据 `sim-sitting-v1`，**不再训练模型**。这里的"复现"指网络结构、预处理和评估流程与论文逐项对应、能训练也能推理，**不是**复现了论文的准确率。文中指标一律视为「仿真数据 · 非论文复现精度」，不能和论文的 95% / 81.67% 比较。
 
 ## 1. 与论文逐项对应
 
@@ -29,7 +31,7 @@
 
 上表描述的是系统默认模式（STANDARD），它在几处比论文更严格，或者更适合双侧实时监测。为了得到能和论文 Table S1 / S2 **同口径比较**的结果，另外提供**论文严格模式**（PAPER_STRICT），按论文原文的协议逐项对齐：
 
-| 环节 | 默认模式 STANDARD（生产模型 `paper-multiview-v1`） | 论文严格模式 PAPER_STRICT（`paper-multiview-strict-v1`） | 论文原文 |
+| 环节 | 默认模式 STANDARD（`paper-multiview-v1`，对照模型，未上线） | 论文严格模式 PAPER_STRICT（`paper-multiview-strict-v1`） | 论文原文 |
 |---|---|---|---|
 | 采样率 / 带通 | 1 kHz，200–450 Hz | **2 kHz，200–500 Hz** | 200–500 Hz（Sessantaquattro+） |
 | 频域视图 | 0.5–20 Hz 低频行 + 20–450 Hz 频谱 | **只用 200–500 Hz 频谱（100 个箱）** | 200–500 Hz 滤波后提取特征 |
@@ -39,7 +41,7 @@
 | 交叉验证 | 按受试者分组的分层五折 | **普通分层五折**（按窗口划分） | 分层 K 折 |
 | SMOTE | 输入伪图像，只在训练折上做 | **两阶段**：① 端到端训练多视图主干（不过采样）；② 提取融合特征（式 S1），对融合特征做 SMOTE；③ 在平衡后的特征上训练全连接分类器 | "SMOTE balances these comprehensive features … a fully connected layer performs classification" |
 | 损失 / 优化 | Lc1 + Lc2，Adam + 余弦学习率 | 第 ① 阶段相同；第 ③ 阶段只训练分类器 | Adam + 学习率调度 |
-| 用途 | 线上实时推理（生产模型） | 与论文对比的离线评估；也可以设为生产模型（实时流会重采样到 2 kHz，但 1 kHz 设备的数据里本来就没有 450–500 Hz 成分） | — |
+| 用途 | 对照评估（未上线，线上生产模型是随机森林 `rf-baseline-v1`） | 与论文对比的离线评估；也可以设为生产模型（实时流会重采样到 2 kHz，但 1 kHz 设备的数据里本来就没有 450–500 Hz 成分） | — |
 
 ```powershell
 .venv\Scripts\python.exe scripts\train_all.py --mode paper-strict            # 自动构建 sim-sitting-strict-v1，训练、评估并做 8 组消融
@@ -47,6 +49,8 @@
 ```
 
 严格模式的样本数是默认模式的 2 倍（左右通道拆开），而且多了第二阶段训练。CPU 上完整跑完（五折 + 最终训练 + 8 组消融）预计 2–3 小时。
+
+**不运行**：2026-10 决定不再训练模型（没有真实数据，仿真数据上跑严格模式得不到有意义的对比）。严格模式的代码保留，但没有运行过，模型注册表里也没有 `paper-multiview-strict-v1`。以后拿到真实数据，再用上面第二条命令构建数据集并运行。
 
 在严格模式下，以下几处仍然无法和论文完全一致，原因是论文没有给出细节：伪图像具体包含哪些特征、标签怎么定、Lc2 的具体接法、分类头里 "2-way FC 10" 的含义、"pitches" 的切分长度。这些都沿用默认模式的做法，并在第 2 节说明。
 

@@ -99,14 +99,22 @@ myoguard:
     mae-minutes: ${MYOGUARD_FORECAST_MAE_MINUTES:}
     max-mae-minutes: ${MYOGUARD_FORECAST_MAX_MAE_MINUTES:5}
     model-name: ${MYOGUARD_FORECAST_MODEL_NAME:Pangu-Predict-Reg-TS}
+  agent:                       # health agent tools (in-app assistant + AgentArts), see docs/MyoGuard_华为云控制台操作手册.md
+    enabled: ${MYOGUARD_AGENT_ENABLED:true}
+    tools-token: ${MYOGUARD_AGENT_TOOLS_TOKEN:}
+  coach:                       # MetaStudio demonstration videos: TYPE=obs:key or TYPE=https://..., comma separated
+    videos: ${MYOGUARD_COACH_VIDEOS:}
+    url-ttl-seconds: ${MYOGUARD_COACH_URL_TTL_SECONDS:3600}
   storage:
-    type: LOCAL_FILE           # LOCAL_FILE | OBS
+    type: ${MYOGUARD_STORAGE_TYPE:LOCAL_FILE}   # LOCAL_FILE | OBS, see docs/MyoGuard_OBS接入说明.md
     root: ../data/sessions
     obs:
-      endpoint: ""
-      bucket: ""
-      access-key: ""
-      secret-key: ""
+      endpoint: ${OBS_ENDPOINT:}
+      bucket: ${OBS_BUCKET:}
+      access-key: ${OBS_ACCESS_KEY:}
+      secret-key: ${OBS_SECRET_KEY:}
+      staging-root: ${OBS_STAGING_ROOT:../data/obs-staging}
+      cache-mb: ${OBS_CACHE_MB:64}
   realtime:
     window-seconds: 2.0
     step-seconds: 1.0
@@ -130,6 +138,10 @@ myoguard:
   seed:
     enabled: true
     demo-device-secret: demo-device-secret
+    # initial passwords of the seed accounts (only applied when an account is first created)
+    admin-password: ${MYOGUARD_SEED_ADMIN_PASSWORD:admin123}
+    researcher-password: ${MYOGUARD_SEED_RESEARCHER_PASSWORD:research123}
+    demo-password: ${MYOGUARD_SEED_DEMO_PASSWORD:demo123}
 
 logging:
   level:

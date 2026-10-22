@@ -21,6 +21,9 @@ Transports
   --transport http  : heartbeat + chunk upload straight to the Java gateway (default)
   --transport iotda : MQTT(S) property reports to IoTDA ($oc/devices/{device_id}/sys/properties/report); the IoTDA
                       rule engine pushes them to POST /api/v1/integration/iotda/forward. See docs/MyoGuard_IoTDA接入说明.md
+                      The virtual patch also accepts platform commands (service "control", sent from the IoTDA console
+                      → 设备 → 命令): SET_STREAMING {"enabled": true|false}, SET_TIME_SCALE {"timeScale": 1..1000},
+                      REPORT_STATUS {} — and answers on $oc/devices/{device_id}/sys/commands/response/request_id=...
 """
 from __future__ import annotations
 
@@ -75,12 +78,49 @@ def iotda_credentials(device_id: str, secret: str, now: float | None = None) -> 
     return f"{device_id}_0_0_{ts}", device_id, pwd
 
 
-def iotda_connect(a):
+def iotda_handle_command(c, device_id: str, topic: str, payload: bytes, ctrl: dict) -> None:
+    """Platform command (IoTDA API: 平台命令下发). Updates ctrl and answers with result_code 0 / 1."""
+    request_id = topic.rsplit("request_id=", 1)[-1] if "request_id=" in topic else ""
+    try:
+        cmd = json.loads(payload.decode("utf-8") or "{}")
+    except ValueError:
+        cmd = {}
+    name = str(cmd.get("command_name", "")).upper()
+    paras = cmd.get("paras") or {}
+    code, result = 0, "ok"
+    if name == "SET_STREAMING":
+        ctrl["streaming"] = bool(paras.get("enabled", True))
+        result = "streaming" if ctrl["streaming"] else "paused"
+    elif name == "SET_TIME_SCALE":
+        try:
+            ts = float(paras.get("timeScale"))
+        except (TypeError, ValueError):
+            ts = 0.0
+        if 0 < ts <= 1000:
+            ctrl["time_scale"] = ts
+            result = f"timeScale={ts:g}"
+        else:
+            code, result = 1, "timeScale must be within (0, 1000]"
+    elif name == "REPORT_STATUS":
+        ctrl["report_now"] = True
+    else:
+        code, result = 1, f"unknown command {name or '(none)'}"
+    print(f"IoTDA command {name or '?'} {paras} -> {result}")
+    if request_id:
+        c.publish(f"$oc/devices/{device_id}/sys/commands/response/request_id={request_id}",
+                  json.dumps({"result_code": code, "response_name": name or "COMMAND_RESPONSE", "paras": {"result": result}},
+                             separators=(",", ":")), qos=0)
+
+
+def iotda_connect(a, ctrl: dict):
     import paho.mqtt.client as mqtt  # only needed for --transport iotda
 
     client_id, user, pwd = iotda_credentials(a.iotda_device_id, a.iotda_secret)
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
     c.username_pw_set(user, pwd)
+    # commands carry a request_id the device cannot know in advance: subscribe with a wildcard
+    c.on_connect = lambda cl, _u, _f, rc, _p=None: cl.subscribe(f"$oc/devices/{a.iotda_device_id}/sys/commands/#", qos=0)
+    c.on_message = lambda cl, _u, msg: iotda_handle_command(cl, a.iotda_device_id, msg.topic, msg.payload, ctrl)
     if a.iotda_port != 1883:
         ctx = ssl.create_default_context(cafile=a.iotda_ca) if a.iotda_ca else ssl.create_default_context()
         c.tls_set_context(ctx)
@@ -158,7 +198,8 @@ def main() -> None:
     else:
         st = new_stream(a.seed, a.profile, a.fs, a.start_second)
     seq, t_start, last_hb = 0, time.time(), 0.0
-    mq = iotda_connect(a) if a.transport == "iotda" else None
+    ctrl = {"streaming": True, "time_scale": a.time_scale, "report_now": False}  # changed by IoTDA platform commands
+    mq = iotda_connect(a, ctrl) if a.transport == "iotda" else None
     if mq:
         print(f"IoTDA device {a.iotda_device_id} connected to {a.iotda_host}:{a.iotda_port}, reporting {len(channels)} ch")
     elif a.follow:
@@ -168,9 +209,13 @@ def main() -> None:
     try:
         while True:
             t_chunk = time.time()
-            if mq and t_chunk - last_hb > 5:
-                iotda_report(mq, a.iotda_device_id, "status", {"battery": 90, "signal": -50, "firmwareVersion": "sim-1.2"})
-                last_hb = t_chunk
+            if mq and (t_chunk - last_hb > 5 or ctrl["report_now"]):
+                iotda_report(mq, a.iotda_device_id, "status", {"battery": 90, "signal": -50, "firmwareVersion": "sim-1.2",
+                                                               "streaming": ctrl["streaming"], "timeScale": ctrl["time_scale"]})
+                last_hb, ctrl["report_now"] = t_chunk, False
+            if mq and not ctrl["streaming"]:
+                time.sleep(0.5)  # paused by SET_STREAMING; keep reporting status
+                continue
             elif not mq and t_chunk - last_hb > (2 if a.follow and not a.session else 5):
                 hb = api(client, "POST", f"{a.base}/devices/{a.device}/heartbeat", headers=dh,
                          json={"timestamp": int(t_chunk * 1000), "battery": 90, "signal": -50, "firmwareVersion": "sim-1.2"})
@@ -187,7 +232,7 @@ def main() -> None:
                 ch = {c: v[pos:pos + n] for c, v in recorded.items()}
                 pos += n
             else:
-                ch, _ = generate(st, n, a.time_scale, channels)
+                ch, _ = generate(st, n, ctrl["time_scale"], channels)
             if mq:
                 iotda_report(mq, a.iotda_device_id, "emg", {
                     "sequence": seq, "samplingRate": a.fs, "timestamp": int(t_chunk * 1000),

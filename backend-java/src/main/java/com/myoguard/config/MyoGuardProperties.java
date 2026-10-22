@@ -23,6 +23,30 @@ public class MyoGuardProperties {
     private Seed seed = new Seed();
     private Iotda iotda = new Iotda();
     private Forecast forecast = new Forecast();
+    private Agent agent = new Agent();
+    private Coach coach = new Coach();
+
+    /** Health agent: read-only tools used by the in-app assistant and by an AgentArts agent (docs/MyoGuard_华为云控制台操作手册.md). */
+    @Data
+    public static class Agent {
+        /** The in-app assistant picks tools by the question and answers from their results. */
+        private boolean enabled = true;
+        /** Shared secret an AgentArts tool sends in X-Agent-Token to call /api/v1/agent-tools/**; blank disables that API. */
+        private String toolsToken = "";
+    }
+
+    /** Demonstration videos of intervention actions, made with MetaStudio. */
+    @Data
+    public static class Coach {
+        /**
+         * Intervention type → video, as "TYPE=value,TYPE=value" (e.g. STAND_AND_STRETCH=obs:coach/stand_and_stretch.mp4).
+         * A value starting with "obs:" is an object key in the OBS bucket (a temporary signed URL is handed out);
+         * anything else is used as the URL itself.
+         */
+        private String videos = "";
+        /** Lifetime of the signed URL of an OBS video. */
+        private int urlTtlSeconds = 3600;
+    }
 
     @Data
     public static class Cors {
@@ -72,10 +96,15 @@ public class MyoGuardProperties {
 
     @Data
     public static class Obs {
+        /** e.g. https://obs.cn-north-4.myhuaweicloud.com (the scheme is optional, https is assumed). */
         private String endpoint = "";
         private String bucket = "";
         private String accessKey = "";
         private String secretKey = "";
+        /** Local directory where live sessions are buffered before upload (and kept if an upload fails). */
+        private String stagingRoot = "../data/obs-staging";
+        /** Memory for cached 256 KiB blocks of finished sessions (replay / export / spectrogram reads). */
+        private int cacheMb = 64;
     }
 
     @Data
@@ -115,6 +144,10 @@ public class MyoGuardProperties {
     public static class Seed {
         private boolean enabled = true;
         private String demoDeviceSecret = "demo-device-secret";
+        /** Passwords the seed accounts get when they are first created. Existing accounts are never changed. */
+        private String adminPassword = "admin123";
+        private String researcherPassword = "research123";
+        private String demoPassword = "demo123";
     }
 
     /** Huawei Cloud IoTDA: rule-engine HTTP push target (docs/MyoGuard_IoTDA接入说明.md). */

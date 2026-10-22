@@ -1,7 +1,11 @@
 # MyoGuard IoTDA 接入说明（虚拟贴片）
 
-> 状态：**代码完成，本地链路已测；未在华为云 IoTDA 上联调。**
-> 本地测试用 Mosquitto 加 `simulator/iotda_local_bridge.py` 代替 IoTDA 平台。代替的只是转发格式，MQTT 鉴权和规则引擎都没有经过真实平台。
+> 状态：**已接入**（2026-10-23 在华为云 IoTDA 实测，标准版免费单元，北京四）。
+> 实测：虚拟贴片以 MQTTS 连 `87a3fb78ad.st1.iotda-device.cn-north-4.myhuaweicloud.com:8883`，60 秒上报 239 块；规则引擎从 `124.70.4.247` 推送到 ECS 网关 247 次，全部 HTTP 200；会话收到 58 500 个采样点、出风险分；结束后 0.27 秒上传到 OBS。平台命令（`control` 服务）尚未在控制台下发测试。
+> 注意：
+> - 注册设备时填的「设备标识码」是 `huawei-dmy`，所以 MyoGuard 里另建了编号为 `huawei-dmy` 的设备并绑定到 demo。**两边的编号必须一致**。
+> - 免费单元每天最多 1 万条消息，贴片每秒 4 条，单次演示请控制在 30 分钟以内。
+> - 早期本地测试用 Mosquitto 加 `simulator/iotda_local_bridge.py` 代替 IoTDA 平台。
 > 对应计划：《MyoGuard_华为云接入与新增开发计划》2.1。
 
 ## 1. 链路
@@ -61,7 +65,18 @@ simulator.py --transport iotda          （虚拟贴片，MQTT(S) 一机一密�
 | | `samplingRate` | int | Hz，必须和会话一致，否则返回 `SAMPLING_RATE_INVALID` |
 | | `timestamp` | long | 设备时间，毫秒 |
 | | `channels` | object | `{"CH1":[mV…], …, "CH12":[…]}`，每块 250 ms |
-| `status` | `battery`、`signal`、`firmwareVersion` | int / int / string | 每 5 秒一次 |
+| `status` | `battery`、`signal`、`firmwareVersion`、`streaming`、`timeScale` | int / int / string / bool / decimal | 每 5 秒一次 |
+| `control` | 无属性，只有命令（见下） | — | 平台 → 设备 |
+
+**平台命令**（2026-10 新增，服务 `control`；在 IoTDA 控制台「设备 → 设备详情 → 命令」下发，主题格式按官方「平台命令下发」`iot_06_v5_3014`）：
+
+| 命令 `command_name` | 参数 `paras` | 仿真器的动作 |
+|---|---|---|
+| `SET_STREAMING` | `enabled`（bool） | `false` 暂停上报肌电，只保留状态上报；`true` 恢复 |
+| `SET_TIME_SCALE` | `timeScale`（decimal，0–1000） | 修改仿真倍速 |
+| `REPORT_STATUS` | 无 | 立即上报一次 `status` |
+
+仿真器订阅 `$oc/devices/{device_id}/sys/commands/#`，执行后在 `.../sys/commands/response/request_id={request_id}` 回复 `result_code`（0 成功、1 失败）。命令只在 `--transport iotda` 模式下生效。
 
 ## 5. 转发入口
 

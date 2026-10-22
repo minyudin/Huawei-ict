@@ -19,4 +19,6 @@ public class ChatVO {
     private List<Map<String, Object>> sources;
     private String generatedBy;
     private String disclaimer;
+    /** Health tools the agent called for this answer: name, title, summary (the data the answer is based on). */
+    private List<Map<String, Object>> toolCalls;
 }

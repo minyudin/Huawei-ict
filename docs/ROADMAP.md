@@ -4,6 +4,8 @@
 > 用途：交代项目当前的真实状态、华为云服务的接入情况，以及接下来按什么顺序做什么。
 > 启动方式、设计语言、素材许可见 [HANDOFF.md](./HANDOFF.md)。
 > 华为云未接入项与后续新增开发的完整计划见《[华为云接入与新增开发计划](./MyoGuard_华为云接入与新增开发计划.md)》。
+>
+> **范围决定（2026-10）**：团队没有真实数据，**不再训练任何模型**——论文严格模式、ModelArts 训练、盘古预测微调、个体化微调都不做。已有的三个模型只用仿真数据，工作台界面和文档一律标注「仿真数据 · 非论文复现精度」，**不报告自有准确率**；导引页是宣传页，保持原有文案，但不写真实数据，也不声称线上跑的是多视图 CNN。下文标注「搁置」的条目都由这条决定而来。
 
 ---
 
@@ -17,13 +19,13 @@
   - 基线自动校准：会话中攒够 30 个信号质量好的正常窗口，自动建立 `AUTO_CALIBRATION` 基线；会话结束后用最近 5 次会话重算并升级版本。
   - 干预建议不再堆积：新建议生成时，旧的未处理建议标为 `EXPIRED`，同一时间只保留一条。
   - 分析页读取最新的 1000 个窗口；日报统计与当天有时间重叠的会话。
-- **AI 报告 / AI 问答已接华为云 MaaS（盘古 `openPangu-2.0-Pro`）**：实测两项返回 `generatedBy: HUAWEI_LLM`，报告约 43 秒，问答约 36 秒。Key 只在环境变量里，新机器部署后需重新配置，否则回退到本地模板（见 P0-3）。
+- **AI 报告 / AI 问答已接华为云 MaaS（盘古）**：早期用 `openPangu-2.0-Pro` 实测，报告约 43 秒、问答约 36 秒。2026-10-22 改用 `openpangu-2.0-flash`（当前账号 Pro 不可用），再次实测：问答约 35 秒（含健康工具查询），返回 `generatedBy: HUAWEI_LLM`，回答引用了工具查到的数据。Key 写在 `deploy/docker/.env`（不入库）。
 - **10-17 之后补齐的功能**：时频图（STFT）、信号质量细项与处理提示、12 通道贴片图、MDF 低移解释、CSV / 原始数据导出、干预效果样本量、跨天日报拆分、修改 / 找回密码、知情同意与首次引导、使用说明页、会话关联受试者、计划时长自动结束、管理员一键重置演示数据、手机端底部导航。
 - **工作台视觉统一**：单一分割线 token、色板色阶（`frontend/src/components/workspace/palette.ts`）、三档文字色（对比度 ≥ 4.5:1）、每页一个主按钮、统一确认弹窗、带引导的空状态、骨架屏、图表 token、键盘焦点环、减少动态效果。
 
 ### 1.2 需要诚实说明的
 - **数据源是仿真**：原始 sEMG 由 `backend-ai/app/simulation/generator.py` 生成（时间加速 ×20），后面的处理、推理、评分是真实执行的。界面保留"仿真数据"标签。
-- **线上模型是随机森林**：`rf-baseline-v1`（scikit-learn），只用仿真数据 `sim-sitting-v1` 训练，不是论文的 CNN。论文多视图网络（MindSpore）代码已写好，**尚未训练**；`simple-1dcnn-v1` 只有评估记录，没有权重文件。
+- **线上模型是随机森林**：`rf-baseline-v1`（scikit-learn），只用仿真数据 `sim-sitting-v1` 训练，不是论文的 CNN。论文多视图网络 `paper-multiview-v1` 和 `simple-1dcnn-v1` 已在 12 通道仿真数据上各训练一次（按受试者分组五折，准确率 0.753 / 0.766，随机森林 0.761），**没有优于随机森林**；多视图网络的早停记录显示第 1–2 轮验证损失最低，最终只训练了 1 轮。**不再追加训练**（见顶部范围决定），也没有运行论文严格模式。这些指标只说明流程可用，不代表真实人群的准确率。
 - **真实硬件未验证**：ESP32 + 2 片 ADS1298 固件在 `firmware/esp32-wifi/`，没在真实板子上跑过。
 - **不是医疗器械**：保留免责声明，不使用任何认证标志。
 
@@ -33,16 +35,18 @@
 
 | 服务 | 设计中的用途 | 现在实际情况 | 状态 |
 |---|---|---|---|
-| ModelArts Studio（MaaS）/ 盘古 | AI 报告、AI 问答 | knowledge-service 通过 OpenAI 兼容接口调用 `https://api.modelarts-maas.com/v1` | **已接入**（Key 未持久化） |
-| ECS | 部署服务器 | 全部服务在开发机 Docker 里运行 | 未接入 |
-| RDS for MySQL | 业务数据库 | 本地 MySQL 容器 | 未接入（只需改配置） |
-| DCS Redis | 实时状态缓存 | 本地 Redis 容器 | 未接入（只需改配置） |
-| OBS | 原始肌电、模型、报告文件 | `ObsSignalStorage` 是空壳，实际存本地文件（`LOCAL_FILE`） | 未接入（需写代码） |
+| ModelArts Studio（MaaS）/ 盘古 | AI 报告、AI 问答、健康智能体回答 | knowledge-service 通过 OpenAI 兼容接口调用 `https://api.modelarts-maas.com/v1`，模型 `openpangu-2.0-flash` | **已接入**（2026-10-22 实测，Key 在 `.env`） |
+| ECS | 部署服务器 | `docker-compose.prod.yml` 部署在 ECS `123.249.39.176`（北京四 `cn-north-4a`，2 核 2 GB + 8 GB 交换空间；[部署说明](MyoGuard_ECS_RDS_DCS部署说明.md)），公网 `http://123.249.39.176` | **已接入**（2026-10-23 实测，云架构页读到 ECS 元数据） |
+| RDS for MySQL | 业务数据库 | RDS MySQL 8.0 单机，内网 `192.168.0.207`，库 `myoguard` | **已接入**（2026-10-23 实测） |
+| DCS Redis | 实时状态缓存 | DCS Redis 6.0 单机，华为云内网域名 | **已接入**（2026-10-23 实测） |
+| OBS | 原始肌电、模型、报告文件 | `ObsSignalStorage` 已实现（实时写本地缓冲，会话结束后台上传，读取走 OBS 范围请求 + 内存缓存，失败自动重试；[接入说明](MyoGuard_OBS接入说明.md)）。桶 `huawei-ict-dmy`（北京四） | **已接入**（2026-10-22 实测：上传、读取、导出都走 OBS） |
 | ModelArts 训练 / 模型管理 | 训练论文模型、记录版本 | 代码里没有调用 | 未接入 |
 | MindSpore | 论文多视图三分支网络 | 已安装，未用于线上模型 | 未使用 |
 | CodeArts 代码智能体（码道） | **赛题必选开发工具** | 仓库里没有使用记录 | **未使用（最高风险，见第 7 节方向 6）** |
-| CodeArts Pipeline | 构建、部署流水线 | 仓库里没有流水线配置 | 未接入 |
-| IoTDA | 设备接入与管理 | 默认仍是 HTTP + `X-Device-Secret`；已增加 MQTT 上报模式和规则引擎转发入口（[接入说明](MyoGuard_IoTDA接入说明.md)） | 代码完成 · 本地已测 · 未联调 |
+| CodeArts Pipeline | 构建、部署流水线 | 已写部署脚本 `deploy/scripts/codearts-deploy.sh`（拉代码、重建、等健康检查），流水线在控制台建（[操作手册](MyoGuard_华为云控制台操作手册.md) 第 8 节） | 脚本完成 · 未建流水线 |
+| IoTDA | 设备接入与管理 | 默认仍是 HTTP + `X-Device-Secret`；已增加 MQTT 上报模式、规则引擎转发入口和平台命令（暂停 / 恢复、倍速、上报状态）（[接入说明](MyoGuard_IoTDA接入说明.md)） | **已接入**（2026-10-23 实测：贴片 → IoTDA → 规则转发 → ECS → OBS；平台命令未测） |
+| AgentArts 健康智能体 | 查数据、解释原因、给干预计划 | 6 个只读健康工具 + `/api/v1/agent-tools`（`X-Agent-Token`）+ OpenAPI 描述和提示词（`deploy/agentarts/`）；应用内助手已按问题调用同一套工具 | 代码完成 · 应用内可用 · AgentArts 侧未配置 |
+| MetaStudio 数字人 | 干预动作示范视频 | 干预列表「看示范」播放位，视频放 OBS `coach/`，后端签发临时链接。「起身拉伸」已在 MetaStudio 编辑器完成合成：数字人 + 动作分解背景，文本驱动，14 秒（截图 `docs/assets/huaweicloud/metastudio-stand-and-stretch-editor.png`） | 代码完成 · 视频已合成未导出（剩余时长 0） |
 | ModelArts Studio 盘古预测大模型 | 「还能坐多久」 | `Pangu-Predict-Reg-TS` 客户端、训练数据导出、显示位与误差门槛（[接入说明](MyoGuard_盘古预测接入说明.md)） | 代码完成 · 本地已测 · 未训练 / 未联调 |
 | HarmonyOS / 华为手表 | 移动端风险卡片、振动提醒 | 只有响应式网页 | 候选（第 7 节方向 1） |
 | MindSpore Lite | 端侧推理 | 无 | 候选（第 7 节方向 2） |
@@ -83,7 +87,7 @@
    - Java 用 `prod` 配置，改环境变量 `MYSQL_HOST`、`MYSQL_USERNAME`、`MYSQL_PASSWORD`、`REDIS_HOST`、`REDIS_PASSWORD`，代码不用改；compose 里去掉本地 mysql / redis 服务。
    - 必须改掉默认密码 `123456` 和默认 `MYOGUARD_JWT_SECRET`。
    - 验收：公网域名可访问，`/api/v1/system/health` 全部 `UP`，云架构页对应节点显示"已接入"。
-3. **ModelArts + MindSpore 训练论文模型**（工作量最大）
+3. ~~**ModelArts + MindSpore 训练论文模型**~~（**搁置**：没有真实数据，不再训练；以下为原计划，保留备查）
    - 在 ModelArts 训练作业中运行 `backend-ai/app/training/` 的论文多视图模型 `paper-multiview-v1`（可用昇腾 NPU），数据集和模型放 OBS。
    - 训练完成后注册到 `data/models/model_registry.json`，替换 `rf-baseline-v1` 为生产模型。
    - 数据：没有真实数据之前只能用仿真数据，界面和报告必须标注"仿真数据训练"，不得宣称自研模型准确率。
@@ -184,10 +188,10 @@
 | # | 方向 | 主要华为产品 | 状态 | 外部依赖 |
 |---|---|---|---|---|
 | 1 | 鸿蒙端干预闭环 | HarmonyOS 元服务 / 服务卡片、华为手表 | 候选 | 鸿蒙开发环境（DevEco Studio）、真机 / 手表 |
-| 2 | 端云协同推理 | ModelArts 训练（昇腾）、MindSpore、MindSpore Lite | 候选（模型代码已写，未训练） | ModelArts 配额、OBS |
+| 2 | 端云协同推理 | ModelArts 训练（昇腾）、MindSpore、MindSpore Lite | 搁置（不训练模型） | ModelArts 配额、OBS |
 | 3 | 盘古腰肌健康智能体 | ModelArts Studio（MaaS）/ 盘古、AI 开发者空间 Skills | 候选（已有 RAG 问答） | MaaS API Key；需确认所选模型支持工具调用 |
 | 4 | 设备上云 | IoTDA（MQTT、设备影子、规则引擎、OTA） | MQTT + 规则转发代码完成，未联调；影子 / OTA 未做 | IoTDA 实例、设备证书 |
-| 5 | MLOps 数据飞轮 + 个体化微调 | OBS、ModelArts 训练 / 模型管理 | 候选（模型管理中心已有） | OBS 桶、ModelArts 配额 |
+| 5 | MLOps 数据飞轮 + 个体化微调 | OBS、ModelArts 训练 / 模型管理 | 搁置（不训练模型） | OBS 桶、ModelArts 配额 |
 | 6 | CodeArts 全流程开发实践 | CodeArts 代码智能体（码道，**赛题必选**）、Req、Repo、Check、Build、Pipeline、Deploy | **未开始，最高优先级** | 团队成员的 CodeArts 账号与项目 |
 | 7 | 真实数据采集 | （非华为产品）OBS 存储、ModelArts 数据集管理 | 候选（固件已写，未上板） | ESP32 + ADS1298 硬件、受试者 |
 
@@ -250,12 +254,12 @@
 - 已做：训练 CSV 导出 `GET /api/v1/research/forecast-dataset.csv`、`PanguForecastClient`（API Key / IAM Token）、`GET /sessions/{id}/risk/forecast`、风险中心与会话页显示位、云架构页 ModelArts 节点状态、留出评估脚本 `backend-ai/scripts/forecast_eval.py`、仿真训练会话生成脚本。
 - 方案：`Pangu-Predict-Reg-TS` 时序回归，目标列 `risk_score`，30 秒网格，历史 48 点 / 预测 32 点；网关取第一个 ≥ 61 的预测点换算分钟数。
 - 门槛：未配置服务或未写入留出误差（≤ 5 分钟）时接口返回 `available=false`，界面不显示。
-- 未做：ModelArts Studio 数据集上传、训练、部署、联调；真实数据（当前训练数据全部是仿真）。
+- 未做：ModelArts Studio 数据集上传、训练、部署、联调；真实数据（当前训练数据全部是仿真）。**搁置**：不训练模型，因此接口保持关闭，界面不显示预测。
 - 详见《[盘古预测接入说明](./MyoGuard_盘古预测接入说明.md)》。
 
 ### 7.8 建议顺序
 
-1. **立即（不依赖外部资源）**：CPU 训练 `paper-multiview-v1`；~~云架构页如实标注（P0-1）~~；完成 `ObsSignalStorage` 代码；准备 CodeArts Pipeline 配置。
+1. **立即（不依赖外部资源）**：~~CPU 训练 `paper-multiview-v1`~~（搁置）；~~云架构页如实标注（P0-1）~~；完成 `ObsSignalStorage` 代码；准备 CodeArts Pipeline 配置。
 2. **团队并行**：方向 6 从现在开始就要用起来，后续开发尽量在 CodeArts 中完成并记录。
 3. **拿到华为云资源后**：OBS → ECS / RDS / DCS → ModelArts（方向 2、5）→ IoTDA（方向 4）。
 4. **拿到硬件 / 鸿蒙环境后**：方向 7、方向 1。

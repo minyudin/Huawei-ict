@@ -27,20 +27,28 @@ interface Msg {
 
 const SUGGESTED = ['什么是 RMS？', 'MDF 为什么会随着疲劳下降？', '多峰弱肌电是什么意思？', '这篇 InfoMat 论文发现了什么？', '信号质量低应该怎么处理？']
 
+const isTool = (s: KnowledgeSource) => s.type === 'tool' || !!s.documentId?.startsWith('tool:')
+
 function Sources({ items }: { items: KnowledgeSource[] }) {
   const [open, setOpen] = useState(false)
+  const tools = items.filter(isTool)
+  const docs = items.length - tools.length
+  // the health agent's data first, then knowledge-base chunks
+  const ordered = [...tools, ...items.filter((s) => !isTool(s))]
+  const label = [tools.length ? `依据 ${tools.length} 项数据` : null, docs ? `参考 ${docs} 条资料` : null].filter(Boolean).join(' · ')
   return (
     <div className="mt-2">
       <button type="button" onClick={() => setOpen((o) => !o)} className="text-[12px] text-ink-3 transition-colors hover:text-ink">
-        参考 {items.length} 条资料 {open ? '↑' : '↓'}
+        {label} {open ? '↑' : '↓'}
       </button>
       {open && (
         <ol className="mt-2 divide-y divide-rule">
-          {items.map((s, i) => (
+          {ordered.map((s, i) => (
             <li key={i} className="py-3">
               <p className="flex items-baseline justify-between gap-4 text-[13px] text-ink">
                 <span>
                   <span className="mr-1.5 tabular-nums text-ink-3">[{i + 1}]</span>
+                  {isTool(s) && <span className="mr-1.5 text-teal">数据</span>}
                   {s.title}
                 </span>
                 {typeof s.score === 'number' && <span className="text-[11px] tabular-nums text-ink-3">{s.score.toFixed(2)}</span>}

@@ -18,6 +18,21 @@ function Wait-Http($url, $seconds = 120) {
     return $false
 }
 
+# Optional settings shared with docker compose: deploy\docker\.env (KEY=VALUE per line; not committed, see .env.example).
+# Child processes inherit them: OBS_* / MYOGUARD_STORAGE_TYPE reach the Java backend, LLM_* the knowledge service.
+$envFile = Join-Path $root 'deploy\docker\.env'
+if (Test-Path $envFile) {
+    foreach ($line in Get-Content $envFile) {
+        if ($line -match '^\s*#' -or $line.Trim() -eq '') { continue }
+        if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$') {
+            $val = $Matches[2].Trim()
+            if (($val.StartsWith('"') -and $val.EndsWith('"')) -or ($val.StartsWith("'") -and $val.EndsWith("'"))) { $val = $val.Substring(1, $val.Length - 2) }
+            Set-Item -Path ('Env:' + $Matches[1]) -Value $val
+        }
+    }
+    Write-Host 'loaded settings from deploy\docker\.env' -ForegroundColor DarkGray
+}
+
 Write-Host '== infrastructure ==' -ForegroundColor Cyan
 if (-not (Test-Port 3307)) { Write-Warning 'MySQL 3307 not listening: run local_services\mysql\setup_mysql_dev.bat' }
 if (-not (Test-Port 6379)) { Write-Warning 'Redis 6379 not listening: start D:\code\Redis-8.0.2-Windows-x64-msys2-with-Service\redis-server.exe redis.conf' }

@@ -3,7 +3,9 @@
 > 编写日期：2026-10-21 · 对应 `main` 分支
 > 用途：列清两件事——(一) 现有系统里哪些华为能力**还没有接入**；(二) 接下来**要新做**的功能。每一项写明现状、要改的代码、配置项、需要团队准备的资源和验收标准。
 > 依据：代码现状、[ROADMAP](./ROADMAP.md)、[华为云创新可行性评估](./MyoGuard_华为云创新可行性评估.md)（官方文档核查结果）。
-> 状态口径：**已接入** = 已在本系统中实际调用成功；**本地替代** = 功能可用但跑在本地组件上；**未接入** = 代码里没有调用；**未联调** = 代码已写但没有在华为云上实测。答辩材料只能按这里的状态表述。
+> 状态口径：**已接入** = 已在本系统中实际调用成功；**本地替代** = 功能可用但跑在本地组件上；**未接入** = 代码里没有调用；**未联调** = 代码已写但没有在华为云上实测；**搁置** = 决定不做。答辩材料只能按这里的状态表述。
+>
+> **范围决定（2026-10）**：没有真实数据，**不再训练任何模型**。因此 1.5（ModelArts 训练）和 2.2（盘古预测微调）搁置，1.4（MindSpore 模型上线）只做标注，详见 [ROADMAP](./ROADMAP.md) 顶部。
 
 ---
 
@@ -12,22 +14,22 @@
 | 类别 | 项目 | 当前状态 | 需要团队准备 |
 |---|---|---|---|
 | 已接入 | ModelArts Studio（MaaS）/ 盘古：AI 报告、知识问答 | 已接入（本机当前未配置 Key，回退到本地模板） | MaaS API Key |
-| 一、待接入 | ECS 部署 | 本地替代（开发机 Docker） | ECS、域名 / 证书 |
-| 一、待接入 | RDS for MySQL | 本地替代（MySQL 容器） | RDS 实例 |
-| 一、待接入 | DCS Redis | 本地替代（Redis 容器） | DCS 实例 |
-| 一、待接入 | OBS | 本地替代（本地文件，`ObsSignalStorage` 为空壳） | OBS 桶、AK/SK |
+| 已接入 | ECS 部署 | **已接入**（2026-10-23，`http://123.249.39.176`；[部署说明](MyoGuard_ECS_RDS_DCS部署说明.md)） | （域名 / 证书，可选） |
+| 已接入 | RDS for MySQL | **已接入**（2026-10-23） | — |
+| 已接入 | DCS Redis | **已接入**（2026-10-23） | — |
+| 已接入 | OBS | **已接入**（2026-10-22 实测，桶 `huawei-ict-dmy`；[接入说明](MyoGuard_OBS接入说明.md)） | — |
 | 一、待接入 | MindSpore 模型上线 | 已安装；论文模型已训练但未作为生产模型 | 无 |
-| 一、待接入 | ModelArts 训练 / 模型管理 | 未接入 | ModelArts 配额 |
+| 一、待接入 | ModelArts 训练 / 模型管理 | 搁置（不训练模型） | — |
 | 一、待接入 | CodeArts 码道代码智能体（**赛题必选**） | 未使用 | 团队成员账号 |
-| 一、待接入 | CodeArts Pipeline | 未接入 | CodeArts 项目 |
-| 二、新做 | IoTDA 虚拟贴片接入 | 代码完成 · 本地已测 · 未联调 | IoTDA 实例 |
-| 二、新做 | 盘古预测大模型「还能坐多久」 | 代码完成 · 本地已测 · 未训练 / 未联调（[接入说明](MyoGuard_盘古预测接入说明.md)） | ModelArts Studio 预测大模型 |
-| 二、新做 | AgentArts 健康智能体 | 未开始 | AgentArts 公测资格 |
-| 二、新做 | MetaStudio 数字人教练 | 未开始 | MetaStudio |
+| 一、待接入 | CodeArts Pipeline | 部署脚本完成 · 未建流水线 | CodeArts 项目 |
+| 已接入 | IoTDA 虚拟贴片接入 | **已接入**（2026-10-23 实测，平台命令未测；[接入说明](MyoGuard_IoTDA接入说明.md)） | — |
+| 二、新做 | 盘古预测大模型「还能坐多久」 | 代码完成 · 本地已测 · 搁置（不训练模型，接口保持关闭）（[接入说明](MyoGuard_盘古预测接入说明.md)） | ModelArts Studio 预测大模型 |
+| 二、新做 | AgentArts 健康智能体 | 代码完成：6 个只读工具、工具接口、OpenAPI 与提示词；应用内助手已按问题调用 · AgentArts 侧未配置 | AgentArts 公测资格 |
+| 二、新做 | MetaStudio 数字人教练 | 代码完成：「看示范」播放位、OBS 签名链接；「起身拉伸」已在 MetaStudio 合成（截图存 `docs/assets/huaweicloud/`），剩余时长 0 未导出 | MetaStudio 视频时长 |
 | 二、新做（后置） | 鸿蒙元服务（DevEco 模拟器） | 未开始 | DevEco Studio、开发者账号 |
 | 二、新做（后置） | GeminiDB Influx 时序存储 | 未开始 | GeminiDB 实例 |
 
-云架构页 `/cloud` 已按上表如实标注每个华为云节点（读取 `GET /api/v1/system/info` 的 `deployment` 字段，见接口文档 21.2）。
+云架构页 `/cloud` 已按上表如实标注每个华为云节点（读取 `GET /api/v1/system/info` 的 `deployment` 字段，见接口文档 21.2）。控制台操作统一见《[华为云控制台操作手册](./MyoGuard_华为云控制台操作手册.md)》。
 
 ---
 
@@ -35,6 +37,7 @@
 
 ### 1.1 ECS + RDS + DCS 上云部署
 
+- **进展（2026-10）**：**部署文件完成，未部署**。新增 `deploy/docker/docker-compose.prod.yml`（Nginx 网关 + 前端 + Java + AI + 知识服务；库和缓存走 RDS / DCS，不起容器）、`frontend/Dockerfile`、`deploy/docker/nginx/`（HTTP 和 HTTPS 两种站点配置）、`.env.prod.example`、`deploy/scripts/prod.sh`。演示账号密码可通过环境变量设置，登录页可按环境隐藏管理员卡片。云架构页：RDS / DCS 优先按华为云域名判定，其次是「检测到运行在 ECS 时的内网地址」；Nginx 节点显示是否真的运行在 ECS（读取 ECS 元数据，见官方文档 ecs_03_0166）。操作步骤见《[ECS / RDS / DCS 部署说明](MyoGuard_ECS_RDS_DCS部署说明.md)》。
 - **现状**：全部服务跑在开发机 Docker Compose（`deploy/docker/docker-compose.backend.yml`），公网演示用 Cloudflare 临时隧道，地址会变。
 - **要做**：
   - Java 使用 `prod` 配置；只改环境变量 `MYSQL_HOST`、`MYSQL_USERNAME`、`MYSQL_PASSWORD`、`REDIS_HOST`、`REDIS_PASSWORD`，代码不用改；compose 去掉本地 mysql / redis 服务。
@@ -45,8 +48,8 @@
 
 ### 1.2 OBS 对象存储
 
-- **现状**：`backend-java/src/main/java/com/myoguard/integration/storage/ObsSignalStorage.java` 是空壳，原始肌电存本地文件（`LOCAL_FILE`）。
-- **要做**：用华为云 OBS Java SDK（`esdk-obs-java`）实现 `SignalStorage` 接口：按会话分对象写入原始肌电、元数据；回放和导出从 OBS 读取。
+- **进展（2026-10-22）**：**已接入**，本机实测上传、读取、导出都走 OBS（记录见接入说明顶部）。`ObsSignalStorage` 已用 OBS Java SDK（`esdk-obs-java-bundle`）实现：实时阶段写本地缓冲，会话结束后台上传 NPY 和 `metadata.json`，读取走范围请求加内存块缓存，上传失败自动重试，切换前录的旧会话仍可读。云架构页只在桶真的连得上时才显示「已接入」。配置、验证步骤和排错见《[OBS 接入说明](MyoGuard_OBS接入说明.md)》。缺的是桶和 AK/SK。
+- **原计划**：用华为云 OBS Java SDK 实现 `SignalStorage` 接口：按会话分对象写入原始肌电、元数据；回放和导出从 OBS 读取。
 - **配置**（`application-prod.yml` 已预留）：`MYOGUARD_STORAGE_TYPE=OBS`、`OBS_ENDPOINT`、`OBS_BUCKET`、`OBS_ACCESS_KEY`、`OBS_SECRET_KEY`。
 - **验收**：新会话的原始数据在 OBS 控制台可见；回放、CSV / 原始数据导出正常；云架构页 OBS 节点变为「已接入」。
 - **需要**：OBS 桶、AK/SK（只放环境变量或 `.env`，不入库）。
@@ -63,7 +66,7 @@
 - **要做**：如需在答辩中展示 MindSpore 模型在线推理，可在模型管理中心把 `paper-multiview-v1` 设为生产（已支持一键切换与回滚），并如实说明其在仿真数据上的指标。
 - **验收**：云架构页 MindSpore 节点在生产模型为 MindSpore 模型时自动显示「已接入」。
 
-### 1.5 ModelArts 训练 / 模型管理
+### 1.5 ModelArts 训练 / 模型管理（搁置：不训练模型，以下为原计划，保留备查）
 
 - **现状**：训练在本机 CPU 上用 `backend-ai/scripts/train_all.py` 完成，代码里没有调用 ModelArts。
 - **要做**：把 `backend-ai/app/training/` 打包为 ModelArts 训练作业（MindSpore 镜像，可选昇腾资源）；数据集与模型产物放 OBS（依赖 1.2）；训练完成后写回 `data/models/model_registry.json`（注册表已改为只存文件名，可跨机器使用）。
@@ -115,7 +118,7 @@
   4. 同时训练一个本地对照模型，按会话留出评估两者误差，如实展示。
 - **验收**：留出会话上给出平均绝对误差；界面只在误差可接受时展示预测。
 - **需要**：ModelArts Studio 预测大模型（区域：西南-贵阳一 / 华东-上海一；计费未核实）。
-- **进展**：训练数据导出、Java 预测客户端、风险中心 / 会话页显示位、留出评估脚本已完成，详见《[盘古预测接入说明](MyoGuard_盘古预测接入说明.md)》。选定时序回归、目标列为风险分（连续值），网关换算到达 61 分的时间；默认关闭，未记录留出误差时不显示。ModelArts Studio 上的训练、部署和联调**尚未进行**。
+- **进展**：训练数据导出、Java 预测客户端、风险中心 / 会话页显示位、留出评估脚本已完成，详见《[盘古预测接入说明](MyoGuard_盘古预测接入说明.md)》。选定时序回归、目标列为风险分（连续值），网关换算到达 61 分的时间；默认关闭，未记录留出误差时不显示。ModelArts Studio 上的训练、部署和联调**尚未进行，也不再进行**（2026-10 决定不训练模型，接口保持关闭，界面不显示预测）。
 
 ### 2.3 AgentArts 健康智能体（第 3 优先）
 
@@ -151,7 +154,7 @@
 
 1. **现在就能做（不需要账号）**：2.1 和 2.2 的代码与训练数据导出；1.2 OBS 代码；1.7 流水线配置文件；模型「关注区域」。
 2. **团队立刻开始**：1.6 CodeArts，后续开发尽量在 CodeArts 中完成并记录。
-3. **拿到华为云账号后**：1.3 → 1.1 → 1.2 → 2.1 联调 → 2.2 训练部署 → 2.3 → 2.4 → 1.5。
+3. **拿到华为云账号后**：1.3 → 1.1 → 1.2 → 2.1 联调 → 2.3 → 2.4（2.2 训练部署和 1.5 已搁置）。
 4. 每完成一项：更新本文档状态、ROADMAP、接口文档，以及云架构页的判定逻辑。
 
 ## 四、约束

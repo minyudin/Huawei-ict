@@ -718,6 +718,19 @@ export interface KnowledgeSource {
   title: string
   chunk: string
   score?: number
+  /** "tool": data the health agent queried (documentId "tool:<name>"), otherwise a knowledge-base chunk */
+  type?: string
+}
+export interface AgentToolCall {
+  name: string
+  title: string
+  summary: string
+}
+export interface CoachVideo {
+  type: string
+  url: string
+  source: 'OBS' | 'URL' | string
+  provider?: string
 }
 export interface ChatRequest {
   conversationId: ID | null
@@ -731,6 +744,7 @@ export interface ChatResult {
   sources: KnowledgeSource[]
   disclaimer?: string
   generatedBy?: string
+  toolCalls?: AgentToolCall[]
 }
 export interface ConversationMessage {
   role: 'user' | 'assistant'

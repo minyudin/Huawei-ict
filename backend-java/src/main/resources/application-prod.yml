@@ -35,6 +35,8 @@ myoguard:
       bucket: ${OBS_BUCKET:}
       access-key: ${OBS_ACCESS_KEY:}
       secret-key: ${OBS_SECRET_KEY:}
+      staging-root: ${OBS_STAGING_ROOT:/opt/myoguard/data/obs-staging}
+      cache-mb: ${OBS_CACHE_MB:64}
   seed:
     enabled: ${MYOGUARD_SEED_ENABLED:true}
     demo-device-secret: ${MYOGUARD_DEMO_DEVICE_SECRET:demo-device-secret}

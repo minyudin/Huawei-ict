@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #F4F2EB; }
+  body { font-family: "HarmonyOS Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; color: #141414; }
+  .logo { position: absolute; top: 56px; right: 72px; height: 46px; }
+  svg { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="band" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#50B9AF"/>
+      <stop offset="1" stop-color="#A6DB50"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#A6DB50"/>
+    </marker>
+  </defs>
+
+  <!-- panel on the right; the left ~40% stays empty for the digital human -->
+  <rect x="800" y="150" width="1048" height="820" rx="40" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="800" y="150" width="1048" height="10" rx="5" fill="url(#band)"/>
+
+  <!-- title -->
+  <text x="868" y="246" font-size="64" font-weight="500" fill="#141414">起身拉伸</text>
+  <text x="868" y="296" font-size="28" fill="#141414" fill-opacity="0.55">久坐后 3–5 分钟 · 缓解腰背肌肉疲劳</text>
+
+  <!-- ground -->
+  <line x1="868" y1="822" x2="1780" y2="822" stroke="#141414" stroke-opacity="0.12" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- ===== frame 1: stand up from the chair (side view, facing right) ===== -->
+  <g transform="translate(1010 0)">
+    <!-- chair -->
+    <g fill="none" stroke="#141414" stroke-opacity="0.18" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-120 610 H-20"/>
+      <path d="M-120 610 V470"/>
+      <path d="M-110 610 V820"/>
+      <path d="M-30 610 V820"/>
+    </g>
+    <!-- figure -->
+    <g stroke="#50B9AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M40 420 V600"/>                     <!-- torso -->
+      <path d="M40 600 L30 710 L26 815"/>           <!-- back leg -->
+      <path d="M40 600 L58 710 L62 815"/>           <!-- front leg -->
+      <path d="M40 440 L52 525 L58 600"/>           <!-- arm down -->
+    </g>
+    <circle cx="42" cy="368" r="40" fill="#50B9AF"/>
+    <path d="M30 815 H84" stroke="#50B9AF" stroke-width="16" stroke-linecap="round"/>
+    <!-- up arrow -->
+    <path d="M128 640 V470" stroke="#A6DB50" stroke-width="8" stroke-linecap="round" marker-end="url(#arrow)" fill="none"/>
+  </g>
+
+  <!-- ===== frame 2: hands on hips ===== -->
+  <g transform="translate(1320 0)">
+    <g stroke="#50B9AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M40 420 V600"/>
+      <path d="M40 600 L32 710 L28 815"/>
+      <path d="M40 600 L56 710 L60 815"/>
+      <path d="M40 440 L-14 512 L30 592"/>          <!-- arm: elbow out back, hand on hip -->
+    </g>
+    <circle cx="42" cy="368" r="40" fill="#50B9AF"/>
+    <path d="M32 815 H82" stroke="#50B9AF" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="30" cy="592" r="15" fill="#A6DB50"/>  <!-- hand on hip -->
+  </g>
+
+  <!-- ===== frame 3: lean back slowly, hold 5 s ===== -->
+  <g transform="translate(1620 0)">
+    <!-- lower body stays upright -->
+    <g stroke="#50B9AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M48 600 L38 710 L32 815"/>
+      <path d="M48 600 L62 710 L64 815"/>
+    </g>
+    <path d="M34 815 H86" stroke="#50B9AF" stroke-width="16" stroke-linecap="round"/>
+    <!-- upper body tilted backwards around the hip -->
+    <g transform="rotate(-22 48 600)">
+      <g stroke="#50B9AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M48 420 V600"/>
+        <path d="M48 440 L-6 512 L38 592"/>
+      </g>
+      <circle cx="50" cy="368" r="40" fill="#50B9AF"/>
+      <circle cx="38" cy="592" r="15" fill="#A6DB50"/>
+    </g>
+    <!-- lumbar highlight -->
+    <circle cx="36" cy="580" r="34" fill="none" stroke="#A6DB50" stroke-width="6" stroke-dasharray="10 9"/>
+    <!-- backward arc -->
+    <path d="M118 330 A190 190 0 0 0 -30 300" stroke="#A6DB50" stroke-width="8" stroke-linecap="round" marker-end="url(#arrow)" fill="none"/>
+  </g>
+
+  <!-- step labels -->
+  <g font-size="30" fill="#141414">
+    <g transform="translate(940 890)">
+      <circle cx="18" cy="-10" r="20" fill="#50B9AF"/><text x="18" y="0" font-size="24" fill="#FFFFFF" text-anchor="middle">1</text>
+      <text x="52" y="0">站起来</text>
+    </g>
+    <g transform="translate(1262 890)">
+      <circle cx="18" cy="-10" r="20" fill="#50B9AF"/><text x="18" y="0" font-size="24" fill="#FFFFFF" text-anchor="middle">2</text>
+      <text x="52" y="0">双手叉腰</text>
+    </g>
+    <g transform="translate(1556 890)">
+      <circle cx="18" cy="-10" r="20" fill="#50B9AF"/><text x="18" y="0" font-size="24" fill="#FFFFFF" text-anchor="middle">3</text>
+      <text x="52" y="0">慢慢后仰</text>
+    </g>
+  </g>
+  <text x="1610" y="934" font-size="24" fill="#141414" fill-opacity="0.55">保持 5 秒</text>
+
+  <!-- footer tip -->
+  <g transform="translate(868 1040)">
+    <text x="0" y="0" font-size="26" fill="#141414" fill-opacity="0.6">重复 5 次 · 动作要慢 · 不要憋气</text>
+  </g>
+</svg>
+<img class="logo" src="../../frontend/public/brand/myoguard-logo-color.svg" alt="">
+</body>
+</html>

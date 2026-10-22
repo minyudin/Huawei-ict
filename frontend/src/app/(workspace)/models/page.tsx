@@ -220,7 +220,7 @@ export default function ModelsPage() {
     <div className="space-y-14">
       <PageHeading
         title="模型管理"
-        subtitle="论文多视图网络为主模型，1D CNN 与随机森林为对照基线，三者通过 ModelAdapter 接入。指标以实际训练结果为准，并标注数据来源。"
+        subtitle="三个模型（论文多视图网络、1D CNN、随机森林）都只用仿真数据训练，没有真实受试者数据，也不再追加训练。线上使用标有「生产模型」的那个。表中指标来自仿真数据上按受试者分组的五折评估，只说明流程可用，不代表真实人群的准确率，也不能和论文的 95% / 81.67% 直接比较。"
         actions={
           <>
             <Button variant="secondary" disabled={sel.length < 2 || busy === 'compare'} onClick={compare}>
@@ -231,7 +231,7 @@ export default function ModelsPage() {
         }
       />
 
-      <Section title="主模型结构" meta="论文多视图分支网络 · 结构示意，线上使用的模型以下方列表为准">
+      <Section title="论文网络结构" meta="多视图分支网络 · 结构示意 · 未作为生产模型，线上使用的模型以下方列表为准">
         <MultiViewDiagram />
       </Section>
 

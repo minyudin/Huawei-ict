@@ -213,14 +213,22 @@ def _sentences(text: str, n: int = 3) -> str:
 
 
 def template_answer(question: str, sources: list[dict], context: Optional[str]) -> str:
-    if not sources:
+    # health-agent data arrives as "【title】summary" lines (the line before them is an instruction for the LLM)
+    data = [ln.strip() for ln in (context or "").splitlines() if ln.strip().startswith("【")]
+    other = None if data or not context else context
+    lines: list[str] = []
+    if data:
+        lines.append("根据你的监测数据：")
+        lines += [f"- {ln}" for ln in data]
+    if sources:
+        lines.append(f"关于“{question}”，知识库中最相关的资料：" if data else f"关于“{question}”，知识库中最相关的资料如下：")
+        for i, s in enumerate(sources[:3], start=1):
+            lines.append(f"{i}. {_sentences(s['chunk'])}（来源：{s['title']}）")
+    elif not data:
         return f"知识库中暂未检索到与“{question}”直接相关的资料。可以尝试换一种问法，例如询问 RMS、MDF、多峰比例、信号质量或论文发现。"
-    lines = [f"关于“{question}”，知识库中最相关的资料如下："]
-    for i, s in enumerate(sources[:3], start=1):
-        lines.append(f"{i}. {_sentences(s['chunk'])}（来源：{s['title']}）")
-    if context:
-        lines.append(f"结合当前监测上下文：{context}")
-    lines.append("（当前未配置华为云大模型，以上为检索式回答。）")
+    if other:
+        lines.append(f"结合当前监测上下文：{other}")
+    lines.append("（当前未配置华为云大模型，以上为数据与资料的检索式整理；配置盘古后会给出完整解读。）")
     return "\n".join(lines)
 
 

@@ -38,6 +38,8 @@ const NODES: Node[] = [
   { id: 'ma', x: 900, y: 190, w: 170, h: 58, title: 'ModelArts', sub: '训练 / 模型注册' },
   { id: 'ms', x: 900, y: 270, w: 170, h: 58, title: 'MindSpore 2.x', sub: '多视图三分支网络' },
   { id: 'llm', x: 900, y: 370, w: 170, h: 58, title: '华为云 MaaS / 盘古', sub: 'OpenAI 兼容接口' },
+  { id: 'agent', x: 900, y: 465, w: 170, h: 58, title: 'AgentArts 智能体', sub: '调用只读健康工具' },
+  { id: 'meta', x: 900, y: 560, w: 170, h: 58, title: 'MetaStudio 数字人', sub: '干预动作示范视频' },
   { id: 'ca', x: 230, y: 40, w: 360, h: 58, title: 'CodeArts Pipeline', sub: 'Repo → Build → Artifact → Deploy → ECS' }
 ]
 
@@ -57,6 +59,8 @@ const EDGES: [string, string, string?][] = [
   ['ma', 'ai'],
   ['ms', 'ai'],
   ['llm', 'kn'],
+  ['agent', 'java', '健康工具'],
+  ['meta', 'obs', '示范视频'],
   ['ca', 'next'],
   ['ca', 'java']
 ]
@@ -89,17 +93,39 @@ const isLocalHost = (h: unknown) => {
   const v = String(h ?? '').toLowerCase()
   return !v || v === 'localhost' || v.startsWith('127.') || !v.includes('.')
 }
+const isHuaweiHost = (h: unknown) => /(^|\.)(myhuaweicloud|huaweicloud)\.com$/i.test(String(h ?? ''))
+const isPrivateIp = (h: unknown) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(h ?? ''))
+
+/**
+ * RDS / DCS evidence, strongest first: the instance's Huawei Cloud domain name; a private (VPC) address while the
+ * backend itself is detected on an ECS; anything else that is not this machine is a remote service we cannot vouch for.
+ */
+function remoteService(host: unknown, dep: Record<string, unknown>, localWhat: string): Adoption {
+  if (isLocalHost(host)) return LOCAL(localWhat)
+  if (isHuaweiHost(host)) return ADOPTED
+  if (isPrivateIp(host) && dep.ecsZone) return { label: '已接入 · VPC 内网地址', fill: C.teal700 }
+  return { label: '远程服务 · 未确认是华为云', fill: C.warnInk }
+}
 
 /** Honest adoption state of the Huawei Cloud nodes, read from the backend's runtime configuration. */
 function adoptionOf(id: string, dep: Record<string, unknown> | undefined, modelVersion: unknown): Adoption | null {
   if (!dep) return null
   switch (id) {
+    case 'nginx':
+      // the gateway runs where the backend runs; the backend reads the ECS instance metadata to know
+      return dep.ecsZone ? { label: `运行在 ECS · ${String(dep.ecsZone)}`, fill: C.teal700 } : LOCAL('开发机')
     case 'rds':
-      return isLocalHost(dep.mysqlHost) ? LOCAL('MySQL 容器') : ADOPTED
+      return remoteService(dep.mysqlHost, dep, 'MySQL 容器')
     case 'dcs':
-      return isLocalHost(dep.redisHost) ? LOCAL('Redis 容器') : ADOPTED
-    case 'obs':
-      return String(dep.storageType).toUpperCase() === 'OBS' && dep.obsConfigured ? ADOPTED : LOCAL('本地文件')
+      return remoteService(dep.redisHost, dep, 'Redis 容器')
+    case 'obs': {
+      // only "adopted" when OBS is selected AND the bucket really answers (storageHealth is a live check)
+      if (String(dep.storageType).toUpperCase() !== 'OBS') return LOCAL('本地文件')
+      if (!dep.obsConfigured) return { label: '未配置桶或密钥', fill: C.warnInk }
+      const h = String(dep.storageHealth ?? '')
+      if (h === 'OK') return ADOPTED
+      return { label: h.startsWith('ERROR') ? 'OBS 不可达' : 'OBS 检查中', fill: C.warnInk }
+    }
     case 'llm':
       return dep.llm === 'HUAWEI_LLM' ? ADOPTED : { label: '未配置 Key', fill: C.warnInk }
     case 'ms':
@@ -109,6 +135,12 @@ function adoptionOf(id: string, dep: Record<string, unknown> | undefined, modelV
     case 'ma':
       if (dep.forecastEnabled) return dep.forecastValidated ? { label: '盘古预测已启用', fill: C.teal700 } : { label: '盘古预测未验证', fill: C.warnInk }
       return PLANNED
+    case 'agent':
+      return dep.agentToolsEnabled ? { label: '工具接口已启用', fill: C.teal700 } : PLANNED
+    case 'meta': {
+      const n = Number(dep.coachVideoCount ?? 0)
+      return n > 0 ? { label: `已配置 ${n} 段示范视频`, fill: C.teal700 } : PLANNED
+    }
     case 'ca':
       return PLANNED
     default:
@@ -134,7 +166,7 @@ function Architecture({ health, failed, info }: { health?: SystemHealth | null; 
   const modelVersion = (info?.serviceDetails as Record<string, unknown> | undefined)?.modelVersion
   return (
     <div className="-mx-1 overflow-x-auto">
-      <svg viewBox="0 0 1090 560" className="min-w-[760px]" role="img" aria-label="部署架构">
+      <svg viewBox="0 0 1090 645" className="min-w-[760px]" role="img" aria-label="部署架构">
         <defs>
           <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10z" fill={C.ink} fillOpacity="0.35" />
@@ -142,7 +174,7 @@ function Architecture({ health, failed, info }: { health?: SystemHealth | null; 
         </defs>
         <rect x="205" y="125" width="660" height="325" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
         <text x="221" y="145" fontSize="11" fill={C.ink} fillOpacity="0.45">部署主机（目标：华为云 ECS）· Docker Compose</text>
-        <rect x="885" y="160" width="200" height="285" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
+        <rect x="885" y="160" width="200" height="475" rx="14" fill="none" stroke={C.ink} strokeOpacity="0.14" strokeDasharray="4 4" />
         <text x="901" y="180" fontSize="11" fill={C.ink} fillOpacity="0.45">AI 平台</text>
         <text x="230" y="513" fontSize="11" fill={C.ink} fillOpacity="0.45">托管数据服务</text>
 

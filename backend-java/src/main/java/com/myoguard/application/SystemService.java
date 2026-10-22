@@ -1,5 +1,7 @@
 package com.myoguard.application;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.myoguard.config.MyoGuardProperties;
 import com.myoguard.infrastructure.probe.DatabaseProbe;
 import com.myoguard.infrastructure.redis.RealtimeStateService;
@@ -13,11 +15,17 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import java.lang.management.ManagementFactory;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 
 /** System health (21.1) and info (21.2). Health probes run in parallel and are cached for 5 s. */
 @Service
@@ -106,16 +114,66 @@ public class SystemService {
         Map<String, Object> d = new LinkedHashMap<>();
         d.put("mysqlHost", hostOf(env.getProperty("spring.datasource.url", "")));
         d.put("redisHost", env.getProperty("spring.data.redis.host", ""));
+        d.put("ecsZone", ecsZone()); // e.g. cn-north-4a when running on a Huawei Cloud ECS, otherwise null
         d.put("storageType", storage.storageType());
         MyoGuardProperties.Obs obs = props.getStorage().getObs();
         d.put("obsConfigured", obs != null && !obs.getEndpoint().isBlank() && !obs.getBucket().isBlank());
+        d.put("storageHealth", storage.healthCheck()); // OK | CHECKING | ERROR: ... (OBS only; local storage is always OK)
         d.put("forecastEnabled", forecastService.isEnabled());
         d.put("forecastValidated", forecastService.isValidated());
         d.put("iotdaEnabled", props.getIotda().isEnabled() && !props.getIotda().getForwardToken().isBlank());
+        String agentToken = props.getAgent().getToolsToken();
+        d.put("agentToolsEnabled", agentToken != null && !agentToken.isBlank());
+        String videos = props.getCoach().getVideos() == null ? "" : props.getCoach().getVideos();
+        d.put("coachVideoCount", Arrays.stream(videos.split(",")).filter(s -> s.indexOf('=') > 0).count());
         Map<String, Object> kn = knowledgeClient.details();
         d.put("llm", kn.getOrDefault("llm", null));
         d.put("llmModel", kn.getOrDefault("llmModel", null));
         return d;
+    }
+
+    private static final Pattern HUAWEI_AZ = Pattern.compile("^[a-z]{2}-[a-z]+-\\d+[a-z]$");
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private volatile String ecsZone;
+    private volatile long ecsCheckedAt;
+
+    /**
+     * Availability zone (e.g. cn-north-4a) of the Huawei Cloud ECS this process runs on, or null when it does not run
+     * on an ECS or the instance metadata service does not answer. The OpenStack-style metadata API is documented at
+     * support.huaweicloud.com (ecs_03_0166). To avoid mistaking another OpenStack cloud for it, the answer must carry an
+     * instance uuid, a zone, and a Huawei marker: {@code meta["metering.cloudServiceType"]} starting with "hws." or a
+     * zone in Huawei's naming. Cached for 10 minutes, so the short timeout on a machine outside the cloud is paid
+     * rarely. (The instance's security group must keep the default outbound rule TCP 80 to 169.254.0.0/16.)
+     */
+    private String ecsZone() {
+        long now = System.currentTimeMillis();
+        if (ecsCheckedAt != 0 && now - ecsCheckedAt < 600_000) {
+            return ecsZone;
+        }
+        String zone = null;
+        try {
+            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(400)).build();
+            HttpResponse<String> r = client.send(
+                    HttpRequest.newBuilder(URI.create("http://169.254.169.254/openstack/latest/meta_data.json"))
+                            .timeout(Duration.ofMillis(600)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            if (r.statusCode() == 200) {
+                JsonNode n = JSON.readTree(r.body());
+                String az = n.path("availability_zone").asText("");
+                boolean huawei = n.path("meta").path("metering.cloudServiceType").asText("").startsWith("hws.")
+                        || HUAWEI_AZ.matcher(az).matches();
+                if (n.hasNonNull("uuid") && !az.isBlank() && huawei) {
+                    zone = az;
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception ignore) {
+            // not running on an ECS
+        }
+        ecsZone = zone;
+        ecsCheckedAt = now;
+        return zone;
     }
 
     private static String hostOf(String jdbcUrl) {

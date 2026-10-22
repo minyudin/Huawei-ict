@@ -2,6 +2,7 @@ package com.myoguard.application;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.myoguard.application.agent.HealthAgentTools;
 import com.myoguard.application.support.AccessGuard;
 import com.myoguard.common.BizException;
 import com.myoguard.common.ErrorCode;
@@ -48,6 +49,7 @@ public class KnowledgeService {
     private final AccessGuard guard;
     private final MyoGuardProperties props;
     private final JsonCodec json;
+    private final HealthAgentTools tools;
 
     public ChatVO chat(ChatRequest req) {
         CurrentUser u = guard.user();
@@ -66,8 +68,16 @@ public class KnowledgeService {
         }
         String context = null;
         Long sessionId = req.getSessionId() != null ? req.getSessionId() : (conv == null ? null : conv.getSessionId());
-        if (Boolean.TRUE.equals(req.getIncludeSessionContext()) && sessionId != null) {
+        boolean withSession = Boolean.TRUE.equals(req.getIncludeSessionContext()) && sessionId != null;
+        if (withSession) {
             guard.session(sessionId);
+        }
+        List<HealthAgentTools.ToolResult> toolResults = List.of();
+        if (props.getAgent().isEnabled()) {
+            // health agent: pick read-only tools from the question, answer from their results
+            toolResults = tools.runAll(tools.plan(req.getQuestion(), withSession ? sessionId : null), u.userId(), withSession ? sessionId : null);
+            context = HealthAgentTools.context(toolResults);
+        } else if (withSession) {
             context = sessionContext(sessionId);
         }
         KnowledgeChatResponse resp = knowledgeClient.chat(KnowledgeChatRequest.builder().question(req.getQuestion())
@@ -86,6 +96,22 @@ public class KnowledgeService {
                     .eq(ConversationEntity::getId, conv.getId()).update();
         }
         List<Map<String, Object>> sources = sources(resp.getSources());
+        List<Map<String, Object>> toolCalls = new ArrayList<>();
+        for (HealthAgentTools.ToolResult r : toolResults) {
+            Map<String, Object> t = new LinkedHashMap<>();
+            t.put("name", r.name());
+            t.put("title", r.title());
+            t.put("summary", r.summary());
+            toolCalls.add(t);
+            // kept with the message, so a reopened conversation still shows which data the answer used
+            Map<String, Object> s = new LinkedHashMap<>();
+            s.put("type", "tool");
+            s.put("documentId", "tool:" + r.name());
+            s.put("title", r.title());
+            s.put("chunk", r.summary());
+            s.put("score", null);
+            sources.add(s);
+        }
         MessageEntity q = new MessageEntity();
         q.setConversationId(conv.getId());
         q.setRole("user");
@@ -99,7 +125,7 @@ public class KnowledgeService {
         a.setGeneratedBy(resp.getGeneratedBy());
         messageRepository.save(a);
         return ChatVO.builder().conversationId(conv.getId()).answer(resp.getAnswer()).sources(sources)
-                .generatedBy(resp.getGeneratedBy()).disclaimer(DISCLAIMER).build();
+                .generatedBy(resp.getGeneratedBy()).disclaimer(DISCLAIMER).toolCalls(toolCalls).build();
     }
 
     private static List<Map<String, Object>> sources(List<KnowledgeSource> list) {

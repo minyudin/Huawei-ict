@@ -1,7 +1,9 @@
 # MyoGuard 交接文档
 
-> 更新时间：2026-05 · 适用于本仓库 `main` 分支
+> 更新时间：2026-10 · 适用于本仓库 `main` 分支
 > 用途：让接手的人（或下一个开发会话）快速了解项目现状、设计语言和接下来要做的事。
+>
+> **线上环境与密钥**：已部署到华为云，公网 `http://123.249.39.176`（ECS + RDS + DCS + OBS + 盘古 + IoTDA）。所有地址、账号、密码、AK/SK、令牌记在**仓库外**的工作区根目录文件 `../MyoGuard_华为云部署信息与密钥.md`（不入库，不要复制进仓库）。服务器登录：本机 `ssh myoguard-ecs`。
 
 ---
 
@@ -33,6 +35,9 @@ cd backend-java;      java -jar target\myoguard-backend.jar --spring.profiles.ac
 cd frontend;          npm run dev                                             # :3000（开发模式 + 热更新）
 ```
 
+### 启动方式（华为云 ECS + RDS + DCS）
+完整的容器化部署栈见 [MyoGuard_ECS_RDS_DCS部署说明.md](./MyoGuard_ECS_RDS_DCS部署说明.md)：`bash deploy/scripts/prod.sh up -d --build`，配置写在 `deploy/docker/.env.prod`（从 `.env.prod.example` 复制，不入库）。本机开发用的 `OBS_*`、`LLM_*` 写在 `deploy/docker/.env`（从 `.env.example` 复制），`start-all.ps1` 会读取。
+
 ### 启动方式（Linux / 公网预览）
 ```bash
 docker compose -f deploy/docker/docker-compose.yml up -d mysql redis   # 3307 / 6379
@@ -61,7 +66,7 @@ cd frontend && npm run dev                                               # :3000
 - **前端只用开发模式**：`npm run dev`，不要再执行 `npm run build`。`scripts/dev.mjs` 会先编译一次 site 样式，再监听变化并启动 `next dev`。
 - **site 样式是预编译的**：`src/components/site/**`、`src/styles/site.src.css`、`tailwind.site.config.ts` 有改动时，开发脚本会自动重新生成 `src/styles/site.css`（不要手改这个文件）。不能在 Next 里用 `@config`，否则会污染全局样式。
 - **未测试的代码**：按需求方要求，导引页后半段至今的前端代码**写完未做测试或截图检查**。新工作台代码量较大，接手后建议先跑一次 `npm run typecheck` 排查编译错误。
-- **诚实标注**：当前模型只用仿真数据训练。界面上不得宣称自研模型的准确率；引用论文数据时注明出处（论文验证集：非疲劳 95%、疲劳 81.67%）。
+- **诚实标注**：当前模型只用仿真数据训练。界面上不得宣称自研模型的准确率；引用论文数据时注明出处（论文验证集：非疲劳 95%、疲劳 81.67%）。没有真实数据，所以**不再训练模型**（2026-10 决定）：已有的三个模型只做标注——工作台界面（`DataSourceText`）和文档统一写「仿真数据 · 非论文复现精度」。导引页是宣传页，保持原有文案，但不写真实数据或实测准确率，也不声称线上跑的是多视图 CNN（线上是随机森林）。
 - **沟通**：需求方要求用中文回复；导引页文案用英文，工作台用中文。
 
 ---
@@ -210,7 +215,7 @@ frontend/src/
 ### 5.2 未完成
 **模型与验证**
 - 生产模型 `rf-baseline-v1` 只用仿真数据训练。
-- 论文多视图网络（MindSpore）代码已实现，**尚未训练出模型**（12 通道、严格模式）。
+- 论文多视图网络（MindSpore）已在 12 通道仿真数据上训练过一次（准确率 0.753，随机森林 0.761，没有更好），**不再追加训练**，也不运行论文严格模式；它只作为对照模型，不上线。
 - `deploy/scripts/e2e_smoke.py` 在 Linux 上对真实服务跑过：66/68 通过。日报一项因 VM 是 UTC、后端是北京时间而查空，用北京日期查正确；知识库文档一项修复路径后为 5 篇（论文 md 不在仓库，脚本期望 ≥5）。
 - 前端工作台有 SWR 内存缓存（`hooks/useApi.ts`，登录 / 登出清空）和路由级居中 loading（`app/(workspace)/loading.tsx`）。
 
@@ -226,7 +231,7 @@ frontend/src/
 > 最新的状态和完整待办见 [ROADMAP.md](./ROADMAP.md)（2026-10）。
 
 1. 连上真实后端，把迁移后的页面逐个走一遍（目前只用 mock 数据检查过）。
-2. 训练论文的 12 通道多视图模型，完成端到端验证。
+2. 完成端到端验证（不训练模型，见上面的范围决定）。
 3. `package.json` 里的 `echarts`、`framer-motion` 已无代码使用，确认后可移除。
 
 ---
@@ -238,7 +243,8 @@ frontend/src/
 | HarmonyOS Sans SC（工作台字体） | HarmonyOS Sans Fonts License，可随网站分发 | `frontend/public/fonts/harmonyos/`，导入脚本 `frontend/scripts/build_harmonyos_font.mjs` |
 | HarmonyOS Sans SC（导引页字体） | 商用字体，**不入库** | 本地放在 `frontend/public/fonts/`，见该目录 README |
 | 人体背面图 | MIT（react-native-body-highlighter） | `frontend/src/components/site/bodyBack.ts`，许可证在 `brand/body/` |
-| 技术栈图标 | CC0（Simple Icons） | `frontend/src/components/site/stack.ts` |
+| 技术栈图标 | CC0（Simple Icons） | `frontend/src/components/site/stack.ts`，由 `brand/stack/build_stack_icons.mjs` 生成 |
+| 华为云服务图标（OBS、ECS、RDS、DCS、IoTDA、MaaS、AgentArts、MetaStudio、CodeArts） | 华为云官网的产品图标，版权归华为；仅用于标示本平台使用的华为云服务 | 用 `brand/stack/trace_huawei_icons.py` 从官方图标提取白色图形描成单色矢量，结果在 `brand/stack/huawei-icons.json` |
 | 论文配图 | CC BY 4.0（Zhang et al., InfoMat 2025） | `frontend/public/paper/`，导引页论文板块已注明出处 |
 | site 背景素材 | reference Bio 所有 | 只入库页面实际用到的 3 个文件（三角纹理、气泡、箭头） |
 | logo 字标 | Source Sans 3（OFL） | `brand/logo/` |

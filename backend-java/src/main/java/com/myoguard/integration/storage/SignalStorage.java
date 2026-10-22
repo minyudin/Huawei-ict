@@ -32,4 +32,12 @@ public interface SignalStorage {
     float[] read(Long sessionId, String channel, long startSample, int count);
 
     List<StoredFile> files(Long sessionId, List<String> channels);
+
+    /**
+     * Whether the backing store is usable: "OK", "CHECKING" (no answer yet) or "ERROR: ...". Must be cheap and
+     * non-blocking (it is read by /system/info); local storage is always OK.
+     */
+    default String healthCheck() {
+        return "OK";
+    }
 }

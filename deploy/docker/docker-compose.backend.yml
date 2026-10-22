@@ -79,8 +79,18 @@ services:
       MYOGUARD_FORECAST_IAM_USERNAME: ${MYOGUARD_FORECAST_IAM_USERNAME:-}
       MYOGUARD_FORECAST_IAM_PASSWORD: ${MYOGUARD_FORECAST_IAM_PASSWORD:-}
       MYOGUARD_FORECAST_MAE_MINUTES: ${MYOGUARD_FORECAST_MAE_MINUTES:-}
+      # Raw EMG on Huawei Cloud OBS instead of the session_data volume (docs/MyoGuard_OBS接入说明.md)
+      MYOGUARD_STORAGE_TYPE: ${MYOGUARD_STORAGE_TYPE:-LOCAL_FILE}
+      OBS_ENDPOINT: ${OBS_ENDPOINT:-}
+      OBS_BUCKET: ${OBS_BUCKET:-}
+      OBS_ACCESS_KEY: ${OBS_ACCESS_KEY:-}
+      OBS_SECRET_KEY: ${OBS_SECRET_KEY:-}
+      OBS_STAGING_ROOT: /data/obs-staging
+      MYOGUARD_AGENT_TOOLS_TOKEN: ${MYOGUARD_AGENT_TOOLS_TOKEN:-}
+      MYOGUARD_COACH_VIDEOS: ${MYOGUARD_COACH_VIDEOS:-}
     volumes:
       - session_data:/data/sessions
+      - obs_staging:/data/obs-staging
     ports:
       - "${JAVA_PORT:-8080}:8080"
 
@@ -89,3 +99,4 @@ volumes:
   redis_data:
   knowledge_data:
   session_data:
+  obs_staging:

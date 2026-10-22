@@ -4,7 +4,9 @@ ENV PYTHONUNBUFFERED=1 MYOGUARD_AI_HOST=0.0.0.0 MYOGUARD_AI_PORT=8000 MYOGUARD_A
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/backend-ai
 COPY backend-ai/requirements.txt .
-RUN pip install --no-cache-dir --retries 10 --timeout 120 -r requirements.txt
+# Optional PyPI mirror for slow networks (e.g. https://repo.huaweicloud.com/repository/pypi/simple); empty = pypi.org
+ARG PIP_INDEX_URL=
+RUN pip install --no-cache-dir --retries 10 --timeout 120 ${PIP_INDEX_URL:+-i $PIP_INDEX_URL} -r requirements.txt
 COPY backend-ai/ .
 COPY data/models /app/data/models
 # model_registry.json stores absolute paths from the training machine; point them at the image's models dir.

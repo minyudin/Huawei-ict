@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The Docker image builds with NEXT_OUTPUT=standalone (a self-contained server.js); local dev / `next start` are unaffected.
+  output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   // public/ files are served with max-age=0 by default, so every page change revalidates each image and font.
   // Artwork may be replaced in place (no content hash), hence a day plus a week of stale-while-revalidate.
   async headers() {
