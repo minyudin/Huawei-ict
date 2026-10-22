@@ -1,0 +1,4 @@
+﻿技术栈图标（单色 SVG），用于 PPT 绘制技术路线图等配图。
+- 深青 #2F7F78 与灰色 #6B7270 两套；PPT 中插入 SVG 后可用「图形格式 → 图形填充」改成任意颜色。
+- 来源：Simple Icons（CC0）；MindSpore 取自官方标志；华为云各服务图标由官网产品图标提取白色图形描成单色矢量（版权归华为，仅用于标示所用的华为云服务）。
+- 共 27 个：Huawei Cloud、MindSpore、Pangu · MaaS、Spring Boot、ECS、Python、RDS、FastAPI、DCS、Next.js、OBS、React、IoTDA、MQTT、AgentArts、TypeScript、MetaStudio、scikit-learn、CodeArts、HarmonyOS Sans、OpenJDK、MySQL、Redis、Tailwind CSS、GSAP、Docker、NGINX
