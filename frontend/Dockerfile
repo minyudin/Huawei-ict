@@ -10,7 +10,12 @@ FROM node:20-alpine AS deps
 WORKDIR /app
 ARG NPM_REGISTRY=https://registry.npmjs.org
 COPY package.json package-lock.json ./
-RUN npm config set registry "$NPM_REGISTRY" && npm ci
+# npm ci downloads from the "resolved" URLs pinned in package-lock.json (they point at registry.npmmirror.com) and
+# ignores the configured registry, so point them at NPM_REGISTRY first. Same path layout on every npm registry.
+RUN REG="${NPM_REGISTRY%/}/" \
+    && sed -i -E "s#\"resolved\": \"https://registry\.(npmmirror\.com|npmjs\.org)/#\"resolved\": \"${REG}#g" package-lock.json \
+    && npm config set registry "$REG" \
+    && npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
 
 FROM node:20-alpine AS build
 WORKDIR /app
