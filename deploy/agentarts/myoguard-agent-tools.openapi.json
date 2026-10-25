@@ -1,0 +1,232 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MyoGuard 健康工具",
+    "version": "1.0.0",
+    "description": "MyoGuard 腰部肌电疲劳监测平台的只读健康工具，供华为云 AgentArts 智能体调用。\n每次调用都以 username 指定的用户身份执行，只能看到该用户自己的数据。\n鉴权：请求头 X-Agent-Token（与后端环境变量 MYOGUARD_AGENT_TOOLS_TOKEN 相同）。\n导入前把下面 servers.url 改成你们的公网域名，例如 https://myoguard.example.com/api/v1。\nAgentArts 插件只能导入 JSON 文件，并建议使用域名而不是 IP：用同目录的 myoguard-agent-tools.openapi.json 导入。\n"
+  },
+  "servers": [
+    {
+      "url": "https://YOUR_DOMAIN/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "agentToken": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "agentToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Agent-Token"
+      }
+    },
+    "parameters": {
+      "username": {
+        "name": "username",
+        "in": "query",
+        "required": true,
+        "description": "要查询的 MyoGuard 用户名（演示账号为 demo）",
+        "schema": {
+          "type": "string",
+          "example": "demo"
+        }
+      },
+      "sessionId": {
+        "name": "sessionId",
+        "in": "query",
+        "required": false,
+        "description": "会话 ID（只有 session_status 需要）",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "ToolResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "0 表示成功"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string",
+                "description": "一段中文总结，可直接作为回答依据"
+              },
+              "data": {
+                "description": "结构化数据"
+              },
+              "disclaimer": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/agent-tools/compare_days": {
+      "get": {
+        "operationId": "compare_days",
+        "summary": "今天与昨天对比",
+        "description": "返回今天和昨天各自的监测次数、累计时长、平均和最高风险分（0–100）、高风险预警次数和完成干预次数。用户问\"为什么今天风险比昨天高\"时先调用它。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-tools/weekly_trend": {
+      "get": {
+        "operationId": "weekly_trend",
+        "summary": "近 7 天趋势",
+        "description": "返回近 7 天每天的平均 / 最高风险分和监测次数，以及风险最高的一天。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-tools/baseline": {
+      "get": {
+        "operationId": "baseline",
+        "summary": "个人基线",
+        "description": "返回用户的个人肌电基线（MDF 中值频率、多峰比例、RMS、疲劳概率）。MDF 低于基线、多峰比例高于基线说明更疲劳。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-tools/interventions": {
+      "get": {
+        "operationId": "interventions",
+        "summary": "近期干预",
+        "description": "返回近 7 天的干预建议（起身拉伸、站立活动、步行等）及完成情况。制定干预计划前调用。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-tools/recent_sessions": {
+      "get": {
+        "operationId": "recent_sessions",
+        "summary": "近期会话",
+        "description": "返回最近 10 次监测会话的时间、时长、数据来源（SIMULATION 为仿真）和最新风险分。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-tools/session_status": {
+      "get": {
+        "operationId": "session_status",
+        "summary": "会话实时状态",
+        "description": "返回某次会话的久坐时长、疲劳概率、风险分、疲劳阶段、信号质量和平均 MDF。需要 sessionId（可先调用 recent_sessions 获取）。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username"
+          },
+          {
+            "$ref": "#/components/parameters/sessionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@
 | 3 | **MaaS / 盘古** | ✅ **已接入**（2026-10-22 实测，模型 `openpangu-2.0-flash`） | 已完成 | `LLM_API_KEY`（`LLM_BASE_URL`、`LLM_MODEL` 已预填） |
 | 4 | **ECS + RDS + DCS** | ✅ **已接入**（2026-10-23，`http://123.249.39.176`） | 已完成 | `MYSQL_*` `REDIS_*` `PUBLIC_ORIGIN` 等 |
 | 5 | **IoTDA** | ✅ **已接入**（2026-10-23，设备 `huawei-dmy`） | 已完成 | `MYOGUARD_IOTDA_ENABLED` `MYOGUARD_IOTDA_FORWARD_TOKEN` |
-| 6 | **AgentArts** 健康智能体 | 完成：6 个只读健康工具、OpenAPI 描述、提示词、应用内助手按问题调用工具 | 申请公测、建智能体、导入工具 | `MYOGUARD_AGENT_TOOLS_TOKEN` |
+| 6 | **AgentArts** 健康智能体 | 完成：6 个只读健康工具、OpenAPI 描述、提示词、应用内助手按问题调用工具 | **先配域名（插件不建议用 IP）**，再导入插件（JSON）、建单智能体、发布 | `MYOGUARD_AGENT_TOOLS_TOKEN` |
 | 7 | **MetaStudio** 数字人 | 「看示范」播放位完成；「起身拉伸」已在 MetaStudio 合成（14 秒，截图 `docs/assets/huaweicloud/`），**账号剩余时长 0，未导出视频** | 有时长后点「合成视频」，上传 OBS `coach/` | `MYOGUARD_COACH_VIDEOS` |
 | 8 | **CodeArts** | 完成：流水线部署脚本 `codearts-deploy.sh` | 建项目、导入代码仓、建流水线；**码道的使用记录必须由团队自己留** | — |
 | — | 盘古预测「还能坐多久」 | 代码完成，默认关闭 | **搁置**（不训练模型） | — |
@@ -166,26 +166,23 @@ python simulator/simulator.py --transport iotda --iotda-host <MQTTS 接入地址
 
 **代码现状**：
 - 后端有 6 个**只读**健康工具：今天与昨天对比、近 7 天趋势、个人基线、近期干预、近期会话、会话状态。
-- AgentArts 通过 `GET http://<公网地址>/api/v1/agent-tools/<工具名>?username=demo` 调用这些工具，请求头带 `X-Agent-Token` 鉴权。
-- 工具描述文件：[`deploy/agentarts/myoguard-agent-tools.openapi.yaml`](../deploy/agentarts/myoguard-agent-tools.openapi.yaml)；智能体提示词：[`deploy/agentarts/agent-instructions.md`](../deploy/agentarts/agent-instructions.md)。
+- AgentArts 通过 `GET https://<公网域名>/api/v1/agent-tools/<工具名>?username=demo` 调用这些工具，请求头带 `X-Agent-Token` 鉴权。
+- 工具描述文件：[`myoguard-agent-tools.openapi.json`](../deploy/agentarts/myoguard-agent-tools.openapi.json)（导入用，由同目录的 `.yaml` 转换生成，两份内容一致）；智能体提示词：[`deploy/agentarts/agent-instructions.md`](../deploy/agentarts/agent-instructions.md)。
 - 应用内的 AI 助手也用同一套工具：问「为什么今天风险比昨天高」时会自己查两天的数据和基线，回答下方显示「依据：今天与昨天对比、个人基线」。这部分不依赖 AgentArts，部署后就能用。
 
-**控制台操作**：
-1. 打开 **智果 AgentArts 智能体平台**产品页 → **申请公测**（等待通过）。
-2. 先生成工具令牌（`openssl rand -hex 24`），写进 `.env.prod`，再执行 `bash deploy/scripts/prod.sh up -d` 让它生效：
-   ```
-   MYOGUARD_AGENT_TOOLS_TOKEN=<令牌>
-   ```
-3. 在 AgentArts 里**创建智能体**：
-   - 模型选盘古（或平台可选的其他模型）；
-   - 把 `agent-instructions.md` 的内容粘贴到「人设与回复逻辑」（或同类的提示词栏）。
-4. **添加工具 / 插件**：
-   - 选择「通过 OpenAPI 导入」（或「自定义 HTTP 工具」）；
-   - 上传 `myoguard-agent-tools.openapi.yaml`；
-   - 导入前把文件里的 `servers.url` 改成 `http://<ECS 公网 IP>/api/v1`；
-   - 鉴权选 **API Key / 请求头**：名称 `X-Agent-Token`，值为上一步的令牌。
-5. 在调试窗口问：**「为什么今天风险比昨天高？」**，确认智能体调用了 `compare_days`、`baseline` 后再回答。
-6. 发布智能体（发布成网页或 API 渠道，按平台提供的方式）。
+**控制台操作**（2026-10-25 按华为云官方文档核对；文档链接附在每一步后面）：
+
+> **先决条件：要有一个能从公网访问的域名，最好是 HTTPS。** 官方 FAQ 说明插件 URL 用 IP 地址可能被拦截，建议改用域名（[FAQ](https://support.huaweicloud.com/agentarts_faq/agentarts_09_0030.html)）。网关的 REST API Target 明确要求 HTTPS（[REST API](https://support.huaweicloud.com/highcode-agentarts/agentarts_10_072.html)）。现在演示环境只有 `http://123.249.39.176`，所以要先按《ECS / RDS / DCS 部署说明》第 6 节配置域名和证书。中国大陆域名需要 ICP 备案。是否能用 APIG 分配的调试域名代替，还没核实。
+
+1. **开通服务**：开通 AgentArts。体验版免费，包含 20 CU 额度；首次开通 MaaS 赠送 200 万 tokens（[免费套餐](https://support.huaweicloud.com/price-agentarts/agentarts_08_0001.html)）。
+2. **生成工具令牌**：执行 `openssl rand -hex 24`，把结果写进 `.env.prod` 的 `MYOGUARD_AGENT_TOOLS_TOKEN=<令牌>`，再执行 `bash deploy/scripts/prod.sh up -d`。
+3. **创建插件**：进入「我的资产 > 插件 > 创建插件」，选择「OpenAPI 导入」，上传 [`myoguard-agent-tools.openapi.json`](../deploy/agentarts/myoguard-agent-tools.openapi.json)。平台只支持导入 JSON 文件和 GET / POST 接口，YAML 文件不能导入。上传前把文件里的 `servers.url` 改成 `https://<你们的域名>/api/v1`（[基于 API 创建插件](https://support.huaweicloud.com/lowcode-agentarts/agentarts_05_0126.html)）。
+   - **导入后要手动配置鉴权**：平台不会解析文件里的鉴权配置。鉴权方式选「API Key」，密钥位置选 Header，参数名称填 `X-Agent-Token`，参数值填第 2 步生成的令牌。
+   - 逐个检查 6 个工具（`compare_days`、`weekly_trend`、`baseline`、`interventions`、`recent_sessions`、`session_status`）的参数，确认 `username` 已正确解析。然后调试并发布插件（[调试发布插件](https://support.huaweicloud.com/lowcode-agentarts/agentarts_05_0129.html)）。
+4. **创建单智能体**：进入「开发中心 > 智能体管理 > 单智能体 > 创建单智能体」。模型选平台提供的盘古或其他 MaaS 模型；「插件」选上一步创建的插件；把 [`agent-instructions.md`](../deploy/agentarts/agent-instructions.md) 的内容粘贴到「提示词」（[在单智能体中使用插件](https://support.huaweicloud.com/lowcode-agentarts/agentarts_05_0131.html)）。
+   - 不要用 Managed Agents：它的工具只有内置的 bash / 文件工具和 Skill，不能直接挂我们的 HTTP 接口（[设置智能体](https://support.huaweicloud.com/managedagents-agentarts/agentarts_13_0004.html)）。
+5. **调试**：在右侧调试窗口问「为什么今天风险比昨天高？」。回复中应出现「调用了插件」的标识，并调用了 `compare_days`，必要时还会调用 `baseline`。
+6. **发布**：点「提交版本」，然后在「渠道管理」里发布网页分享渠道。生成的链接 **24 小时后失效**，演示前要重新生成；默认每天限 100 次调用（[发布为网页应用](https://support.huaweicloud.com/lowcode-agentarts/agentarts_05_0032.html)）。如果要用 API 调用，参考[通过 API 调用单智能体](https://support.huaweicloud.com/lowcode-agentarts/agentarts_05_0038.html)。
 
 **确认成功**：
 - AgentArts 调试窗口能看到工具调用记录和返回的数据；

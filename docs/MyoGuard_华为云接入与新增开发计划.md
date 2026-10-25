@@ -24,7 +24,7 @@
 | 一、待接入 | CodeArts Pipeline | 部署脚本完成 · 未建流水线 | CodeArts 项目 |
 | 已接入 | IoTDA 虚拟贴片接入 | **已接入**（2026-10-23 实测，平台命令未测；[接入说明](MyoGuard_IoTDA接入说明.md)） | — |
 | 二、新做 | 盘古预测大模型「还能坐多久」 | 代码完成 · 本地已测 · 搁置（不训练模型，接口保持关闭）（[接入说明](MyoGuard_盘古预测接入说明.md)） | ModelArts Studio 预测大模型 |
-| 二、新做 | AgentArts 健康智能体 | 代码完成：6 个只读工具、工具接口、OpenAPI 与提示词；应用内助手已按问题调用 · AgentArts 侧未配置 | AgentArts 公测资格 |
+| 二、新做 | AgentArts 健康智能体 | 代码完成：6 个只读工具、工具接口、OpenAPI 与提示词；应用内助手已按问题调用 · AgentArts 侧未配置（官方要求插件用域名，先要配域名；步骤见控制台手册第 6 节） | AgentArts 公测资格 |
 | 二、新做 | MetaStudio 数字人教练 | 代码完成：「看示范」播放位、OBS 签名链接；「起身拉伸」已在 MetaStudio 合成（截图存 `docs/assets/huaweicloud/`），剩余时长 0 未导出 | MetaStudio 视频时长 |
 | 二、新做（后置） | 鸿蒙元服务（DevEco 模拟器） | 代码完成：服务卡片、风险页、干预页、健康助手问答 · **未编译、未在模拟器运行**（[接入说明](MyoGuard_鸿蒙元服务接入说明.md)） | DevEco Studio、开发者账号 |
 | 二、新做（后置） | GeminiDB Influx 时序存储 | 未开始 | GeminiDB 实例 |

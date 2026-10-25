@@ -6,9 +6,10 @@ info:
     MyoGuard 腰部肌电疲劳监测平台的只读健康工具，供华为云 AgentArts 智能体调用。
     每次调用都以 username 指定的用户身份执行，只能看到该用户自己的数据。
     鉴权：请求头 X-Agent-Token（与后端环境变量 MYOGUARD_AGENT_TOOLS_TOKEN 相同）。
-    导入前把下面 servers.url 改成你们的公网地址，例如 http://203.0.113.10/api/v1。
+    导入前把下面 servers.url 改成你们的公网域名，例如 https://myoguard.example.com/api/v1。
+    AgentArts 插件只能导入 JSON 文件，并建议使用域名而不是 IP：用同目录的 myoguard-agent-tools.openapi.json 导入。
 servers:
-  - url: http://YOUR_PUBLIC_ADDRESS/api/v1
+  - url: https://YOUR_DOMAIN/api/v1
 security:
   - agentToken: []
 components:
