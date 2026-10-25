@@ -1,0 +1,11 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "MyoGuard 腰肌疲劳风险元服务" },
+    { "name": "EntryAbility_desc", "value": "查看腰肌疲劳风险，执行干预" },
+    { "name": "EntryAbility_label", "value": "MyoGuard" },
+    { "name": "EntryFormAbility_label", "value": "腰肌风险卡片" },
+    { "name": "EntryFormAbility_desc", "value": "桌面显示当前腰肌疲劳风险" },
+    { "name": "widget_display_name", "value": "腰肌风险" },
+    { "name": "widget_desc", "value": "当前监测的风险分、等级和干预提醒" }
+  ]
+}
