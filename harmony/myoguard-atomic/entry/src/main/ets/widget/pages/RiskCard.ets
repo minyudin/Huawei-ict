@@ -10,6 +10,7 @@ struct RiskCard {
   @LocalStorageProp('meta') meta: string = '打开元服务登录';
   @LocalStorageProp('color') color: string = '#8A8780';
   @LocalStorageProp('openIntervention') openIntervention: string = '0';
+  @LocalStorageProp('aiQuestion') aiQuestion: string = '我这周的状态怎么样？';
   @LocalStorageProp('updatedAt') updatedAt: string = '';
 
   build() {
@@ -55,6 +56,19 @@ struct RiskCard {
               postCardAction(this, { action: 'router', abilityName: 'EntryAbility', params: { target: 'intervention' } });
             })
         }
+        Text('问 AI')
+          .fontSize(12)
+          .fontColor('#2F7F78')
+          .border({ width: 1, color: '#94D4C6', radius: 12 })
+          .padding({ left: 10, right: 10, top: 3, bottom: 3 })
+          .margin({ left: this.openIntervention === '1' ? 6 : 0 })
+          .onClick(() => {
+            postCardAction(this, {
+              action: 'router',
+              abilityName: 'EntryAbility',
+              params: { target: 'assistant', question: this.aiQuestion }
+            });
+          })
         Blank()
         Text(this.updatedAt).fontSize(10).fontColor('#141414').opacity(0.4)
       }

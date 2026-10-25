@@ -12,6 +12,8 @@ export class CardData {
   meta: string = '打开元服务登录';
   color: string = INK_MUTED;
   openIntervention: string = '0';
+  // Preset question sent when the card's「问 AI」button is tapped; picked from the current state.
+  aiQuestion: string = '我这周的状态怎么样？';
   updatedAt: string = '';
 }
 
@@ -38,6 +40,7 @@ export function cardFromState(summary: DashboardSummary | null, interventions: I
   c.meta = `已监测 ${minutesText(s.durationSeconds)}`;
   const open = interventions.filter((i: Intervention) => isOpenIntervention(i));
   c.openIntervention = open.length > 0 ? '1' : '0';
+  c.aiQuestion = open.length > 0 || s.riskLevel === 'HIGH' ? '我现在应该做什么？' : '我现在的腰肌状态怎么样？';
   if (open.length > 0) {
     c.meta = open[0].title;
   }

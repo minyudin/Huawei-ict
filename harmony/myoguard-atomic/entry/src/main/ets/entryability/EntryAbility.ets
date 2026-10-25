@@ -1,32 +1,39 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 
-// The card opens the service with postCardAction router params { target: 'risk' | 'intervention' }.
-// The target is handed to pages/Index through AppStorage; Index opens the intervention page when asked.
-// Must match @StorageLink('myoguard.launchTarget') in pages/Index.ets.
+// The card opens the service with postCardAction router params
+// { target: 'risk' | 'intervention' | 'assistant', question?: string }.
+// They are handed to pages/Index through AppStorage; Index opens the requested page.
+// Keys must match the @StorageLink names in pages/Index.ets.
 const LAUNCH_TARGET_KEY: string = 'myoguard.launchTarget';
+const LAUNCH_QUESTION_KEY: string = 'myoguard.launchQuestion';
 
-function readTarget(want: Want): string {
+function readParam(want: Want, name: string, fallback: string): string {
   const raw = want?.parameters?.params as string | undefined;
   if (raw === undefined) {
-    return 'risk';
+    return fallback;
   }
   try {
     const params = JSON.parse(raw) as Record<string, string>;
-    const t: string | undefined = params['target'];
-    return t === undefined ? 'risk' : t;
+    const v: string | undefined = params[name];
+    return v === undefined ? fallback : v;
   } catch (e) {
-    return 'risk';
+    return fallback;
   }
+}
+
+function saveLaunch(want: Want): void {
+  AppStorage.setOrCreate<string>(LAUNCH_QUESTION_KEY, readParam(want, 'question', ''));
+  AppStorage.setOrCreate<string>(LAUNCH_TARGET_KEY, readParam(want, 'target', 'risk'));
 }
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    AppStorage.setOrCreate<string>(LAUNCH_TARGET_KEY, readTarget(want));
+    saveLaunch(want);
   }
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    AppStorage.setOrCreate<string>(LAUNCH_TARGET_KEY, readTarget(want));
+    saveLaunch(want);
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {

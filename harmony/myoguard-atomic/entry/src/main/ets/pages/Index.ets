@@ -11,6 +11,11 @@ class InterventionParams {
   sessionId: string = '';
 }
 
+class AssistantParams {
+  sessionId: string = '';
+  question: string = '';
+}
+
 @Entry
 @Component
 struct Index {
@@ -25,6 +30,7 @@ struct Index {
   @State rt: Realtime | null = null;
   @State openIvs: Intervention[] = [];
   @StorageLink('myoguard.launchTarget') launchTarget: string = 'risk';
+  @StorageLink('myoguard.launchQuestion') launchQuestion: string = '';
   private store: Store | null = null;
   private timer: number = -1;
   private lastLevel: string = '';
@@ -127,7 +133,20 @@ struct Index {
       if (this.openIvs.length > 0) {
         this.openIntervention();
       }
+    } else if (this.launchTarget === 'assistant') {
+      this.launchTarget = 'risk';
+      const q = this.launchQuestion;
+      this.launchQuestion = '';
+      this.openAssistant(q);
     }
+  }
+
+  private openAssistant(question: string): void {
+    const s = this.summary?.latestSession;
+    const params = new AssistantParams();
+    params.sessionId = s !== null && s !== undefined && s.status === 'RUNNING' ? s.sessionId : '';
+    params.question = question;
+    this.getUIContext().getRouter().pushUrl({ url: 'pages/Assistant', params: params });
   }
 
   private openIntervention(): void {
@@ -233,6 +252,7 @@ struct Index {
       Row() {
         Text(this.nickname.length > 0 ? `${this.nickname}，你好` : 'MyoGuard').fontSize(14).fontColor(INK_MUTED)
         Blank()
+        Text('问 AI').fontSize(13).fontColor(TEAL_DEEP).margin({ right: 16 }).onClick(() => { this.openAssistant(''); })
         Text('退出').fontSize(13).fontColor(TEAL_DEEP).onClick(() => { this.logout(); })
       }
       .width('100%')

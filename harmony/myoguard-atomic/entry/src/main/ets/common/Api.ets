@@ -73,6 +73,35 @@ export interface Intervention {
   status: string;
 }
 
+export interface KnowledgeSource {
+  documentId: string | null;
+  title: string;
+  chunk: string;
+  type: string | null;
+}
+
+export interface AgentToolCall {
+  name: string;
+  title: string;
+  summary: string;
+}
+
+export interface ChatResult {
+  conversationId: string;
+  answer: string;
+  sources: KnowledgeSource[] | null;
+  disclaimer: string | null;
+  generatedBy: string | null;
+  toolCalls: AgentToolCall[] | null;
+}
+
+interface ChatBody {
+  conversationId: string | null;
+  question: string;
+  sessionId: string | null;
+  includeSessionContext: boolean;
+}
+
 interface CreatedSession {
   sessionId: string;
   status: string;
@@ -102,6 +131,8 @@ interface LoginBody {
 }
 
 const TIMEOUT_MS: number = 8000;
+// The gateway waits up to 90 s for the knowledge service (application.yml knowledge read-timeout-ms).
+const CHAT_TIMEOUT_MS: number = 95000;
 
 export class MyoGuardApi {
   private baseUrl: string;
@@ -112,7 +143,7 @@ export class MyoGuardApi {
     this.token = token;
   }
 
-  private async call<T>(method: http.RequestMethod, path: string, body?: Object): Promise<T> {
+  private async call<T>(method: http.RequestMethod, path: string, body?: Object, timeoutMs?: number): Promise<T> {
     const req = http.createHttp();
     const header: Record<string, string> = { 'Content-Type': 'application/json' };
     if (this.token.length > 0) {
@@ -126,7 +157,7 @@ export class MyoGuardApi {
         expectDataType: http.HttpDataType.STRING,
         usingCache: false,
         connectTimeout: TIMEOUT_MS,
-        readTimeout: TIMEOUT_MS
+        readTimeout: timeoutMs ?? TIMEOUT_MS
       });
       const text = res.result as string;
       let env: Envelope<T> | null = null;
@@ -170,6 +201,17 @@ export class MyoGuardApi {
 
   completeIntervention(interventionId: string): Promise<Intervention> {
     return this.call<Intervention>(http.RequestMethod.POST, `/interventions/${interventionId}/complete`);
+  }
+
+  // Same call as the web assistant: the gateway's health agent picks tools that read this session's data.
+  chat(conversationId: string, question: string, sessionId: string): Promise<ChatResult> {
+    const body: ChatBody = {
+      conversationId: conversationId.length > 0 ? conversationId : null,
+      question: question,
+      sessionId: sessionId.length > 0 ? sessionId : null,
+      includeSessionContext: sessionId.length > 0
+    };
+    return this.call<ChatResult>(http.RequestMethod.POST, '/knowledge/chat', body, CHAT_TIMEOUT_MS);
   }
 
   finishSession(sessionId: string): Promise<Object> {

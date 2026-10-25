@@ -26,7 +26,7 @@
 | 二、新做 | 盘古预测大模型「还能坐多久」 | 代码完成 · 本地已测 · 搁置（不训练模型，接口保持关闭）（[接入说明](MyoGuard_盘古预测接入说明.md)） | ModelArts Studio 预测大模型 |
 | 二、新做 | AgentArts 健康智能体 | 代码完成：6 个只读工具、工具接口、OpenAPI 与提示词；应用内助手已按问题调用 · AgentArts 侧未配置 | AgentArts 公测资格 |
 | 二、新做 | MetaStudio 数字人教练 | 代码完成：「看示范」播放位、OBS 签名链接；「起身拉伸」已在 MetaStudio 合成（截图存 `docs/assets/huaweicloud/`），剩余时长 0 未导出 | MetaStudio 视频时长 |
-| 二、新做（后置） | 鸿蒙元服务（DevEco 模拟器） | 代码完成：服务卡片、风险页、干预页 · **未编译、未在模拟器运行**（[接入说明](MyoGuard_鸿蒙元服务接入说明.md)） | DevEco Studio、开发者账号 |
+| 二、新做（后置） | 鸿蒙元服务（DevEco 模拟器） | 代码完成：服务卡片、风险页、干预页、健康助手问答 · **未编译、未在模拟器运行**（[接入说明](MyoGuard_鸿蒙元服务接入说明.md)） | DevEco Studio、开发者账号 |
 | 二、新做（后置） | GeminiDB Influx 时序存储 | 未开始 | GeminiDB 实例 |
 
 云架构页 `/cloud` 已按上表如实标注每个华为云节点（读取 `GET /api/v1/system/info` 的 `deployment` 字段，见接口文档 21.2）。控制台操作统一见《[华为云控制台操作手册](./MyoGuard_华为云控制台操作手册.md)》。
@@ -144,7 +144,7 @@
 
 | 项目 | 内容 | 需要 |
 |---|---|---|
-| 鸿蒙元服务 | **代码完成，未编译、未运行**（`harmony/myoguard-atomic/`，[接入说明](MyoGuard_鸿蒙元服务接入说明.md)）：桌面风险卡片、风险页、干预页，调用 Java 网关现有接口；手表端、系统推送未做 | DevEco Studio、华为开发者账号 |
+| 鸿蒙元服务 | **代码完成，未编译、未运行**（`harmony/myoguard-atomic/`，[接入说明](MyoGuard_鸿蒙元服务接入说明.md)）：桌面风险卡片、风险页、干预页、健康助手问答，调用 Java 网关现有接口；手表端、系统推送未做 | DevEco Studio、华为开发者账号 |
 | GeminiDB Influx | 逐窗口特征与风险曲线写入时序库，历史趋势查询改从时序库读 | GeminiDB 实例（最低规格为付费集群） |
 | 模型「关注区域」 | `backend-ai` 已计算遮挡显著性，在分析页展示 | 无 |
 
