@@ -5,11 +5,10 @@
 <title>MyoGuard · Logo 开场</title>
 <!--
   MyoGuard logo 开场动画（单文件预览）。由 build.py 从 frontend/public/brand/myoguard-logo-color.svg 生成。
-  正式使用在导引页 preloader：frontend/src/components/landing/IntroPreloader.tsx（同一套 class 与节奏，CSS 见 intro.css）。
-  改动画：改 intro.css 的 keyframes；本文件只负责预览，build.py 会把 intro.css 内联到 index.html。
+  动画在同目录 intro.css；build.py 会把它内联到 index.html，得到真正的单文件。不进前端代码。
   操作：点击或 Space 重播 · ?loop=1 自动循环 · ?bg=white 白底
 -->
-<link rel="stylesheet" href="../../../frontend/src/components/landing/intro.css"/>
+<link rel="stylesheet" href="intro.css"/>
 <style>
   html,body{margin:0;height:100%;background:var(--mg-bg,#f4f2eb);overflow:hidden}
   body{display:grid;place-items:center;cursor:pointer}

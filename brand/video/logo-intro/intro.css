@@ -1,4 +1,4 @@
-/* MyoGuard logo 开场（导引页 preloader）。部件 class 由 brand/video/logo-intro/build.py 打在 SVG 上。
+/* MyoGuard logo 开场（视频用，单文件 HTML）。部件 class 由 build.py 打在 SVG 上。
    节奏：弧线擦出 → 躯干笔触 → 椎骨逐节落定 → 贴片 / 电极 → 波形描边 → 文字升起（约 2.6 s）。
    所有动画只在 .mg-play 下运行，去掉该 class 再加回即可重播。 */
 
@@ -58,23 +58,6 @@
 .mg-play .myo { animation-delay: 1.95s; } .mg-play .guard { animation-delay: 2.05s; }
 .mg-play .tagline { animation-delay: 2.35s; animation-duration: .7s; }
 @keyframes mg-rise-14 { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-
-/* ───────── preloader 遮罩与落位（IntroPreloader.tsx） ───────── */
-.mg-intro { position: fixed; inset: 0; z-index: 300; background: #f4f2eb; display: grid; place-items: center; pointer-events: none; }
-.mg-intro-float .mg-stage { position: relative; width: min(64vw, 115vh); transform-origin: 0 0; will-change: transform; }
-.mg-intro-float .mg-logo { display: block; width: 100%; height: auto; }
-/* 落位时：整个 stage 用 transform 飞到页眉 logo 的位置（JS 计算），同时彩色 logo 淡出、白色 logo 淡入 */
-.mg-intro-float.mg-handoff .mg-stage { transition: transform 1.05s cubic-bezier(.7, 0, .15, 1); }
-.mg-intro-float .mg-white { position: absolute; inset: 0; width: 100%; height: auto; opacity: 0; }
-.mg-intro-float.mg-handoff .mg-white { transition: opacity .55s ease .45s; opacity: 1; }
-.mg-intro-float.mg-handoff .mg-logo { transition: opacity .55s ease .45s; opacity: 0; }
-/* 遮罩：从下往上揭开（clip-path），节奏与落位一致 */
-.mg-intro.mg-handoff { clip-path: inset(0 0 0 0); animation: mg-reveal 1.05s cubic-bezier(.7, 0, .15, 1) both; background: #f4f2eb; }
-@keyframes mg-reveal { to { clip-path: inset(0 0 100% 0); } }
-.mg-intro-float { position: fixed; inset: 0; z-index: 301; pointer-events: none; display: grid; place-items: center; }
-/* 落位完成前隐藏页眉自己的 logo，避免出现两个 */
-body.mg-intro-running .site header img[alt="MyoGuard"] { opacity: 0; }
-body.mg-intro-done .site header img[alt="MyoGuard"] { transition: opacity .2s; }
 
 @media (prefers-reduced-motion: reduce) {
   .mg-play, .mg-play * { animation-duration: .01ms !important; animation-delay: 0s !important; }
