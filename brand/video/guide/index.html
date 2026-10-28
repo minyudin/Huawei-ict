@@ -40,7 +40,9 @@
   #fx .brk { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #fx .lead { fill: none; stroke-width: 1; }
   #fx .brk, #fx .lead, #fx .ldot { filter: drop-shadow(0 0 1.4px rgba(20, 20, 20, .5)); }
-  #login { clip-path: circle(0px at 0 0); }
+  #login { opacity: 0; }
+  #wipe { position: absolute; left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, #50b9af 0%, #50b9af 55%, #2c8b82 100%); will-change: transform, opacity; }
   #fx .ldot { stroke-width: 1.2; }
   #fx .lring { fill: none; stroke-width: 1; }
 
@@ -103,9 +105,9 @@
 <div id="stage">
   <iframe id="site" title="MyoGuard landing" scrolling="no"></iframe>
   <iframe id="login" title="MyoGuard login" scrolling="no"></iframe>
+  <div id="wipe"></div>
   <svg id="spot" width="1920" height="1080" viewBox="0 0 1920 1080"><path d="" /></svg>
   <svg id="fx" width="1920" height="1080" viewBox="0 0 1920 1080">
-    <circle id="goRing" fill="none" stroke="#50b9af" r="0" />
     <path class="lead" d="" /><circle class="lring" r="10" /><circle class="ldot" r="3.5" />
     <path class="brk" id="b0" d="" /><path class="brk" id="b1" d="" /><path class="brk" id="b2" d="" /><path class="brk" id="b3" d="" />
   </svg>
@@ -431,12 +433,13 @@ function render() {
     const n = st.tapT.filter(x => t >= x).length, o = st._taps || 0;
     if (n !== o) { if (n === o + 1) st.tapEl(doc).click(); else st.tapReset(doc, n); st._taps = n; }
   }
+  // 纯色圆盘只走 transform/opacity (合成层), 盖满后再露出登录页
   for (const st of STOPS) if (st.goT) {
     const b = rect(doc.querySelector('header nav li:last-child a')), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-    const k = out3(seg(t, st.goT + .2, st.goT + 1.1)), R = k * 2300, gr = $('goRing');
-    $('login').style.clipPath = `circle(${R}px at ${cx}px ${cy}px)`;
-    gr.setAttribute('cx', cx); gr.setAttribute('cy', cy); gr.setAttribute('r', R);
-    gr.style.strokeWidth = 2 + 10 * (1 - k); gr.style.opacity = k > 0 && k < 1 ? 1 - k * .6 : 0;
+    const k = eio(seg(t, st.goT + .1, st.goT + 1.0)), f = seg(t, st.goT + 1.05, st.goT + 1.65), w = $('wipe');
+    w.style.transform = `translate3d(${cx}px,${cy}px,0) scale(${.02 + k * 22})`;
+    w.style.opacity = k > 0 ? 1 - eio(f) : 0;
+    $('login').style.opacity = t >= st.goT + 1.0 ? 1 : 0;
   }
   const p = pointerAt(t, focusPt);
   ptr.style.transform = `translate3d(${p[0]}px,${p[1]}px,0)`;
