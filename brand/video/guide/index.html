@@ -50,7 +50,7 @@
   .note .bar { position: absolute; left: 0; top: 22px; width: 2px; height: 0; background: linear-gradient(var(--teal), var(--lime)); border-radius: 2px; }
   .note .k { font-family: var(--mono); font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--teal-deep); white-space: nowrap; }
   .note .k b { font-weight: 400; color: var(--muted); }
-  .note .h { margin-top: 12px; font-size: 34px; line-height: 1.15; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+  .note .h { margin-top: 0; font-size: 34px; line-height: 1.15; font-weight: 500; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
   .note .s { margin-top: 12px; font-size: 15px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-soft); }
   .note .s span { display: block; }
   .note .rv { opacity: 0; transform: translateY(8px); }
@@ -287,7 +287,7 @@ const notesEl = $('notes');
 for (const s of STOPS) {
   const n = document.createElement('div'); n.className = 'note';
   n.style.left = s.note[0] + 'px'; n.style.top = s.note[1] + 'px';
-  n.innerHTML = `<div class="bar"></div><div class="k rv">${String(s.n).padStart(2, '0')} <b>/ ${String(STOPS.length).padStart(2, '0')} ·</b> ${s.k}</div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>` + (VIZ[s.id] ? `<svg class="viz rv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${VIZ[s.id].svg}</svg>` : '');
+  n.innerHTML = `<div class="bar"></div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>` + (VIZ[s.id] ? `<svg class="viz rv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${VIZ[s.id].svg}</svg>` : '');
   notesEl.appendChild(n); s.nh = n.offsetHeight; s.el = n; s.rv = [...n.querySelectorAll('.rv')]; s.bar = n.querySelector('.bar'); s.lines = [...n.querySelectorAll('.s span')]; s.viz = n.querySelector('.viz');
 }
 
