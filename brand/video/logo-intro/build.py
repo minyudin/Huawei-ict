@@ -10,6 +10,7 @@ body = body[:body.rindex('</svg>')]
 order = iter(['swoosh', 'stroke s1', 'stroke s2', 'stroke s3', 'stroke s4', 'stroke s5', 'stroke s6'])
 out = []
 vi = 0
+depth_patch = [0]
 for m in re.finditer(r'<(path|rect|circle|g|/g)\b([^>]*)>', body):
     tag, a = m.group(1), m.group(2)
     if tag == 'path' and 'fill="url(#g-' in a: cls = next(order)
@@ -25,6 +26,19 @@ for m in re.finditer(r'<(path|rect|circle|g|/g)\b([^>]*)>', body):
     attr = a
     selfclose = attr.rstrip().endswith('/')
     if selfclose: attr = attr.rstrip()[:-1]
+    # 椎骨 / 贴片自带 transform 属性，动画的 CSS transform 会把它覆盖掉，所以把 class 放在外层包裹 <g> 上
+    if cls and (cls.startswith('vert') or cls == 'patch'):
+        wrap_open = '<g class="%s">' % cls
+        if tag == 'g':
+            depth_patch[0] = 1
+            out.append(wrap_open + '<%s%s>' % (tag, attr))
+        else:
+            out.append(wrap_open + '<%s%s/>' % (tag, attr) + '</g>')
+        continue
+    if tag == '/g' and depth_patch[0]:
+        depth_patch[0] = 0
+        out.append('</g></g>')
+        continue
     if cls is not None: attr += ' class="%s"' % cls
     out.append('<%s%s%s>' % (tag, attr, '/' if selfclose else ''))
 inner = ''.join(out)
