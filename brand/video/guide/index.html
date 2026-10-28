@@ -29,7 +29,7 @@
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--cream);
            transform-origin: center center; overflow: hidden; cursor: none; font-family: var(--sans); color: var(--ink);
            -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-  #site { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; pointer-events: none; background: var(--cream); }
+  #site, #login { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; pointer-events: none; background: var(--cream); }
 
   /* 聚光: 目标以外轻压暗 */
   #spot { position: absolute; inset: 0; pointer-events: none; }
@@ -39,6 +39,8 @@
   #fx { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
   #fx .brk { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #fx .lead { fill: none; stroke-width: 1; }
+  #fx .brk, #fx .lead, #fx .ldot { filter: drop-shadow(0 0 1.4px rgba(20, 20, 20, .5)); }
+  #login { clip-path: circle(0px at 0 0); }
   #fx .ldot { stroke-width: 1.2; }
   #fx .lring { fill: none; stroke-width: 1; }
 
@@ -100,8 +102,10 @@
 <body>
 <div id="stage">
   <iframe id="site" title="MyoGuard landing" scrolling="no"></iframe>
+  <iframe id="login" title="MyoGuard login" scrolling="no"></iframe>
   <svg id="spot" width="1920" height="1080" viewBox="0 0 1920 1080"><path d="" /></svg>
   <svg id="fx" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <circle id="goRing" fill="none" stroke="#50b9af" r="0" />
     <path class="lead" d="" /><circle class="lring" r="10" /><circle class="ldot" r="3.5" />
     <path class="brk" id="b0" d="" /><path class="brk" id="b1" d="" /><path class="brk" id="b2" d="" /><path class="brk" id="b3" d="" />
   </svg>
@@ -170,7 +174,7 @@ const STOPS = [
   { id: 'g08', scroll: 5969, dark: false, note: [900, 56], k: 'Closing', h: '少坐一会，早一步发现。', s: ['华为 ICT 创新大赛 · MyoGuard'],
     focus: [d => pad(union(rect(d.querySelector('footer img')), rect(d.querySelector('footer p.text-3xl'))), 22)] },
   // 指针滑到顶端 → 真实导航栏滑出 (SiteHeader peek) → 移到 LOGIN 按下 (不跳转)
-  { id: 'g09', scroll: 5969, dark: false, note: [1190, 132], k: 'Login', h: '从这里开始', s: ['Login · 开始第一次监测'], pre: 1.0, stay: true, peekAt: .35,
+  { id: 'g09', scroll: 5969, dark: false, note: [1190, 132], k: 'Login', h: '从这里开始', s: ['Login · 开始第一次监测'], pre: 1.0, stay: true, peekAt: .35, hoverLock: true, go: true, post: 1.2,
     focus: [d => pad(rect(d.querySelector('header nav li:last-child a')), 10)],
     aim: [(d, t, s) => { const r = rect(d.querySelector('header nav li:last-child a')); return t < s.arrive + s.peekAt + .15 ? [r.x + r.w * .5, 6] : [r.x + r.w * .55, r.y + r.h * .6]; }] }
 ];
@@ -188,7 +192,7 @@ for (const s of STOPS) {
   s.rel = s.v1 + .25;                      // 释放
   _t = s.rel + .55; s.b = _t;
 }
-const TOTAL = _t + 1.6;
+const TOTAL = _t + 1.6 + (STOPS[STOPS.length - 1].post || 0);
 $('idle-len').textContent = '≈' + Math.round(TOTAL) + ' s';
 
 // ── 导引页里的几何 ──
@@ -214,6 +218,7 @@ const stage = $('stage'), site = $('site'), ptr = $('ptr'), sub = $('sub');
 function fit() { const k = Math.min(innerWidth / VW, innerHeight / VH); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
 addEventListener('resize', fit); fit();
 site.src = Q.get('site') || '/';
+$('login').src = '/login';
 
 // ── 注释卡里的小动画: build() 返回 SVG 内容, upd(p) 按配音进度 p∈[0,1] 更新 ──
 const NS = 'http://www.w3.org/2000/svg';
@@ -325,10 +330,12 @@ const music = new Audio('../audio/ambient.mp3'); music.loop = true; music.volume
 const CUES = [];
 for (const s of STOPS) {
   if (s.n > 1) CUES.push([s.a + .05, 'scroll', .42, 1.15]);
-  CUES.push([s.lock - .32, 'hover', .3, 1.1], [s.lock, 'click', .5, 1]);
+  CUES.push([s.lock - .32, 'hover', .3, 1.1]); if (!s.hoverLock) CUES.push([s.lock, 'click', .5, 1]);
   CUES.push([s.lock + .55, 'hover', .22, 1.25], [s.lock + .7, 'hover', .2, 1.32], [s.lock + .85, 'hover', .18, 1.4]);
   if (s.split) CUES.push([s.v0 + VO_DUR[s.id] * s.split, 'hover', .3, 1.1]);
   if (s.press) CUES.push([s.lock + .02, 'click', .35, 1.15]);
+  // LOGIN: 配音说完再点, 登录页从按钮处圆形展开
+  if (s.go) { s.goT = s.v0 + VO_DUR[s.id] + .3; CUES.push([s.goT - .45, 'hover', .25, 1.2], [s.goT, 'click', .5, 1], [s.goT + .22, 'scroll', .35, 1.3]); }
   if (s.taps) { s.tapT = s.taps.map(f => s.v0 + VO_DUR[s.id] * f); CUES.push([s.v0 + VO_DUR[s.id] * s.tapFrom + .25, 'hover', .25, 1.2]); s.tapT.forEach(x => CUES.push([x, 'click', .45, 1.08])); }
 }
 CUES.sort((a, b) => a[0] - b[0]);
@@ -424,6 +431,13 @@ function render() {
     const n = st.tapT.filter(x => t >= x).length, o = st._taps || 0;
     if (n !== o) { if (n === o + 1) st.tapEl(doc).click(); else st.tapReset(doc, n); st._taps = n; }
   }
+  for (const st of STOPS) if (st.goT) {
+    const b = rect(doc.querySelector('header nav li:last-child a')), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const k = out3(seg(t, st.goT + .2, st.goT + 1.1)), R = k * 2300, gr = $('goRing');
+    $('login').style.clipPath = `circle(${R}px at ${cx}px ${cy}px)`;
+    gr.setAttribute('cx', cx); gr.setAttribute('cy', cy); gr.setAttribute('r', R);
+    gr.style.strokeWidth = 2 + 10 * (1 - k); gr.style.opacity = k > 0 && k < 1 ? 1 - k * .6 : 0;
+  }
   const p = pointerAt(t, focusPt);
   ptr.style.transform = `translate3d(${p[0]}px,${p[1]}px,0)`;
 
@@ -432,7 +446,7 @@ function render() {
   const wheelOn = s && s.n > 1 && !s.peekAt ? seg(t, s.a - .2, s.a + .1) * (1 - seg(t, s.arrive - .3, s.arrive)) : 0;
   const wheel = ptr.querySelector('.wheel'); wheel.style.opacity = wheelOn; wheel.style.transform = `scale(${.7 + .3 * wheelOn})`;
   wheel.querySelector('i').style.transform = `translateY(${((t * 2.6) % 1) * 12}px)`; wheel.querySelector('i').style.opacity = 1 - ((t * 2.6) % 1) * .8;
-  const press = s ? Math.max(...[s.lock, ...(s.tapT || [])].map(x => Math.exp(-Math.pow((t - x) / .09, 2)))) : 0;
+  const press = s ? Math.max(...[...(s.hoverLock ? [] : [s.lock]), ...(s.tapT || []), ...(s.goT ? [s.goT] : [])].map(x => Math.exp(-Math.pow((t - x) / .09, 2)))) : 0;
   ptr.querySelector('.arrow').style.transform = `scale(${1 - press * .14}) rotate(${-wheelOn * 6}deg)`;
   const pt0 = s ? Math.max(...[s.lock, ...(s.tapT || [])].filter(x => x <= t), s.lock) : 0; const pk = s ? seg(t, pt0, pt0 + .7) : 0;
   const pulse = ptr.querySelector('.pulse'); pulse.style.opacity = pk > 0 && pk < 1 ? (1 - pk) : 0; pulse.style.transform = `scale(${.3 + out3(pk) * 1.4})`;
@@ -447,7 +461,7 @@ function render() {
     // 框从指针尖展开到目标
     const r = { x: lerp(p[0] - 14, R.x, k), y: lerp(p[1] - 14, R.y, k), w: lerp(28, R.w, k), h: lerp(28, R.h, k) };
     const arm = lerp(8, Math.min(26, r.w / 4, r.h / 4), k);
-    const col = s.dark ? '#ffffff' : '#141414';
+    const col = '#ffffff';
     const C = [[r.x, r.y, 1, 1], [r.x + r.w, r.y, -1, 1], [r.x + r.w, r.y + r.h, -1, -1], [r.x, r.y + r.h, 1, -1]];
     C.forEach(([x, y, sx, sy], i) => { const e = fxEls[i]; e.setAttribute('d', `M${x + sx * arm},${y} L${x},${y} L${x},${y + sy * arm}`); e.style.stroke = col; e.style.opacity = clamp(k * 1.4, 0, 1); });
     const sk = k * .95; const rr = 8;
@@ -468,11 +482,11 @@ function render() {
       L = Math.abs(mx - sx) + Math.abs(ey - sy) + Math.abs(ex - mx);
     }
     const lk = out3(seg(t, s.lock + .3, s.lock + .85)) * (1 - relK);
-    lead.style.strokeDasharray = L; lead.style.strokeDashoffset = L * (1 - lk); lead.style.stroke = s.dark ? 'rgba(255,255,255,.85)' : 'rgba(20,20,20,.55)';
+    lead.style.strokeDasharray = L; lead.style.strokeDashoffset = L * (1 - lk); lead.style.stroke = 'rgba(255,255,255,.9)';
     const dot = $('fx').querySelector('.ldot'), ring = $('fx').querySelector('.lring');
     dot.setAttribute('cx', sx); dot.setAttribute('cy', sy); ring.setAttribute('cx', sx); ring.setAttribute('cy', sy);
-    dot.style.fill = s.dark ? '#ffffff' : '#141414'; dot.style.stroke = s.dark ? '#ffffff' : '#141414'; dot.style.opacity = seg(t, s.lock + .25, s.lock + .35) * (1 - relK);
-    const rk = seg(t, s.lock + .25, s.lock + 1.1); ring.style.stroke = s.dark ? '#a6db50' : '#50b9af'; ring.style.opacity = (1 - rk) * (1 - relK); ring.setAttribute('r', 4 + out3(rk) * 12);
+    dot.style.fill = '#ffffff'; dot.style.stroke = '#ffffff'; dot.style.opacity = seg(t, s.lock + .25, s.lock + .35) * (1 - relK);
+    const rk = seg(t, s.lock + .25, s.lock + 1.1); ring.style.stroke = '#a6db50'; ring.style.opacity = (1 - rk) * (1 - relK); ring.setAttribute('r', 4 + out3(rk) * 12);
 
     // 注释卡: 自左向右擦入, 竖线长出, 文字错落升起
     const wk = out3(seg(t, s.lock + .7, s.lock + 1.25)); const ok = 1 - relK;
