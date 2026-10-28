@@ -6,7 +6,8 @@
 <!--
   MyoGuard logo 开场动画（简约版）。由 build.py 从 frontend/public/brand/myoguard-logo-color.svg 生成，
   动画全部在本文件的 CSS 里，部件 class：swoosh / stroke / vert v0–v12 / patch / dot / dot-ring / wave / word.myo / word.guard / tagline
-  操作：点击或 Space 重播 · ?loop=1 自动循环 · ?bg=white 白底
+  3.4 s 起转场：logo 缩到左上角作页眉，「背景介绍」页标题与五步机理链从下方升起。
+  操作：点击或 Space 重播 · ?loop=1 自动循环 · ?bg=white 白底 · ?hold=1 停在 logo 不转场
 -->
 <style>
   :root{ --bg:#f4f2eb; --dur:2.6s; }
@@ -52,25 +53,93 @@
   .word,.tagline{opacity:0;transform:translateY(14px);animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
   .myo{animation-delay:1.95s}.guard{animation-delay:2.05s}.tagline{animation-delay:2.35s;animation-duration:.7s;transform:translateY(8px)}
 
-  #hint{position:fixed;left:16px;bottom:12px;font:12px/1.4 system-ui,sans-serif;color:#a8a49b;user-select:none}
+  /* ───── 转场：logo 缩到左上角 ───── */
+  #logoWrap{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+  #logoWrap svg{transform-origin:0 0;will-change:transform}
+  body.go #logoWrap svg{transition:transform 1.0s cubic-bezier(.7,0,.15,1)}
+  body.go .logo{animation:none}
+
+  /* ───── 背景介绍页 ───── */
+  :root{--ink:#141414;--mute:#6a675f;--teal:#2f7d89;--navy:#2a5d96}
+  #bg{position:fixed;inset:0;padding:clamp(90px,14vh,150px) clamp(40px,8vw,140px) 0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);visibility:hidden}
+  body.go #bg{visibility:visible}
+  #bg .kicker{font-size:clamp(13px,1.1vw,16px);letter-spacing:.32em;color:var(--teal);font-weight:600}
+  #bg h1{margin:.5em 0 0;font-size:clamp(34px,4.6vw,72px);line-height:1.18;font-weight:700;letter-spacing:.01em}
+  #bg h1 em{font-style:normal;color:var(--navy)}
+  #bg p.lead{margin:1.2em 0 0;max-width:34em;font-size:clamp(15px,1.3vw,21px);line-height:1.8;color:var(--mute)}
+  #bg .chain{display:flex;align-items:center;gap:0;margin-top:clamp(40px,6vh,72px);position:relative;max-width:1100px}
+  #bg .chain .line{position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,#66c2c5,#2b63a5);transform:scaleX(0);transform-origin:0 50%}
+  #bg .step{position:relative;flex:1;text-align:center;font-size:clamp(13px,1.15vw,18px);font-weight:600;color:var(--ink)}
+  #bg .step i{display:block;width:12px;height:12px;border-radius:50%;background:var(--teal);margin:0 auto 14px;box-shadow:0 0 0 6px var(--bg);transform:scale(0)}
+  #bg .step:last-child i{background:#b8625c}
+  #bg .step:last-child{color:#9e4a44}
+  #bg .src{position:fixed;left:clamp(40px,8vw,140px);bottom:28px;font-size:12px;color:#a8a49b;letter-spacing:.04em}
+  /* 入场：统一「升起」 */
+  #bg .up{opacity:0;transform:translateY(28px)}
+  body.go #bg .up{animation:bgrise .9s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes bgrise{to{opacity:1;transform:none}}
+  body.go #bg .kicker{animation-delay:.55s}
+  body.go #bg h1{animation-delay:.65s}
+  body.go #bg p.lead{animation-delay:.8s}
+  body.go #bg .src{animation-delay:1.6s}
+  body.go #bg .chain .line{animation:grow 1.1s cubic-bezier(.65,0,.2,1) 1.0s both}
+  @keyframes grow{to{transform:scaleX(1)}}
+  body.go #bg .step i{animation:dot .5s cubic-bezier(.34,1.4,.44,1) both}
+  body.go #bg .step span{display:block;opacity:0;transform:translateY(10px);animation:bgrise .6s cubic-bezier(.2,.7,.2,1) both}
+  body.go #bg .step:nth-child(2) i,body.go #bg .step:nth-child(2) span{animation-delay:1.05s}
+  body.go #bg .step:nth-child(3) i,body.go #bg .step:nth-child(3) span{animation-delay:1.25s}
+  body.go #bg .step:nth-child(4) i,body.go #bg .step:nth-child(4) span{animation-delay:1.45s}
+  body.go #bg .step:nth-child(5) i,body.go #bg .step:nth-child(5) span{animation-delay:1.65s}
+  body.go #bg .step:nth-child(6) i,body.go #bg .step:nth-child(6) span{animation-delay:1.85s}
+
+  #hint{position:fixed;right:16px;bottom:12px;font:12px/1.4 system-ui,sans-serif;color:#a8a49b;user-select:none}
 </style>
 </head>
 <body>
-<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1338.5 558" role="img" aria-label="MyoGuard">
+<div id="logoWrap"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1338.5 558" role="img" aria-label="MyoGuard">
 <!--DEFS-->
 <!--BODY-->
-</svg>
-<div id="hint">点击 / Space 重播</div>
+</svg></div>
+<section id="bg" aria-label="背景介绍">
+  <div class="kicker up">背景 · 为什么是腰</div>
+  <h1 class="up">久坐时，腰部肌肉<br/>在<em>无感</em>中疲劳。</h1>
+  <p class="lead up">长时间坐姿让竖脊肌持续低强度静态收缩，血流受限、代谢产物堆积。现有方案只记录「坐了多久」，看不见「肌肉是否已经疲劳」。</p>
+  <div class="chain">
+    <div class="line"></div>
+    <div class="step"><i></i><span>久坐</span></div>
+    <div class="step"><i></i><span>静态收缩</span></div>
+    <div class="step"><i></i><span>血流受限</span></div>
+    <div class="step"><i></i><span>疲劳累积</span></div>
+    <div class="step"><i></i><span>慢性腰痛</span></div>
+  </div>
+  <div class="src up">Owen 2010 · De Luca 1997 · Cifrek 2009 · Zhang 2025</div>
+</section>
+<div id="hint">点击 / Space 重播 · →跳到转场</div>
 <script>
   const q = new URLSearchParams(location.search);
   if (q.get('bg')) document.documentElement.style.setProperty('--bg', q.get('bg'));
   const wave = document.querySelector('.wave');
   wave.style.setProperty('--len', wave.getTotalLength().toFixed(1));
   const logo = document.querySelector('.logo');
-  function replay(){ logo.style.display='none'; void logo.offsetWidth; logo.style.display=''; }
+  const HOLD = q.get('hold') === '1', T_GO = 3400;
+  let timer = null;
+  function go(){
+    const r = logo.getBoundingClientRect();
+    const k = 168 / r.width;                 // 目标：页眉 logo 宽 168px，左 40px、上 26px
+    logo.style.transform = `translate(${40 - r.left}px, ${26 - r.top}px) scale(${k})`;
+    document.body.classList.add('go');
+  }
+  function replay(){
+    clearTimeout(timer);
+    document.body.classList.remove('go');
+    logo.style.transform = '';
+    logo.style.display='none'; void logo.offsetWidth; logo.style.display='';
+    if (!HOLD) timer = setTimeout(go, T_GO);
+  }
   addEventListener('click', replay);
-  addEventListener('keydown', e => { if (e.code === 'Space') replay(); });
-  if (q.get('loop') === '1') setInterval(replay, 4200);
+  addEventListener('keydown', e => { if (e.code === 'Space') replay(); if (e.code === 'ArrowRight') { clearTimeout(timer); go(); } });
+  if (q.get('loop') === '1') setInterval(replay, 7500);
+  if (!HOLD) timer = setTimeout(go, T_GO);
 </script>
 </body>
 </html>
