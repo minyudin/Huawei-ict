@@ -153,7 +153,9 @@ const STOPS = [
     focus: [d => { const c = rect(d.querySelector('#stack h2').closest('.title') || d.querySelector('#stack h2')); const g = rect(d.querySelector('#stack svg.fill-current'));
                    return { x: c.x, y: g.y - 26, w: c.w, h: g.h + 52 }; }] },
   { id: 'g03', scroll: 1570, dark: true, note: [1190, 96], k: 'Platform', h: '12 个中心，一个闭环', s: ['监测 → 质量 → 分析 → 预警 → 干预 → 复测'],
-    focus: [d => pad(rect(d.querySelector('#centers .centers-swiper')), 14)] },
+    focus: [d => pad(rect(d.querySelector('#centers .centers-swiper')), 14)],
+    tapEl: d => d.querySelector('#centers .swiper-button-next'), tapFrom: .26, taps: [.36, .56],
+    tapReset: (d, n) => { const sw = d.querySelector('#centers .centers-swiper').swiper; if (sw) sw.slideTo(n, 0); } },
   { id: 'g04', scroll: 2300, dark: false, note: [1050, 112], leadMx: .85, k: 'Research', h: '源自 InfoMat 2025', s: ['原位凝胶水凝胶 · 15× 粘附 · 信噪比 23.28 dB'],
     focus: [d => pad(union(...[...d.querySelectorAll('#paper .promo-figure')].map(rect)), 16)] },
   { id: 'g05', scroll: 3147, dark: true, note: [1030, 150], k: 'How it works', h: '从贴片到预防', s: ['12 通道 · L4–L5 · 双侧竖脊肌', '质量把关 → 三视图 → 疲劳模型 → 0–100 风险分'],
@@ -322,6 +324,7 @@ for (const s of STOPS) {
   CUES.push([s.lock + .55, 'hover', .22, 1.25], [s.lock + .7, 'hover', .2, 1.32], [s.lock + .85, 'hover', .18, 1.4]);
   if (s.split) CUES.push([s.v0 + VO_DUR[s.id] * s.split, 'hover', .3, 1.1]);
   if (s.press) CUES.push([s.lock + .02, 'click', .35, 1.15]);
+  if (s.taps) { s.tapT = s.taps.map(f => s.v0 + VO_DUR[s.id] * f); CUES.push([s.v0 + VO_DUR[s.id] * s.tapFrom + .25, 'hover', .25, 1.2]); s.tapT.forEach(x => CUES.push([x, 'click', .45, 1.08])); }
 }
 CUES.sort((a, b) => a[0] - b[0]);
 let cueIdx = 0, voPlaying = null;
@@ -393,6 +396,7 @@ function focusRect(s, t) {
 const focusPt = (s, t) => {
   const r = focusRect(s, t); const idx = s.split && t > s.v0 + VO_DUR[s.id] * s.split ? 1 : 0;
   let pt = s.aim && s.aim[idx] ? s.aim[idx](doc) : [r.x + r.w * .5, r.y + r.h * .5];
+  if (s.taps && t >= s.v0 + VO_DUR[s.id] * s.tapFrom) { const b = rect(s.tapEl(doc)); pt = [b.x + b.w * .55, b.y + b.h * .6]; }
   const pv = s._pt; if (pv && Math.abs(t - pv.t) < .2) pt = [lerp(pv.p[0], pt[0], .14), lerp(pv.p[1], pt[1], .14)];
   s._pt = { p: pt, t }; return pt;
 };
@@ -405,6 +409,10 @@ function render() {
   for (const st of STOPS) if (st.press) {
     const on = t >= st.lock; if (on !== !!st._pressed) { const b = (on ? st.press : st.reset)(doc); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); st._pressed = on; }
   }
+  for (const st of STOPS) if (st.tapT) {
+    const n = st.tapT.filter(x => t >= x).length, o = st._taps || 0;
+    if (n !== o) { if (n === o + 1) st.tapEl(doc).click(); else st.tapReset(doc, n); st._taps = n; }
+  }
   const p = pointerAt(t, focusPt);
   ptr.style.transform = `translate3d(${p[0]}px,${p[1]}px,0)`;
 
@@ -413,9 +421,9 @@ function render() {
   const wheelOn = s && s.n > 1 ? seg(t, s.a - .2, s.a + .1) * (1 - seg(t, s.arrive - .3, s.arrive)) : 0;
   const wheel = ptr.querySelector('.wheel'); wheel.style.opacity = wheelOn; wheel.style.transform = `scale(${.7 + .3 * wheelOn})`;
   wheel.querySelector('i').style.transform = `translateY(${((t * 2.6) % 1) * 12}px)`; wheel.querySelector('i').style.opacity = 1 - ((t * 2.6) % 1) * .8;
-  const press = s ? Math.exp(-Math.pow((t - s.lock) / .09, 2)) : 0;
+  const press = s ? Math.max(...[s.lock, ...(s.tapT || [])].map(x => Math.exp(-Math.pow((t - x) / .09, 2)))) : 0;
   ptr.querySelector('.arrow').style.transform = `scale(${1 - press * .14}) rotate(${-wheelOn * 6}deg)`;
-  const pk = s ? seg(t, s.lock, s.lock + .7) : 0;
+  const pt0 = s ? Math.max(...[s.lock, ...(s.tapT || [])].filter(x => x <= t), s.lock) : 0; const pk = s ? seg(t, pt0, pt0 + .7) : 0;
   const pulse = ptr.querySelector('.pulse'); pulse.style.opacity = pk > 0 && pk < 1 ? (1 - pk) : 0; pulse.style.transform = `scale(${.3 + out3(pk) * 1.4})`;
 
   // 锁定框 / 聚光 / 引线 / 注释卡
