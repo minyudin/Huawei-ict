@@ -4,142 +4,32 @@
 <meta charset="UTF-8"/>
 <title>MyoGuard · Logo 开场</title>
 <!--
-  MyoGuard logo 开场动画（简约版）。由 build.py 从 frontend/public/brand/myoguard-logo-color.svg 生成，
-  动画全部在本文件的 CSS 里，部件 class：swoosh / stroke / vert v0–v12 / patch / dot / dot-ring / wave / word.myo / word.guard / tagline
-  3.4 s 起转场：logo 缩到左上角作页眉，「背景介绍」页标题与五步机理链从下方升起。
-  操作：点击或 Space 重播 · ?loop=1 自动循环 · ?bg=white 白底 · ?hold=1 停在 logo 不转场
+  MyoGuard logo 开场动画（单文件预览）。由 build.py 从 frontend/public/brand/myoguard-logo-color.svg 生成。
+  正式使用在导引页 preloader：frontend/src/components/landing/IntroPreloader.tsx（同一套 class 与节奏，CSS 见 intro.css）。
+  改动画：改 intro.css 的 keyframes；本文件只负责预览，build.py 会把 intro.css 内联到 index.html。
+  操作：点击或 Space 重播 · ?loop=1 自动循环 · ?bg=white 白底
 -->
+<link rel="stylesheet" href="../../../frontend/src/components/landing/intro.css"/>
 <style>
-  :root{ --bg:#f4f2eb; --dur:2.6s; }
-  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+  html,body{margin:0;height:100%;background:var(--mg-bg,#f4f2eb);overflow:hidden}
   body{display:grid;place-items:center;cursor:pointer}
-  svg{width:min(64vw, 115vh);height:auto;overflow:visible;display:block}
-  /* 整体：极轻的呼吸式落定 */
-  .logo{transform-origin:50% 50%;animation:settle 2.8s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes settle{from{transform:scale(1.035)}to{transform:scale(1)}}
-
-  /* 弧线：沿弧的方向从左下扫到右上（用渐变遮罩横向擦出） */
-  .swoosh{mask:linear-gradient(100deg,#000 0,#000 var(--p,0%),transparent calc(var(--p,0%) + 14%));
-          -webkit-mask:linear-gradient(100deg,#000 0,#000 var(--p,0%),transparent calc(var(--p,0%) + 14%));
-          animation:wipe .9s cubic-bezier(.65,0,.2,1) .05s both}
-  @property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
-  @keyframes wipe{from{--p:-14%}to{--p:100%}}
-
-  /* 躯干笔触：淡入 + 轻微上浮，依次 */
-  .stroke{opacity:0;transform:translateY(6px);animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-  .s1{animation-delay:.35s}.s2{animation-delay:.42s}.s3{animation-delay:.5s}.s4{animation-delay:.58s}.s5{animation-delay:.66s}.s6{animation-delay:.72s}
-  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-  /* 椎骨：从上到下逐节落定，带一点回弹 */
-  .vert{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .55s cubic-bezier(.34,1.4,.44,1) both}
-  .v0{animation-delay:.70s}.v1{animation-delay:.75s}.v2{animation-delay:.80s}.v3{animation-delay:.85s}.v4{animation-delay:.90s}
-  .v5{animation-delay:.95s}.v6{animation-delay:1.0s}.v7{animation-delay:1.05s}.v8{animation-delay:1.1s}.v9{animation-delay:1.15s}
-  .v10{animation-delay:1.2s}.v11{animation-delay:1.25s}.v12{animation-delay:1.3s}
-  @keyframes pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
-
-  /* 贴片：放大落位；电极点先亮，光环扩散一次 */
-  .patch{opacity:0;transform-box:fill-box;transform-origin:center;animation:land .6s cubic-bezier(.3,1.3,.4,1) 1.35s both}
-  @keyframes land{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-  .dot{opacity:0;transform-box:fill-box;transform-origin:center;animation:dotin .4s cubic-bezier(.2,.7,.2,1) 1.55s both}
-  @keyframes dotin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
-  .dot-ring{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1.1s cubic-bezier(.2,.7,.2,1) 1.6s both}
-  @keyframes ring{0%{opacity:0;transform:scale(.4)}30%{opacity:.35}100%{opacity:.13;transform:scale(1)}}
-
-  /* 波形：真实描边画出 */
-  .wave{stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);animation:draw .9s cubic-bezier(.4,0,.2,1) 1.7s both}
-  @keyframes draw{to{stroke-dashoffset:0}}
-
-  /* 文字：从基线下方升起（clip 矩形遮罩 + 位移） */
-  .word,.tagline{opacity:0;transform:translateY(14px);animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
-  .myo{animation-delay:1.95s}.guard{animation-delay:2.05s}.tagline{animation-delay:2.35s;animation-duration:.7s;transform:translateY(8px)}
-
-  /* ───── 转场：logo 缩到左上角 ───── */
-  #logoWrap{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
-  #logoWrap svg{transform-origin:0 0;will-change:transform}
-  body.go #logoWrap svg{transition:transform 1.0s cubic-bezier(.7,0,.15,1)}
-  body.go .logo{animation:none}
-
-  /* ───── 背景介绍页 ───── */
-  :root{--ink:#141414;--mute:#6a675f;--teal:#2f7d89;--navy:#2a5d96}
-  #bg{position:fixed;inset:0;padding:clamp(90px,14vh,150px) clamp(40px,8vw,140px) 0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);visibility:hidden}
-  body.go #bg{visibility:visible}
-  #bg .kicker{font-size:clamp(13px,1.1vw,16px);letter-spacing:.32em;color:var(--teal);font-weight:600}
-  #bg h1{margin:.5em 0 0;font-size:clamp(34px,4.6vw,72px);line-height:1.18;font-weight:700;letter-spacing:.01em}
-  #bg h1 em{font-style:normal;color:var(--navy)}
-  #bg p.lead{margin:1.2em 0 0;max-width:34em;font-size:clamp(15px,1.3vw,21px);line-height:1.8;color:var(--mute)}
-  #bg .chain{display:flex;align-items:center;gap:0;margin-top:clamp(40px,6vh,72px);position:relative;max-width:1100px}
-  #bg .chain .line{position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,#66c2c5,#2b63a5);transform:scaleX(0);transform-origin:0 50%}
-  #bg .step{position:relative;flex:1;text-align:center;font-size:clamp(13px,1.15vw,18px);font-weight:600;color:var(--ink)}
-  #bg .step i{display:block;width:12px;height:12px;border-radius:50%;background:var(--teal);margin:0 auto 14px;box-shadow:0 0 0 6px var(--bg);transform:scale(0)}
-  #bg .step:last-child i{background:#b8625c}
-  #bg .step:last-child{color:#9e4a44}
-  #bg .src{position:fixed;left:clamp(40px,8vw,140px);bottom:28px;font-size:12px;color:#a8a49b;letter-spacing:.04em}
-  /* 入场：统一「升起」 */
-  #bg .up{opacity:0;transform:translateY(28px)}
-  body.go #bg .up{animation:bgrise .9s cubic-bezier(.2,.7,.2,1) both}
-  @keyframes bgrise{to{opacity:1;transform:none}}
-  body.go #bg .kicker{animation-delay:.55s}
-  body.go #bg h1{animation-delay:.65s}
-  body.go #bg p.lead{animation-delay:.8s}
-  body.go #bg .src{animation-delay:1.6s}
-  body.go #bg .chain .line{animation:grow 1.1s cubic-bezier(.65,0,.2,1) 1.0s both}
-  @keyframes grow{to{transform:scaleX(1)}}
-  body.go #bg .step i{animation:dot .5s cubic-bezier(.34,1.4,.44,1) both}
-  body.go #bg .step span{display:block;opacity:0;transform:translateY(10px);animation:bgrise .6s cubic-bezier(.2,.7,.2,1) both}
-  body.go #bg .step:nth-child(2) i,body.go #bg .step:nth-child(2) span{animation-delay:1.05s}
-  body.go #bg .step:nth-child(3) i,body.go #bg .step:nth-child(3) span{animation-delay:1.25s}
-  body.go #bg .step:nth-child(4) i,body.go #bg .step:nth-child(4) span{animation-delay:1.45s}
-  body.go #bg .step:nth-child(5) i,body.go #bg .step:nth-child(5) span{animation-delay:1.65s}
-  body.go #bg .step:nth-child(6) i,body.go #bg .step:nth-child(6) span{animation-delay:1.85s}
-
+  .mg-logo{width:min(64vw,115vh);height:auto}
   #hint{position:fixed;right:16px;bottom:12px;font:12px/1.4 system-ui,sans-serif;color:#a8a49b;user-select:none}
 </style>
 </head>
 <body>
-<div id="logoWrap"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1338.5 558" role="img" aria-label="MyoGuard">
-<!--DEFS-->
-<!--BODY-->
-</svg></div>
-<section id="bg" aria-label="背景介绍">
-  <div class="kicker up">背景 · 为什么是腰</div>
-  <h1 class="up">久坐时，腰部肌肉<br/>在<em>无感</em>中疲劳。</h1>
-  <p class="lead up">长时间坐姿让竖脊肌持续低强度静态收缩，血流受限、代谢产物堆积。现有方案只记录「坐了多久」，看不见「肌肉是否已经疲劳」。</p>
-  <div class="chain">
-    <div class="line"></div>
-    <div class="step"><i></i><span>久坐</span></div>
-    <div class="step"><i></i><span>静态收缩</span></div>
-    <div class="step"><i></i><span>血流受限</span></div>
-    <div class="step"><i></i><span>疲劳累积</span></div>
-    <div class="step"><i></i><span>慢性腰痛</span></div>
-  </div>
-  <div class="src up">Owen 2010 · De Luca 1997 · Cifrek 2009 · Zhang 2025</div>
-</section>
-<div id="hint">点击 / Space 重播 · →跳到转场</div>
+<svg class="mg-logo mg-play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1338.5 558" role="img" aria-label="MyoGuard"><!--LOGO--></svg>
+<div id="hint">点击 / Space 重播</div>
 <script>
   const q = new URLSearchParams(location.search);
-  if (q.get('bg')) document.documentElement.style.setProperty('--bg', q.get('bg'));
-  const wave = document.querySelector('.wave');
+  if (q.get('bg')) document.documentElement.style.setProperty('--mg-bg', q.get('bg'));
+  const logo = document.querySelector('.mg-logo');
+  const wave = logo.querySelector('.wave');
   wave.style.setProperty('--len', wave.getTotalLength().toFixed(1));
-  const logo = document.querySelector('.logo');
-  const HOLD = q.get('hold') === '1', T_GO = 3400;
-  let timer = null;
-  function go(){
-    const r = logo.getBoundingClientRect();
-    const k = 168 / r.width;                 // 目标：页眉 logo 宽 168px，左 40px、上 26px
-    logo.style.transform = `translate(${40 - r.left}px, ${26 - r.top}px) scale(${k})`;
-    document.body.classList.add('go');
-  }
-  function replay(){
-    clearTimeout(timer);
-    document.body.classList.remove('go');
-    logo.style.transform = '';
-    logo.style.display='none'; void logo.offsetWidth; logo.style.display='';
-    if (!HOLD) timer = setTimeout(go, T_GO);
-  }
+  function replay(){ logo.classList.remove('mg-play'); void logo.offsetWidth; logo.classList.add('mg-play'); }
   addEventListener('click', replay);
-  addEventListener('keydown', e => { if (e.code === 'Space') replay(); if (e.code === 'ArrowRight') { clearTimeout(timer); go(); } });
-  if (q.get('loop') === '1') setInterval(replay, 7500);
-  if (!HOLD) timer = setTimeout(go, T_GO);
+  addEventListener('keydown', e => { if (e.code === 'Space') replay(); });
+  if (q.get('loop') === '1') setInterval(replay, 4200);
 </script>
 </body>
 </html>

@@ -1,0 +1,81 @@
+/* MyoGuard logo 开场（导引页 preloader）。部件 class 由 brand/video/logo-intro/build.py 打在 SVG 上。
+   节奏：弧线擦出 → 躯干笔触 → 椎骨逐节落定 → 贴片 / 电极 → 波形描边 → 文字升起（约 2.6 s）。
+   所有动画只在 .mg-play 下运行，去掉该 class 再加回即可重播。 */
+
+.mg-logo .swoosh,
+.mg-logo .stroke,
+.mg-logo .vert,
+.mg-logo .patch,
+.mg-logo .dot,
+.mg-logo .dot-ring,
+.mg-logo .word,
+.mg-logo .tagline { opacity: 0; }
+.mg-logo .wave { stroke-dasharray: var(--len, 700) var(--len, 700); stroke-dashoffset: var(--len, 700); }
+
+/* 整体：极轻的呼吸式落定 */
+.mg-play { transform-origin: 50% 50%; animation: mg-settle 2.8s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes mg-settle { from { transform: scale(1.035); } to { transform: scale(1); } }
+
+/* 弧线：沿弧方向从左下扫到右上（渐变遮罩擦出） */
+@property --mg-p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.mg-play .swoosh {
+  opacity: 1;
+  -webkit-mask: linear-gradient(100deg, #000 0, #000 var(--mg-p, 0%), transparent calc(var(--mg-p, 0%) + 14%));
+  mask: linear-gradient(100deg, #000 0, #000 var(--mg-p, 0%), transparent calc(var(--mg-p, 0%) + 14%));
+  animation: mg-wipe .9s cubic-bezier(.65, 0, .2, 1) .05s both;
+}
+@keyframes mg-wipe { from { --mg-p: -14%; } to { --mg-p: 100%; } }
+
+/* 躯干笔触：淡入 + 上浮，依次 */
+.mg-play .stroke { animation: mg-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.mg-play .s1 { animation-delay: .35s; } .mg-play .s2 { animation-delay: .42s; } .mg-play .s3 { animation-delay: .5s; }
+.mg-play .s4 { animation-delay: .58s; } .mg-play .s5 { animation-delay: .66s; } .mg-play .s6 { animation-delay: .72s; }
+@keyframes mg-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 椎骨：从上到下逐节落定，带一点回弹 */
+.mg-play .vert { transform-box: fill-box; transform-origin: center; animation: mg-pop .55s cubic-bezier(.34, 1.4, .44, 1) both; }
+.mg-play .v0 { animation-delay: .70s; } .mg-play .v1 { animation-delay: .75s; } .mg-play .v2 { animation-delay: .80s; }
+.mg-play .v3 { animation-delay: .85s; } .mg-play .v4 { animation-delay: .90s; } .mg-play .v5 { animation-delay: .95s; }
+.mg-play .v6 { animation-delay: 1.0s; } .mg-play .v7 { animation-delay: 1.05s; } .mg-play .v8 { animation-delay: 1.1s; }
+.mg-play .v9 { animation-delay: 1.15s; } .mg-play .v10 { animation-delay: 1.2s; } .mg-play .v11 { animation-delay: 1.25s; }
+.mg-play .v12 { animation-delay: 1.3s; }
+@keyframes mg-pop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
+
+/* 贴片：放大落位；电极点先亮，光环扩散一次 */
+.mg-play .patch { transform-box: fill-box; transform-origin: center; animation: mg-land .6s cubic-bezier(.3, 1.3, .4, 1) 1.35s both; }
+@keyframes mg-land { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+.mg-play .dot { transform-box: fill-box; transform-origin: center; animation: mg-dotin .4s cubic-bezier(.2, .7, .2, 1) 1.55s both; }
+@keyframes mg-dotin { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+.mg-play .dot-ring { transform-box: fill-box; transform-origin: center; animation: mg-ring 1.1s cubic-bezier(.2, .7, .2, 1) 1.6s both; }
+@keyframes mg-ring { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: .35; } 100% { opacity: .13; transform: scale(1); } }
+
+/* 波形：真实描边画出 */
+.mg-play .wave { animation: mg-draw .9s cubic-bezier(.4, 0, .2, 1) 1.7s both; }
+@keyframes mg-draw { to { stroke-dashoffset: 0; } }
+
+/* 文字：从基线下方升起 */
+.mg-play .word, .mg-play .tagline { animation: mg-rise-14 .8s cubic-bezier(.2, .7, .2, 1) both; }
+.mg-play .myo { animation-delay: 1.95s; } .mg-play .guard { animation-delay: 2.05s; }
+.mg-play .tagline { animation-delay: 2.35s; animation-duration: .7s; }
+@keyframes mg-rise-14 { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ───────── preloader 遮罩与落位（IntroPreloader.tsx） ───────── */
+.mg-intro { position: fixed; inset: 0; z-index: 300; background: #f4f2eb; display: grid; place-items: center; pointer-events: none; }
+.mg-intro-float .mg-stage { position: relative; width: min(64vw, 115vh); transform-origin: 0 0; will-change: transform; }
+.mg-intro-float .mg-logo { display: block; width: 100%; height: auto; }
+/* 落位时：整个 stage 用 transform 飞到页眉 logo 的位置（JS 计算），同时彩色 logo 淡出、白色 logo 淡入 */
+.mg-intro-float.mg-handoff .mg-stage { transition: transform 1.05s cubic-bezier(.7, 0, .15, 1); }
+.mg-intro-float .mg-white { position: absolute; inset: 0; width: 100%; height: auto; opacity: 0; }
+.mg-intro-float.mg-handoff .mg-white { transition: opacity .55s ease .45s; opacity: 1; }
+.mg-intro-float.mg-handoff .mg-logo { transition: opacity .55s ease .45s; opacity: 0; }
+/* 遮罩：从下往上揭开（clip-path），节奏与落位一致 */
+.mg-intro.mg-handoff { clip-path: inset(0 0 0 0); animation: mg-reveal 1.05s cubic-bezier(.7, 0, .15, 1) both; background: #f4f2eb; }
+@keyframes mg-reveal { to { clip-path: inset(0 0 100% 0); } }
+.mg-intro-float { position: fixed; inset: 0; z-index: 301; pointer-events: none; display: grid; place-items: center; }
+/* 落位完成前隐藏页眉自己的 logo，避免出现两个 */
+body.mg-intro-running .site header img[alt="MyoGuard"] { opacity: 0; }
+body.mg-intro-done .site header img[alt="MyoGuard"] { transition: opacity .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-play, .mg-play * { animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
