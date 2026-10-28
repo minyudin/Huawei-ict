@@ -39,10 +39,6 @@
   #fx { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
   #fx .brk { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #fx .lead { fill: none; stroke-width: 1; }
-  #fx .lead { stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  /* 白线下垫一道深色描边, 浅底上也看得清 */
-  #fx .u { fill: none; stroke: rgba(20, 20, 20, .42); stroke-linecap: round; stroke-linejoin: round; }
-  #fx .brk.u { stroke-width: 4.4; } #fx .lead.u { stroke-width: 3.8; }
   #login { opacity: 0; }
   #wipe { position: absolute; left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, #50b9af 0%, #50b9af 55%, #2c8b82 100%); will-change: transform, opacity; }
@@ -111,7 +107,6 @@
   <div id="wipe"></div>
   <svg id="spot" width="1920" height="1080" viewBox="0 0 1920 1080"><path d="" /></svg>
   <svg id="fx" width="1920" height="1080" viewBox="0 0 1920 1080">
-    <path class="lead u" id="uL" d="" /><path class="brk u" id="u0" d="" /><path class="brk u" id="u1" d="" /><path class="brk u" id="u2" d="" /><path class="brk u" id="u3" d="" />
     <path class="lead" d="" /><circle class="lring" r="10" /><circle class="ldot" r="3.5" />
     <path class="brk" id="b0" d="" /><path class="brk" id="b1" d="" /><path class="brk" id="b2" d="" /><path class="brk" id="b3" d="" />
   </svg>
@@ -180,7 +175,7 @@ const STOPS = [
   { id: 'g08', scroll: 5969, dark: false, note: [900, 56], k: 'Closing', h: '少坐一会，早一步发现。', s: ['华为 ICT 创新大赛 · MyoGuard'],
     focus: [d => pad(union(rect(d.querySelector('footer img')), rect(d.querySelector('footer p.text-3xl'))), 22)] },
   // 指针滑到顶端 → 真实导航栏滑出 (SiteHeader peek) → 移到 LOGIN 按下 (不跳转)
-  { id: 'g09', scroll: 5969, dark: false, note: [1190, 132], k: 'Login', h: '从这里开始', s: ['Login · 开始第一次监测'], pre: 1.0, stay: true, peekAt: .35, hoverLock: true, go: true, post: 1.2,
+  { id: 'g09', scroll: 5969, dark: true, note: [1190, 132], k: 'Login', h: '从这里开始', s: ['Login · 开始第一次监测'], pre: 1.0, stay: true, peekAt: .35, hoverLock: true, go: true, post: 1.2,
     focus: [d => pad(rect(d.querySelector('header nav li:last-child a')), 10)],
     aim: [(d, t, s) => { const r = rect(d.querySelector('header nav li:last-child a')); return t < s.arrive + s.peekAt + .15 ? [r.x + r.w * .5, 6] : [r.x + r.w * .55, r.y + r.h * .6]; }] }
 ];
@@ -468,7 +463,7 @@ function render() {
     // 框从指针尖展开到目标
     const r = { x: lerp(p[0] - 14, R.x, k), y: lerp(p[1] - 14, R.y, k), w: lerp(28, R.w, k), h: lerp(28, R.h, k) };
     const arm = lerp(8, Math.min(26, r.w / 4, r.h / 4), k);
-    const col = '#ffffff';
+    const col = s.dark ? '#ffffff' : '#141414';
     const C = [[r.x, r.y, 1, 1], [r.x + r.w, r.y, -1, 1], [r.x + r.w, r.y + r.h, -1, -1], [r.x, r.y + r.h, 1, -1]];
     C.forEach(([x, y, sx, sy], i) => { const e = fxEls[i]; e.setAttribute('d', `M${x + sx * arm},${y} L${x},${y} L${x},${y + sy * arm}`); e.style.stroke = col; e.style.opacity = clamp(k * 1.4, 0, 1); });
     const sk = k * .95; const rr = 8;
@@ -476,7 +471,7 @@ function render() {
     $('spot').style.opacity = sk;
 
     // 引线: 从离注释卡最近的框角折到卡片左上
-    s._vis = 1; const nb = s.note[1] + s.nh, lead = $('fx').querySelector('.lead:not(.u)');
+    s._vis = 1; const nb = s.note[1] + s.nh, lead = $('fx').querySelector('.lead');
     let sx, sy, L;
     if (nb + 20 < R.y && s.note[0] + 48 > R.x && s.note[0] + 48 < R.x + R.w) {   // 卡片在目标正上方: 竖直引线
       sx = s.note[0] + 48; sy = R.y; lead.setAttribute('d', `M${sx},${sy} L${sx},${nb}`); L = sy - nb;
@@ -489,11 +484,11 @@ function render() {
       L = Math.abs(mx - sx) + Math.abs(ey - sy) + Math.abs(ex - mx);
     }
     const lk = out3(seg(t, s.lock + .3, s.lock + .85)) * (1 - relK);
-    lead.style.strokeDasharray = L; lead.style.strokeDashoffset = L * (1 - lk); lead.style.stroke = 'rgba(255,255,255,.9)';
+    lead.style.strokeDasharray = L; lead.style.strokeDashoffset = L * (1 - lk); lead.style.stroke = s.dark ? 'rgba(255,255,255,.85)' : 'rgba(20,20,20,.55)';
     const dot = $('fx').querySelector('.ldot'), ring = $('fx').querySelector('.lring');
     dot.setAttribute('cx', sx); dot.setAttribute('cy', sy); ring.setAttribute('cx', sx); ring.setAttribute('cy', sy);
-    dot.style.fill = '#ffffff'; dot.style.stroke = 'rgba(20,20,20,.5)'; dot.style.opacity = seg(t, s.lock + .25, s.lock + .35) * (1 - relK);
-    const rk = seg(t, s.lock + .25, s.lock + 1.1); ring.style.stroke = '#a6db50'; ring.style.opacity = (1 - rk) * (1 - relK); ring.setAttribute('r', 4 + out3(rk) * 12);
+    dot.style.fill = s.dark ? '#ffffff' : '#141414'; dot.style.stroke = s.dark ? '#ffffff' : '#141414'; dot.style.opacity = seg(t, s.lock + .25, s.lock + .35) * (1 - relK);
+    const rk = seg(t, s.lock + .25, s.lock + 1.1); ring.style.stroke = s.dark ? '#a6db50' : '#50b9af'; ring.style.opacity = (1 - rk) * (1 - relK); ring.setAttribute('r', 4 + out3(rk) * 12);
 
     // 注释卡: 自左向右擦入, 竖线长出, 文字错落升起
     const wk = out3(seg(t, s.lock + .7, s.lock + 1.25)); const ok = 1 - relK;
@@ -508,7 +503,7 @@ function render() {
     }
   } else {
     fxEls.forEach(e => { e.style.opacity = 0; }); $('spot').style.opacity = 0;
-    $('fx').querySelector('.lead:not(.u)').setAttribute('d', ''); $('fx').querySelector('.ldot').style.opacity = 0; $('fx').querySelector('.lring').style.opacity = 0;
+    $('fx').querySelector('.lead').setAttribute('d', ''); $('fx').querySelector('.ldot').style.opacity = 0; $('fx').querySelector('.lring').style.opacity = 0;
   }
   $('spot').querySelector('path').setAttribute('d', spotD);
 
@@ -563,14 +558,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'h' || e.key === 'H') { $('hint').style.display = $('hint').style.display === 'none' ? '' : 'none'; }
 });
 if (Q.get('hint') === '0') $('hint').style.display = 'none';
-const _render = render;
-render = function () {
-  _render();
-  [['uL', document.querySelector('#fx .lead:not(.u)')], ...[0, 1, 2, 3].map(i => ['u' + i, $('b' + i)])].forEach(([id, o]) => {
-    const u = $(id); u.setAttribute('d', o.getAttribute('d') || '');
-    u.style.strokeDasharray = o.style.strokeDasharray; u.style.strokeDashoffset = o.style.strokeDashoffset; u.style.opacity = o.style.opacity;
-  });
-};
 window.__seek = v => { t = v; smoothReset(); render(); return { TOTAL, stops: STOPS.map(s => [s.id, +s.a.toFixed(2), +s.lock.toFixed(2), +s.v0.toFixed(2), +s.rel.toFixed(2)]) }; };
 requestAnimationFrame(n => { last = n; frame(n); });
 </script>
