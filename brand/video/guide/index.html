@@ -54,6 +54,12 @@
   .note .s { margin-top: 12px; font-size: 15px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-soft); }
   .note .s span { display: block; }
   .note .rv { opacity: 0; transform: translateY(8px); }
+  .note .viz { display: block; margin-top: 14px; overflow: visible; font-family: var(--mono); }
+  .viz .ax { stroke: rgba(20, 20, 20, .16); stroke-width: 1; fill: none; }
+  .viz .ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .viz text { font-size: 10px; letter-spacing: .12em; fill: var(--muted); }
+  .viz .cn { font-family: var(--sans); font-size: 12px; letter-spacing: .04em; fill: var(--ink-soft); }
+  .viz .nd { fill: var(--cream); stroke: rgba(20, 20, 20, .25); stroke-width: 1.2; }
 
   /* 字幕: 奶油色细条 · 上墨线 + 青绿进度 · 衬线整句淡入 · 宽度随句平滑伸缩 */
   #sub { position: absolute; left: 50%; bottom: 62px; display: flex; align-items: center; gap: 16px; padding: 10px 24px 11px 20px;
@@ -127,16 +133,16 @@ const outBack = k => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + 
 
 // ── 台词 / 时长 (与 vo/gen_vo.sh 一致; 改台词后重跑脚本并更新 VO_DUR) ──
 const VO_TEXT = {
-  g01: 'MyoGuard，腰部神经肌肉疲劳的早期监测与干预平台。腰痛出现之前，疲劳早已开始。',
-  g02: '从贴片到云端，平台构建在华为云、MindSpore 与盘古大模型之上，覆盖设备接入、存储、推理与智能体。',
-  g03: '十二个功能中心，从实时监测、信号质量、AI 分析，到风险预警、干预与复测，连成一个闭环。',
-  g04: '科研基础来自 InfoMat 2025：柔性肌电传感器与原位凝胶水凝胶，体温下成胶，久坐几个小时依然贴合稳定。',
-  g05: '十二通道贴片贴在腰椎 L4 到 L5，双侧竖脊肌同步采集。经过信号质量把关、三视图特征和疲劳模型，输出零到一百的风险分。',
-  g06: '程序员、学生、职业司机，还有科研与康复人员。每一个需要久坐的人，都能提前看见自己的腰部疲劳。',
-  g07: '常见问题，页面也提前回答了：它不是医疗器械；贴在哪里、怎样区分疲劳、准确率多少、数据存在哪里；没有硬件，也能用模拟会话体验。',
-  g08: '腰部疲劳，提前看见。MyoGuard，华为 ICT 创新大赛参赛作品。'
+  g01: 'MyoGuard，腰部肌肉疲劳的早期监测与干预平台。腰疼之前，肌肉其实早就累了。',
+  g02: '从贴片到云端，用的是华为云、MindSpore 和盘古大模型，设备接入、存储、推理和智能体都在上面。',
+  g03: '十二个功能中心：实时监测、信号质量、AI 分析，再到风险预警、干预和复测，一步接一步。',
+  g04: '传感器方案来自 InfoMat 2025 的论文：柔性肌电电极加水凝胶，体温下成胶，坐几个小时也贴得稳。',
+  g05: '十二通道贴片贴在腰椎 L4 到 L5，左右两侧同时采集。信号先过质量检查，再看三视图特征，最后给出零到一百的风险分。',
+  g06: '程序员、学生、职业司机，还有科研和康复人员，一坐就是几个小时的人，都用得上。',
+  g07: '常见问题也写在这里：它不是医疗器械；贴在哪、怎么判断疲劳、准确率多少、数据存哪；没有硬件，也能先用模拟数据试。',
+  g08: '少坐一会，早点发现。MyoGuard，华为 ICT 创新大赛参赛作品。'
 };
-const VO_DUR = { g01: 7.20, g02: 9.10, g03: 8.21, g04: 9.46, g05: 11.11, g06: 8.50, g07: 11.30, g08: 6.14 };
+const VO_DUR = { g01: 6.72, g02: 8.50, g03: 7.94, g04: 8.69, g05: 10.85, g06: 6.94, g07: 9.86, g08: 6.12 };
 
 // ── 停点 ── scroll: 页面滚动位置 · focus: 在导引页文档里取目标矩形 (视口坐标) · note: 注释卡位置 · dark: 目标所在区块是深底
 const VW = 1920, VH = 1080;
@@ -202,12 +208,85 @@ function fit() { const k = Math.min(innerWidth / VW, innerHeight / VH); stage.st
 addEventListener('resize', fit); fit();
 site.src = Q.get('site') || '/';
 
+// ── 注释卡里的小动画: build() 返回 SVG 内容, upd(p) 按配音进度 p∈[0,1] 更新 ──
+const NS = 'http://www.w3.org/2000/svg';
+const W = 468, H = 64, TEAL = '#50b9af', LIME = '#a6db50', ORG = '#eaa350';
+const pathLen = e => e.getTotalLength ? e.getTotalLength() : 0;
+function chain(labels, loop) {
+  const n = labels.length, xs = labels.map((_, i) => 14 + i * (W - 28) / (n - 1));
+  return {
+    svg: `<path class="ax" d="M${xs[0]},22 H${xs[n - 1]}" />` + (loop ? `<path class="ax" d="M${xs[n - 1]},22 C${xs[n - 1]},58 ${xs[0]},58 ${xs[0]},22" stroke-dasharray="3 4" />` : '') +
+      `<path class="ln run" stroke="${TEAL}" d="M${xs[0]},22 H${xs[n - 1]}" />` +
+      xs.map((x, i) => `<circle class="nd" cx="${x}" cy="22" r="6" /><text class="cn" x="${x}" y="${loop ? 46 : 48}" text-anchor="middle">${labels[i]}</text>`).join('') +
+      `<circle class="dot" r="4" fill="${LIME}" cy="22" />`,
+    upd(v, p) {
+      const k = loop ? (p * 1.15) % 1 : eio(clamp(p * 1.25, 0, 1)), x = lerp(xs[0], xs[n - 1], k);
+      const run = v.querySelector('.run'), L = xs[n - 1] - xs[0]; run.style.strokeDasharray = L; run.style.strokeDashoffset = L * (1 - k);
+      v.querySelector('.dot').setAttribute('cx', x);
+      v.querySelectorAll('.nd').forEach((c, i) => { const on = x >= xs[i] - 1; c.style.fill = on ? TEAL : ''; c.style.stroke = on ? TEAL : ''; });
+    }
+  };
+}
+const VIZ = {
+  g01: { // 久坐时间轴: 疲劳先升, 疼痛晚一步; 提醒落在两者之间
+    svg: `<path class="ax" d="M0,52 H${W}" /><text x="0" y="64">0 h</text><text x="${W}" y="64" text-anchor="end">4 h 久坐</text>
+      <path class="ln f" stroke="${TEAL}" d="M0,50 C120,48 170,14 300,10 S430,8 ${W},8" />
+      <path class="ln q" stroke="${ORG}" d="M0,51 C220,51 300,46 360,30 S440,12 ${W},10" />
+      <line class="mk" x1="190" y1="4" x2="190" y2="52" stroke="${TEAL}" stroke-dasharray="2 3" />
+      <circle class="mkd" cx="190" cy="27" r="4" fill="${LIME}" /><text class="mkt" x="198" y="8" fill="${'#2c8b82'}">提醒</text>
+      <text class="lf" x="${W - 2}" y="2" text-anchor="end">疲劳 — <tspan fill="${ORG}">疼痛</tspan></text>`,
+    upd(v, p) {
+      const f = v.querySelector('.f'), q = v.querySelector('.q'), Lf = pathLen(f), Lq = pathLen(q);
+      const kf = eio(clamp(p * 1.3, 0, 1)), kq = eio(clamp(p * 1.3 - .25, 0, 1));
+      f.style.strokeDasharray = Lf; f.style.strokeDashoffset = Lf * (1 - kf); q.style.strokeDasharray = Lq; q.style.strokeDashoffset = Lq * (1 - kq);
+      const m = seg(p, .38, .5); ['.mk', '.mkd', '.mkt'].forEach(c => v.querySelector(c).style.opacity = m);
+      v.querySelector('.mkd').setAttribute('r', 4 + 3 * Math.exp(-Math.pow((p - .44) / .04, 2)));
+    }
+  },
+  g02: chain(['贴片', 'IoTDA', 'MindSpore', '盘古', '智能体'], false),
+  g03: chain(['监测', '质量', '分析', '预警', '干预', '复测'], true),
+  g04: { // 粘附对比: 常规电极 1× vs 水凝胶 15×; 体温成胶
+    svg: `<text class="cn" x="0" y="16">常规电极</text><rect x="74" y="7" width="${W - 130}" height="10" fill="rgba(20,20,20,.06)" /><rect class="b1" x="74" y="7" height="10" fill="rgba(20,20,20,.35)" /><text x="${W}" y="16" text-anchor="end">1×</text>
+      <text class="cn" x="0" y="40">水凝胶</text><rect x="74" y="31" width="${W - 130}" height="10" fill="rgba(20,20,20,.06)" /><rect class="b2" x="74" y="31" height="10" fill="${TEAL}" /><text class="n2" x="${W}" y="40" text-anchor="end">1×</text>
+      <text x="0" y="62">粘附力 · 37 °C 原位成胶</text>`,
+    upd(v, p) {
+      const full = W - 130, k = eio(seg(p, .15, .8));
+      v.querySelector('.b1').setAttribute('width', full / 15 * seg(p, 0, .15));
+      v.querySelector('.b2').setAttribute('width', full * (1 / 15 + k * 14 / 15)); v.querySelector('.n2').textContent = Math.round(1 + 14 * k) + '×';
+    }
+  },
+  g05: { // 波形 → 质量检查 → 三视图 → 风险分
+    svg: `<path class="ln w" stroke="${TEAL}" stroke-width="1.4" d="" /><path class="ax" d="M196,30 H222" /><path class="ax" d="M216,25 L222,30 L216,35" />
+      ${['时域', '频域', '小波'].map((l, i) => `<rect class="tv" x="${232 + i * 46}" y="12" width="38" height="26" fill="none" stroke="rgba(20,20,20,.25)" /><text x="${251 + i * 46}" y="52" text-anchor="middle">${l}</text>`).join('')}
+      <rect x="378" y="22" width="90" height="6" rx="3" fill="url(#rg)" /><circle class="nd needle" cx="378" cy="25" r="6" /><text class="rs cn" x="423" y="52" text-anchor="middle">0</text>
+      <defs><linearGradient id="rg"><stop offset="0" stop-color="${LIME}" /><stop offset=".55" stop-color="${TEAL}" /><stop offset="1" stop-color="${ORG}" /></linearGradient></defs>`,
+    upd(v, p, t) {
+      let d = ''; for (let i = 0; i <= 90; i++) { const x = i * 2, ph = t * 9 + i * .55; const a = 4 + 9 * Math.abs(Math.sin(i * .21 + t * 1.7)); d += (i ? 'L' : 'M') + x + ',' + (30 + Math.sin(ph) * a * Math.sin(ph * .37 + 1)).toFixed(1); }
+      v.querySelector('.w').setAttribute('d', d);
+      v.querySelectorAll('.tv').forEach((r, i) => { const on = seg(p, .3 + i * .1, .38 + i * .1); r.style.stroke = on > .5 ? TEAL : ''; r.style.fill = `rgba(80,185,175,${on * .25})`; });
+      const k = eio(seg(p, .65, .95)), val = Math.round(72 * k);
+      v.querySelector('.needle').setAttribute('cx', 378 + 90 * .72 * k); v.querySelector('.rs').textContent = val;
+    }
+  },
+  g06: { // 四类人群依次亮起, 下方久坐条随之延长
+    svg: ['程序员', '学生', '职业司机', '科研 · 康复'].map((l, i) => `<g class="pp" transform="translate(${i * 120},0)"><circle cx="8" cy="12" r="6" fill="${TEAL}" /><text class="cn" x="20" y="16">${l}</text>
+      <rect x="0" y="30" width="104" height="6" fill="rgba(20,20,20,.06)" /><rect class="pb" x="0" y="30" height="6" fill="${TEAL}" /></g>`).join('') + `<text x="0" y="60">久坐时长</text>`,
+    upd(v, p) { v.querySelectorAll('.pp').forEach((g, i) => { const k = out3(seg(p, i * .16, i * .16 + .3)); g.style.opacity = .2 + .8 * k; g.querySelector('.pb').setAttribute('width', 104 * eio(seg(p, i * .16 + .1, i * .16 + .6)) * (.75 + .25 * ((i * 7) % 3) / 2)); }); }
+  },
+  g07: { // 论文验证集: 非疲劳 95% · 疲劳 81.67%
+    svg: [[95, '非疲劳'], [81.67, '疲劳']].map(([v, l], i) => `<g transform="translate(${i * 200},0)"><circle cx="26" cy="28" r="22" fill="none" stroke="rgba(20,20,20,.08)" stroke-width="5" />
+      <circle class="rg" data-v="${v}" cx="26" cy="28" r="22" fill="none" stroke="${i ? LIME : TEAL}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 26 28)" />
+      <text class="rv2 cn" x="60" y="26" style="font-size:20px;fill:var(--ink)">0%</text><text x="60" y="44">${l} · InfoMat 2025</text></g>`).join(''),
+    upd(v, p) { const C = 2 * Math.PI * 22, k = eio(seg(p, .45, .85)); v.querySelectorAll('.rg').forEach((c, i) => { const val = +c.dataset.v * k; c.style.strokeDasharray = C; c.style.strokeDashoffset = C * (1 - val / 100); v.querySelectorAll('.rv2')[i].textContent = (i ? val.toFixed(2) : Math.round(val)) + '%'; }); }
+  }
+};
+
 const notesEl = $('notes');
 for (const s of STOPS) {
   const n = document.createElement('div'); n.className = 'note';
   n.style.left = s.note[0] + 'px'; n.style.top = s.note[1] + 'px';
-  n.innerHTML = `<div class="bar"></div><div class="k rv">${String(s.n).padStart(2, '0')} <b>/ ${String(STOPS.length).padStart(2, '0')} ·</b> ${s.k}</div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>`;
-  notesEl.appendChild(n); s.nh = n.offsetHeight; s.el = n; s.rv = [...n.querySelectorAll('.rv')]; s.bar = n.querySelector('.bar'); s.lines = [...n.querySelectorAll('.s span')];
+  n.innerHTML = `<div class="bar"></div><div class="k rv">${String(s.n).padStart(2, '0')} <b>/ ${String(STOPS.length).padStart(2, '0')} ·</b> ${s.k}</div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>` + (VIZ[s.id] ? `<svg class="viz rv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${VIZ[s.id].svg}</svg>` : '');
+  notesEl.appendChild(n); s.nh = n.offsetHeight; s.el = n; s.rv = [...n.querySelectorAll('.rv')]; s.bar = n.querySelector('.bar'); s.lines = [...n.querySelectorAll('.s span')]; s.viz = n.querySelector('.viz');
 }
 
 // 字幕: 按句号分段, 过长再按逗号切; 每段时长按字数分配
@@ -382,6 +461,7 @@ function render() {
     s.el.style.transform = `translateY(${relK * -10}px)`;
     s.bar.style.height = (out3(seg(t, s.lock + .85, s.lock + 1.5)) * (s.nh - 44)) + 'px';
     s.rv.forEach((e, i) => { const q = out3(seg(t, s.lock + .9 + i * .14, s.lock + 1.45 + i * .14)); e.style.opacity = q; e.style.transform = `translateY(${(1 - q) * 10}px)`; });
+    if (s.viz) VIZ[s.id].upd(s.viz, seg(t, s.v0, s.v1), t);
     if (s.lines.length > 1) {   // 双目标: 第二行随第二个目标亮起
       const sp = s.v0 + VO_DUR[s.id] * s.split; const q = seg(t, sp, sp + .5);
       s.lines[0].style.opacity = 1 - q * .6; s.lines[1].style.opacity = .35 + q * .65;
