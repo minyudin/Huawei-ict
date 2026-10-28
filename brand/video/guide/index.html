@@ -5,10 +5,10 @@
 <title>MyoGuard · 导引页解说 · 1920×1080</title>
 <!--
   ════════════════════════════════════════════════════════════
-  MyoGuard · 导引页解说 · 单文件 · 1920×1080 · 约 70 s
+  MyoGuard · 导引页解说 · 单文件 · 1920×1080 · 约 100 s
   ────────────────────────────────────────────────────────────
   机制: iframe 套真实导引页 (同源, 经 serve.py 转发到本地前端), 滚动位置、指针、标注全部是时间 t 的函数,
-        任意时刻可重放 / 跳转。6 个停点: 首屏 → 技术栈 → 功能中心 → InfoMat 论文 → 工作原理 → 适用人群。
+        任意时刻可重放 / 跳转。8 个停点: 首屏 → 技术栈 → 功能中心 → InfoMat 论文 → 工作原理 → 适用人群 → FAQ (真实点开第 4 问) → 页尾。
         每个停点: 指针滚动 (滚轮胶囊) → 滑到目标 → 点按 (电极光环) → 四角框锁定 + 聚光 → 引线画出 → 注释卡擦入
                   → 配音 + 逐字字幕 → 释放, 框收回指针。停留时长由配音时长推得。
   声音: vo/g01–g06.mp3 (Edge TTS 晓晓 +18% +6 dB, 生成脚本 vo/gen_vo.sh) · 底乐 ../audio/ambient.mp3 (人声时压低)
@@ -44,7 +44,7 @@
 
   /* 注释卡 */
   .note { position: absolute; width: 520px; padding: 22px 26px 22px 30px; box-sizing: border-box;
-          background: rgba(244, 242, 235, .80); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+          background: rgba(246, 244, 238, .94);
           border: 1px solid rgba(20, 20, 20, .07); border-radius: 6px; box-shadow: 0 18px 50px -24px rgba(10, 40, 36, .45);
           clip-path: inset(0 100% 0 0 round 6px); }
   .note .bar { position: absolute; left: 0; top: 22px; width: 2px; height: 0; background: linear-gradient(var(--teal), var(--lime)); border-radius: 2px; }
@@ -55,19 +55,19 @@
   .note .s span { display: block; }
   .note .rv { opacity: 0; transform: translateY(8px); }
 
-  /* 字幕: 玻璃胶囊 · 声纹 · 逐字着色 · 进度细线 */
-  #sub { position: absolute; left: 50%; bottom: 46px; display: flex; align-items: center; gap: 18px; padding: 14px 26px 14px 20px;
-         background: rgba(20, 22, 22, .62); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
-         border-radius: 999px; box-shadow: 0 20px 50px -26px rgba(0, 0, 0, .6); white-space: nowrap;
-         transform: translateX(-50%) translateY(14px); opacity: 0; pointer-events: none; }
-  #sub .wave { display: flex; align-items: center; gap: 3px; height: 22px; }
-  #sub .wave i { display: block; width: 3px; height: 4px; border-radius: 2px; background: var(--lime); }
-  #sub .t { font-size: 25px; letter-spacing: .04em; line-height: 1.2; color: rgba(255, 255, 255, .34); }
-  #sub .t span.on { color: #fff; }
-  #sub .n { font-family: var(--mono); font-size: 11px; letter-spacing: .24em; color: rgba(255, 255, 255, .5); padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, .16); }
-  #sub .n b { color: var(--lime); font-weight: 400; }
-  #sub .pg { position: absolute; left: 26px; right: 26px; bottom: 7px; height: 1px; background: rgba(255, 255, 255, .12); }
-  #sub .pg i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: linear-gradient(90deg, var(--teal), var(--lime)); }
+  /* 字幕: 奶油色细条 · 上墨线 + 青绿进度 · 衬线整句淡入 · 宽度随句平滑伸缩 */
+  #sub { position: absolute; left: 50%; bottom: 62px; display: flex; align-items: center; gap: 16px; padding: 10px 24px 11px 20px;
+         background: rgba(246, 244, 238, .95); border-top: 1px solid var(--ink); border-bottom: 1px solid rgba(20, 20, 20, .16);
+         box-shadow: 0 14px 34px -22px rgba(10, 40, 36, .5); white-space: nowrap; opacity: 0; pointer-events: none;
+         transform: translate3d(-50%, 8px, 0); will-change: transform, opacity; }
+  #sub .pg { position: absolute; left: 0; top: -1px; height: 2px; width: 0; background: linear-gradient(90deg, var(--teal), var(--lime)); }
+  #sub .n { font: 10px var(--mono); letter-spacing: .28em; color: var(--muted); }
+  #sub .n b { color: var(--teal-deep); font-weight: 400; }
+  #sub .sep { width: 1px; height: 14px; background: rgba(20, 20, 20, .18); }
+  #sub .tw { overflow: hidden; }
+  #sub .t { display: inline-block; font-family: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+            font-size: 23px; line-height: 1.3; letter-spacing: .05em; color: var(--ink); will-change: opacity, transform; }
+  #sub .t em { font-style: normal; color: var(--teal-deep); }
 
   /* 指针 */
   #ptr { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 30; will-change: transform; }
@@ -77,7 +77,7 @@
               box-shadow: 0 0 0 1.5px #fff, 0 0 14px rgba(80, 185, 175, .9); }
   #ptr .pulse { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--teal); opacity: 0; box-sizing: border-box; }
   #ptr .wheel { position: absolute; left: 22px; top: 30px; width: 20px; height: 32px; box-sizing: border-box; border-radius: 10px;
-                border: 1.5px solid #fff; background: rgba(20, 20, 20, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0;
+                border: 1.5px solid #fff; background: rgba(20, 20, 20, .7); opacity: 0;
                 box-shadow: 0 6px 14px rgba(0, 0, 0, .2); }
   #ptr .wheel i { position: absolute; left: 50%; top: 6px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: var(--lime); }
 
@@ -100,7 +100,7 @@
     <path class="brk" id="b0" d="" /><path class="brk" id="b1" d="" /><path class="brk" id="b2" d="" /><path class="brk" id="b3" d="" />
   </svg>
   <div id="notes"></div>
-  <div id="sub"><div class="wave"></div><div class="t"></div><div class="n"><b>01</b> / 06</div><div class="pg"><i></i></div></div>
+  <div id="sub"><div class="pg"></div><div class="n">VO · <b>01</b> / 08</div><div class="sep"></div><div class="tw"><span class="t"></span></div></div>
   <div id="ptr">
     <div class="pulse"></div>
     <svg class="arrow" viewBox="0 0 30 38"><path d="M3 2 L3 29.5 L10 23.2 L14.6 34 L19.4 32 L14.9 21.4 L24.6 21.4 Z" fill="#141414" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
@@ -132,9 +132,11 @@ const VO_TEXT = {
   g03: '十二个功能中心，从实时监测、信号质量、AI 分析，到风险预警、干预与复测，连成一个闭环。',
   g04: '科研基础来自 InfoMat 2025：柔性肌电传感器与原位凝胶水凝胶，体温下成胶，久坐几个小时依然贴合稳定。',
   g05: '十二通道贴片贴在腰椎 L4 到 L5，双侧竖脊肌同步采集。经过信号质量把关、三视图特征和疲劳模型，输出零到一百的风险分。',
-  g06: '程序员、学生、职业司机，还有科研与康复人员。每一个需要久坐的人，都能提前看见自己的腰部疲劳。'
+  g06: '程序员、学生、职业司机，还有科研与康复人员。每一个需要久坐的人，都能提前看见自己的腰部疲劳。',
+  g07: '常见问题，页面也提前回答了：它不是医疗器械；贴在哪里、怎样区分疲劳、准确率多少、数据存在哪里；没有硬件，也能用模拟会话体验。',
+  g08: '腰部疲劳，提前看见。MyoGuard，华为 ICT 创新大赛参赛作品。'
 };
-const VO_DUR = { g01: 7.20, g02: 9.10, g03: 8.21, g04: 9.46, g05: 11.11, g06: 8.50 };
+const VO_DUR = { g01: 7.20, g02: 9.10, g03: 8.21, g04: 9.46, g05: 11.11, g06: 8.50, g07: 11.30, g08: 6.14 };
 
 // ── 停点 ── scroll: 页面滚动位置 · focus: 在导引页文档里取目标矩形 (视口坐标) · note: 注释卡位置 · dark: 目标所在区块是深底
 const VW = 1920, VH = 1080;
@@ -151,7 +153,13 @@ const STOPS = [
   { id: 'g05', scroll: 3147, dark: true, note: [1030, 150], k: 'How it works', h: '从贴片到预防', s: ['12 通道 · L4–L5 · 双侧竖脊肌', '质量把关 → 三视图 → 疲劳模型 → 0–100 风险分'],
     focus: [d => pad(rect(d.querySelector('#how svg.how-body')), 6), d => pad(rect(d.querySelector('#how ol')), 14)], split: .42 },
   { id: 'g06', scroll: 4307, dark: false, note: [1190, 44], k: "Who it's for", h: '为久坐的人而做', s: ['程序员 · 学生 · 职业司机 · 科研与康复'],
-    focus: [d => { const c = cardsOf(d); return pad(c, 0); }] }
+    focus: [d => cardsOf(d)] },
+  { id: 'g07', scroll: 5040, dark: false, note: [1000, 8], k: 'FAQ', h: '先回答你的疑问', s: ['不是医疗器械 · L4–L5 · 三视图 · 95% / 81.67%', '数据登录可见 · 没有硬件也能模拟体验'],
+    focus: [d => pad(union(...[...d.querySelectorAll('#faq .faq-row')].map(rect)), 14), d => pad(rect(d.querySelector('#faq .grid > div')), 14)], split: .5,
+    aim: [d => { const r = rect(d.querySelectorAll('#faq .faq-row button')[3]); return [r.x + 210, r.y + r.h / 2]; }],
+    press: d => d.querySelectorAll('#faq .faq-row button')[3], reset: d => d.querySelectorAll('#faq .faq-row button')[0] },
+  { id: 'g08', scroll: 5969, dark: false, note: [900, 56], k: 'Closing', h: '少坐一会，早一步发现。', s: ['华为 ICT 创新大赛 · MyoGuard'],
+    focus: [d => pad(union(rect(d.querySelector('footer img')), rect(d.querySelector('footer p.text-3xl'))), 22)] }
 ];
 STOPS.forEach((s, i) => { s.n = i + 1; });
 
@@ -175,14 +183,16 @@ function rect(e) { if (!e) return { x: 760, y: 340, w: 400, h: 400 }; const b = 
 function tight(e) { if (!e) return rect(e); const r = e.ownerDocument.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }
 function union(...rs) { const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y)), x1 = Math.max(...rs.map(r => r.x + r.w)), y1 = Math.max(...rs.map(r => r.y + r.h)); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 function pad(r, p) { return { x: r.x - p, y: r.y - p, w: r.w + 2 * p, h: r.h + 2 * p }; }
+let _cards = null;
 function cardsOf(d) {
+  if (_cards) return union(..._cards.map(rect));
   const sec = d.getElementById('scenarios'); const leaf = re => [...sec.querySelectorAll('*')].find(e => e.children.length === 0 && re.test(e.textContent));
   const h1 = leaf(/Software engineer/), h2 = leaf(/^\s*Student/);
   if (!h1 || !h2) return rect(sec);
   let root = h1.parentElement; while (root && !root.contains(h2)) root = root.parentElement;
   let c = h1; while (c && c.parentElement !== root) c = c.parentElement;
   const sib = c ? [c, c.nextElementSibling, c.nextElementSibling && c.nextElementSibling.nextElementSibling].filter(Boolean) : [];
-  return sib.length ? union(...sib.map(rect)) : rect(sec);
+  if (sib.length) { _cards = sib; return union(...sib.map(rect)); } return rect(sec);
 }
 function clipView(r) { const x0 = Math.max(28, r.x), x1 = Math.min(VW - 28, r.x + r.w), y0 = Math.max(28, r.y), y1 = Math.min(VH - 28, r.y + r.h); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 
@@ -196,10 +206,9 @@ const notesEl = $('notes');
 for (const s of STOPS) {
   const n = document.createElement('div'); n.className = 'note';
   n.style.left = s.note[0] + 'px'; n.style.top = s.note[1] + 'px';
-  n.innerHTML = `<div class="bar"></div><div class="k rv">${String(s.n).padStart(2, '0')} <b>/ 06 ·</b> ${s.k}</div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>`;
-  notesEl.appendChild(n); s.el = n; s.rv = [...n.querySelectorAll('.rv')]; s.bar = n.querySelector('.bar'); s.lines = [...n.querySelectorAll('.s span')];
+  n.innerHTML = `<div class="bar"></div><div class="k rv">${String(s.n).padStart(2, '0')} <b>/ ${String(STOPS.length).padStart(2, '0')} ·</b> ${s.k}</div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>`;
+  notesEl.appendChild(n); s.nh = n.offsetHeight; s.el = n; s.rv = [...n.querySelectorAll('.rv')]; s.bar = n.querySelector('.bar'); s.lines = [...n.querySelectorAll('.s span')];
 }
-const waveBars = []; for (let i = 0; i < 7; i++) { const b = document.createElement('i'); sub.querySelector('.wave').appendChild(b); waveBars.push(b); }
 
 // 字幕: 按句号分段, 过长再按逗号切; 每段时长按字数分配
 function chunks(text) {
@@ -214,9 +223,9 @@ function chunks(text) {
 const SUBS = {};
 for (const s of STOPS) {
   const cs = chunks(VO_TEXT[s.id]); const tot = cs.reduce((a, c) => a + c.length, 0); let acc = 0;
-  SUBS[s.id] = cs.map(c => { const o = { text: c.replace(/[，。、：]$/, ''), a: acc / tot, b: (acc + c.length) / tot }; acc += c.length; return o; });
+  SUBS[s.id] = cs.map(c => { const o = { text: c.replace(/[，。、：；]$/, ''), a: acc / tot, b: (acc + c.length) / tot }; acc += c.length; return o; });
 }
-let subKey = '';
+let subKey = '', subW0 = 0, subW1 = 0, subT0 = 0;
 
 // ── 音频 ──
 const SND = { scroll: '../audio/scroll.mp3', hover: '../audio/hover.mp3', click: '../audio/click.mp3' };
@@ -233,6 +242,7 @@ for (const s of STOPS) {
   CUES.push([s.lock - .32, 'hover', .3, 1.1], [s.lock, 'click', .5, 1]);
   CUES.push([s.lock + .55, 'hover', .22, 1.25], [s.lock + .7, 'hover', .2, 1.32], [s.lock + .85, 'hover', .18, 1.4]);
   if (s.split) CUES.push([s.v0 + VO_DUR[s.id] * s.split, 'hover', .3, 1.1]);
+  if (s.press) CUES.push([s.lock + .02, 'click', .35, 1.15]);
 }
 CUES.sort((a, b) => a[0] - b[0]);
 let cueIdx = 0, voPlaying = null;
@@ -301,15 +311,23 @@ function focusRect(s, t) {
   }
   smooth[key] = { r, t, idx }; return r;
 }
-const focusPt = (s, t) => { const r = focusRect(s, t); return [r.x + r.w * .5, r.y + r.h * .5]; };
+const focusPt = (s, t) => {
+  const r = focusRect(s, t); const idx = s.split && t > s.v0 + VO_DUR[s.id] * s.split ? 1 : 0;
+  let pt = s.aim && s.aim[idx] ? s.aim[idx](doc) : [r.x + r.w * .5, r.y + r.h * .5];
+  const pv = s._pt; if (pv && Math.abs(t - pv.t) < .2) pt = [lerp(pv.p[0], pt[0], .14), lerp(pv.p[1], pt[1], .14)];
+  s._pt = { p: pt, t }; return pt;
+};
 
 function render() {
   if (!doc) return;
   const win = site.contentWindow; const y = Math.round(scrollAt(t));
   if (Math.abs(win.scrollY - y) > .5) win.scrollTo(0, y);
 
+  for (const st of STOPS) if (st.press) {
+    const on = t >= st.lock; if (on !== !!st._pressed) { const b = (on ? st.press : st.reset)(doc); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); st._pressed = on; }
+  }
   const p = pointerAt(t, focusPt);
-  ptr.style.transform = `translate(${p[0]}px,${p[1]}px)`;
+  ptr.style.transform = `translate3d(${p[0]}px,${p[1]}px,0)`;
 
   // 当前停点
   const s = STOPS.find(s => t >= s.a && t < s.b);
@@ -324,7 +342,7 @@ function render() {
   // 锁定框 / 聚光 / 引线 / 注释卡
   const fxEls = [0, 1, 2, 3].map(i => $('b' + i));
   let spotD = '', lockK = 0, relK = 0;
-  for (const st of STOPS) { st.el.style.clipPath = 'inset(0 100% 0 0 round 6px)'; }
+  for (const st of STOPS) if (st !== s && st._vis !== 0) { st.el.style.clipPath = 'inset(0 100% 0 0 round 6px)'; st._vis = 0; }
   if (s && t >= s.lock - .1) {
     lockK = outExpo(seg(t, s.lock - .1, s.lock + .55)); relK = eio(seg(t, s.rel, s.rel + .5));
     const R = focusRect(s, t); const k = lockK * (1 - relK);
@@ -339,7 +357,7 @@ function render() {
     $('spot').style.opacity = sk;
 
     // 引线: 从离注释卡最近的框角折到卡片左上
-    const nb = s.note[1] + s.el.offsetHeight, lead = $('fx').querySelector('.lead');
+    s._vis = 1; const nb = s.note[1] + s.nh, lead = $('fx').querySelector('.lead');
     let sx, sy, L;
     if (nb + 20 < R.y && s.note[0] + 48 > R.x && s.note[0] + 48 < R.x + R.w) {   // 卡片在目标正上方: 竖直引线
       sx = s.note[0] + 48; sy = R.y; lead.setAttribute('d', `M${sx},${sy} L${sx},${nb}`); L = sy - nb;
@@ -362,7 +380,7 @@ function render() {
     const wk = out3(seg(t, s.lock + .7, s.lock + 1.25)); const ok = 1 - relK;
     s.el.style.clipPath = `inset(0 ${100 - wk * 100}% 0 0 round 6px)`; s.el.style.opacity = ok;
     s.el.style.transform = `translateY(${relK * -10}px)`;
-    s.bar.style.height = (out3(seg(t, s.lock + .85, s.lock + 1.5)) * (s.el.offsetHeight - 44)) + 'px';
+    s.bar.style.height = (out3(seg(t, s.lock + .85, s.lock + 1.5)) * (s.nh - 44)) + 'px';
     s.rv.forEach((e, i) => { const q = out3(seg(t, s.lock + .9 + i * .14, s.lock + 1.45 + i * .14)); e.style.opacity = q; e.style.transform = `translateY(${(1 - q) * 10}px)`; });
     if (s.lines.length > 1) {   // 双目标: 第二行随第二个目标亮起
       const sp = s.v0 + VO_DUR[s.id] * s.split; const q = seg(t, sp, sp + .5);
@@ -374,21 +392,26 @@ function render() {
   }
   $('spot').querySelector('path').setAttribute('d', spotD);
 
-  // 字幕
-  if (SUB_ON && s && t > s.v0 - .15 && t < s.v1 + .3) {
-    const k = clamp((t - s.v0) / VO_DUR[s.id], 0, 1);
-    const list = SUBS[s.id]; const c = list.find(c => k < c.b) || list[list.length - 1];
-    const key = s.id + c.text;
-    if (key !== subKey) { subKey = key; sub.querySelector('.t').innerHTML = [...c.text].map(ch => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join(''); sub.querySelector('.n b').textContent = String(s.n).padStart(2, '0'); }
-    const spans = sub.querySelectorAll('.t span'); const ck = clamp((k - c.a) / (c.b - c.a), 0, 1) * spans.length * 1.08;
-    spans.forEach((e, i) => e.classList.toggle('on', i < ck));
-    const vis = out3(seg(t, s.v0 - .15, s.v0 + .2)) * (1 - seg(t, s.v1 + .05, s.v1 + .3));
-    sub.style.opacity = vis; sub.style.transform = `translateX(-50%) translateY(${(1 - vis) * 14}px)`;
-    sub.querySelector('.pg i').style.width = (k * 100) + '%';
-    const talking = t > s.v0 && t < s.v1;
-    waveBars.forEach((b, i) => { const v = talking ? .25 + .75 * Math.abs(Math.sin(t * (7 + i * 1.7) + i * 1.3) * Math.sin(t * 3.3 + i)) : .12; b.style.height = (4 + v * 18) + 'px'; });
-  } else { sub.style.opacity = 0; }
+  // 字幕: 每句整句淡入 (轻微上浮 + 去模糊), 条宽在两句之间平滑过渡, 上沿青绿线随配音推进
+  if (SUB_ON && s && t > s.v0 - .2 && t < s.v1 + .35) {
+    const D = VO_DUR[s.id], k = clamp((t - s.v0) / D, 0, 1);
+    const list = SUBS[s.id]; const ci = list.findIndex(c => k < c.b); const c = ci < 0 ? list[list.length - 1] : list[ci];
+    const key = s.id + '|' + c.text; const tEl = sub.querySelector('.t'), tw = sub.querySelector('.tw');
+    if (key !== subKey) {
+      subW0 = subKey ? tw.getBoundingClientRect().width / stageK() : 0; subKey = key;
+      tEl.innerHTML = c.text.replace(/MyoGuard|InfoMat 2025|MindSpore|L4 到 L5|0–100/g, m => `<em>${m}</em>`);
+      subW1 = tEl.offsetWidth; subT0 = s.v0 + c.a * D; if (!subW0) subW0 = subW1;
+      sub.querySelector('.n b').textContent = String(s.n).padStart(2, '0');
+    }
+    const wk = eio(seg(t, subT0 - .05, subT0 + .4)); tw.style.width = lerp(subW0, subW1, wk) + 'px';
+    const ck = out3(seg(t, subT0, subT0 + .45));
+    tEl.style.opacity = ck; tEl.style.transform = `translate3d(0,${(1 - ck) * 6}px,0)`; tEl.style.filter = ck < 1 ? `blur(${(1 - ck) * 3}px)` : 'none';
+    const vis = out3(seg(t, s.v0 - .2, s.v0 + .25)) * (1 - eio(seg(t, s.v1 + .05, s.v1 + .35)));
+    sub.style.opacity = vis; sub.style.transform = `translate3d(-50%,${(1 - vis) * 8}px,0)`;
+    sub.querySelector('.pg').style.width = (k * 100) + '%';
+  } else if (sub.style.opacity !== '0') { sub.style.opacity = 0; subKey = ''; }
 }
+const stageK = () => stage.getBoundingClientRect().width / VW;
 
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000) * SPEED; last = now;
@@ -400,7 +423,7 @@ function start(at) {
   t = at || 0; playing = true; started = true; $('idle').classList.add('off'); smoothReset(); audioSeek(t);
   if (MUSIC) { music.currentTime = 0; music.volume = 0; music.play().catch(() => {}); }
 }
-function smoothReset() { for (const k in smooth) delete smooth[k]; }
+function smoothReset() { for (const k in smooth) delete smooth[k]; STOPS.forEach(s => { s._pt = null; }); subKey = ''; }
 
 site.addEventListener('load', () => {
   doc = site.contentDocument;
