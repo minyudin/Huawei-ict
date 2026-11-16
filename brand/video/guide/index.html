@@ -39,7 +39,7 @@
   #fx { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
   #fx .brk { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #fx .lead { fill: none; stroke-width: 1; }
-  #login, .app { opacity: 0; }
+  #login, .app { opacity: 0; transform-origin: 0 0; }
   #wipe { position: absolute; left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, #50b9af 0%, #50b9af 55%, #2c8b82 100%); will-change: transform, opacity; }
   #fx .ldot { stroke-width: 1.2; }
@@ -191,20 +191,20 @@ const STOPS = [
     acts: [{ f: 1, dt: .3, el: d => demoBtn(d) }],
     focus: [d => { const bs = demoBtns(d); return bs.length ? pad(union(...bs.map(rect)), 14) : null; }],
     aim: [d => { const r = rq(demoBtn(d)); return r ? [r.x + r.w * .3, r.y + r.h * .55] : null; }] },
-  { id: 'g11', fr: 'app', noWheel: true, pre: .6, note: [1300, 760], k: 'Dashboard', h: '总览', s: ['疲劳风险 · 12 通道读数', '风险演变 · 多峰疲劳指纹'], split: .45,
+  { id: 'g11', fr: 'app', noWheel: true, pre: .6, zoom: [1.1, 1.22], note: [1300, 760], k: 'Dashboard', h: '总览', s: ['疲劳风险 · 12 通道读数', '风险演变 · 多峰疲劳指纹'], split: .45,
     focus: [d => dashStage(d), d => dashSide(d)] },
-  { id: 'g12', fr: 'app', noWheel: true, hoverLock: true, note: [1000, 600], k: 'Quick start', h: '一键仿真', s: ['开始监测', '仿真 · 12 通道 · 久坐协议 · 20 倍速'], split: .3,
+  { id: 'g12', fr: 'app', noWheel: true, hoverLock: true, zoom: [1.45, 1.3], note: [1000, 600], k: 'Quick start', h: '一键仿真', s: ['开始监测', '仿真 · 12 通道 · 久坐协议 · 20 倍速'], split: .3,
     acts: [{ f: .04, el: d => d.querySelector('button[aria-label="开始监测"]') }, { f: .24, el: d => btnText(d, '仿真') }, { f: .6, el: d => btnText(d, '开始仿真') }],
     focus: [d => padq(rq(d.querySelector('button[aria-label="开始监测"]')), 10), d => padq(rq(secByTitle(d, '仿真监测')) || liveKpi(d), 18)],
     aim: [d => ptIn(rq(d.querySelector('button[aria-label="开始监测"]'))),
       (d, t, s) => ptIn(rq(t < s.actT[1] + .1 ? btnText(d, '仿真') : btnText(d, '开始仿真') || [...d.querySelectorAll('button')].find(b => b.querySelector('svg.animate-spin'))))] },
-  { id: 'g13', fr: 'app', note: [1010, 64], k: 'Live', h: '实时监测', s: ['肌电信号 · 左 CH1–6 / 右 CH7–12', '信号质量 · 电极逐一自检'], split: .5,
+  { id: 'g13', fr: 'app', zoom: [1.28, 1.28], camL: true, note: [1300, 300], k: 'Live', h: '实时监测', s: ['肌电信号 · 左 CH1–6 / 右 CH7–12', '信号质量 · 电极逐一自检'], split: .5,
     ys: [d => secTop(d, '肌电信号', 270), d => secTop(d, '信号质量', 300)],
     focus: [d => padq(rq(secByTitle(d, '肌电信号')), 16), d => padq(rq(secByTitle(d, '信号质量')), 16)] },
-  { id: 'g14', fr: 'ivlive', note: [1010, 64], k: 'Alert · Intervention', h: '提醒与干预', s: ['11/15 论文写作 · 风险峰值 90', '起身干预 · 风险 65 → 11'], split: .55,
+  { id: 'g14', fr: 'ivlive', zoom: [1.28, 1.28], camL: true, note: [1300, 300], k: 'Alert · Intervention', h: '提醒与干预', s: ['11/15 论文写作 · 第 37 分钟提醒 · 风险 88', '起身干预 · 风险 65 → 11'], split: .55,
     ys: [d => secTop(d, '风险演化', 290), d => secTop(d, '提醒与干预', 290)],
     focus: [d => padq(rq(secByTitle(d, '风险演化')), 16), d => padq(rq(secByTitle(d, '提醒与干预')), 16)] },
-  { id: 'g15', fr: 'ivrep', note: [1010, 64], k: 'Report', h: '会话报告', s: ['疲劳阶段 · 风险演化', '基线对比 · 干预效果'], split: .3, post: 1.5,
+  { id: 'g15', fr: 'ivrep', zoom: [1.28, 1.2], camL: true, note: [1300, 300], k: 'Report', h: '会话报告', s: ['疲劳阶段 · 风险演化', '基线对比 · 干预效果'], split: .3, post: 1.5,
     ys: [d => secTop(d, '疲劳阶段', 300), d => secTop(d, '与个人基线对比', 250)],
     focus: [d => padq(rq(secByTitle(d, '疲劳阶段')), 16), d => { const a = rq(secByTitle(d, '与个人基线对比')), b = rq(secByTitle(d, '干预效果')); return a && b ? pad(union(a, b), 16) : null; }] }
 ];
@@ -287,6 +287,11 @@ function chain(labels, loop) {
     }
   };
 }
+const QUICK = ['准备虚拟设备', '创建会话', '启动会话', '启动模拟数据', '打开会话'];   // = frontend QUICK_STEPS
+const ry = v => 52 - v * .46;
+let RISK = null, ALERT = { t: 2195.17, s: 2279.65, c: 2551.4 };   // prep() 用后端数据覆盖
+// 11/15 起身干预: /interventions/{id}/comparison 的 before / after
+const CMP = [['风险评分', 64.7, 10.7, '', 100], ['疲劳概率', 92.2, 9.46, '%', 100], ['中值频率 MDF', 116.59, 139.05, ' Hz', 160]];
 const VIZ = {
   g01: { // 久坐时间轴: 疲劳先升, 疼痛晚一步; 提醒落在两者之间
     svg: `<path class="ax" d="M0,52 H${W}" /><text x="0" y="64">0 h</text><text x="${W}" y="64" text-anchor="end">4 h 久坐</text>
@@ -332,6 +337,51 @@ const VIZ = {
     svg: ['程序员', '学生', '职业司机', '科研 · 康复'].map((l, i) => `<g class="pp" transform="translate(${i * 120},0)"><circle cx="8" cy="12" r="6" fill="${TEAL}" /><text class="cn" x="20" y="16">${l}</text>
       <rect x="0" y="30" width="104" height="6" fill="rgba(20,20,20,.06)" /><rect class="pb" x="0" y="30" height="6" fill="${TEAL}" /></g>`).join('') + `<text x="0" y="60">久坐时长</text>`,
     upd(v, p) { v.querySelectorAll('.pp').forEach((g, i) => { const k = out3(seg(p, i * .16, i * .16 + .3)); g.style.opacity = .2 + .8 * k; g.querySelector('.pb').setAttribute('width', 104 * eio(seg(p, i * .16 + .1, i * .16 + .6)) * (.75 + .25 * ((i * 7) % 3) / 2)); }); }
+  },
+  g12: chain(QUICK, false),
+  g13: { // 左右两组电极, 各 6 通道; 电极自检逐个通过
+    svg: [0, 1].map(g => `<g transform="translate(${g * 244},0)">${[0, 1, 2, 3, 4, 5].map(() => `<path class="ln ch" stroke="${g ? '#2c8b82' : TEAL}" stroke-width="1" d="" />`).join('')}
+      <text class="cn" x="0" y="62">${g ? '右侧竖脊肌 · CH7–12' : '左侧竖脊肌 · CH1–6'}</text><text class="sq" x="224" y="62" text-anchor="end">电极 0 / 6</text></g>`).join(''),
+    upd(v, p, t) {
+      v.querySelectorAll('.ch').forEach((e, j) => {
+        const g = j >= 6 ? 1 : 0, i = j % 6; let d = '';
+        for (let x = 0; x <= 224; x += 4) { const ph = t * 7 + x * .19 + j * 1.7, a = 1.1 + 2.2 * Math.abs(Math.sin(x * .05 + t * 1.3 + j)); d += (x ? 'L' : 'M') + x + ',' + (6 + i * 8 + Math.sin(ph) * a * Math.sin(ph * .43 + j)).toFixed(1); }
+        e.setAttribute('d', d); e.style.opacity = .3 + .7 * seg(p, i * .05 + g * .08, i * .05 + g * .08 + .2);
+      });
+      v.querySelectorAll('.sq').forEach((e, g) => { const n = Math.round(6 * seg(p, .5 + g * .06, .78 + g * .06)); e.textContent = '电极 ' + n + ' / 6'; e.style.fill = n === 6 ? '#2c8b82' : ''; });
+    }
+  },
+  g14: { // 11/15 这一场的真实风险时间线: 第 37 分钟提醒 (88) → 起身干预 → 回落
+    svg: `<path class="ax" d="M0,52 H${W}" /><path class="ax" d="M0,${ry(60)} H${W}" stroke-dasharray="2 3" /><text x="${W}" y="${ry(60) - 3}" text-anchor="end">60</text>
+      <clipPath id="g14c"><rect class="cr" x="-2" y="-10" width="0" height="80" /></clipPath>
+      <rect class="iv" y="0" height="52" width="0" fill="rgba(166,219,80,.28)" />
+      <path class="ln rk" stroke="${TEAL}" stroke-width="1.3" clip-path="url(#g14c)" d="" />
+      <line class="am" y1="0" y2="52" stroke="${ORG}" stroke-dasharray="2 3" /><circle class="ad" r="4" fill="${ORG}" />
+      <text class="at cn" y="9" text-anchor="end" style="fill:${ORG}">提醒 · 风险 88</text><text class="it cn" y="9">起身干预 → 风险 11</text>
+      <text x="0" y="64">0 min</text><text class="te" x="${W}" y="64" text-anchor="end">60 min</text>`,
+    upd(v, p) {
+      if (!RISK) return; const T = RISK[RISK.length - 1].elapsedSecond, X = e => e / T * W;
+      if (!v._d) { v.querySelector('.rk').setAttribute('d', RISK.map((q, i) => (i ? 'L' : 'M') + X(q.elapsedSecond).toFixed(1) + ',' + ry(q.riskScore).toFixed(1)).join('')); v._d = 1; }
+      const A = ALERT, ax = X(A.t), ar = RISK.reduce((b, q) => Math.abs(q.elapsedSecond - A.t) < Math.abs(b.elapsedSecond - A.t) ? q : b);
+      const head = p < .56 ? lerp(0, A.t, eio(seg(p, .04, .52))) : lerp(A.t, T, eio(seg(p, .7, .96)));
+      v.querySelector('.cr').setAttribute('width', X(head) + 2);
+      const ak = seg(p, .48, .56); v.querySelector('.am').setAttribute('x1', ax); v.querySelector('.am').setAttribute('x2', ax); v.querySelector('.am').style.opacity = ak;
+      const ad = v.querySelector('.ad'); ad.setAttribute('cx', ax); ad.setAttribute('cy', ry(ar.riskScore)); ad.style.opacity = ak; ad.setAttribute('r', 4 + 4 * Math.exp(-Math.pow((p - .58) / .04, 2)));
+      const at = v.querySelector('.at'); at.setAttribute('x', ax - 7); at.style.opacity = ak;
+      const ik = eio(seg(p, .66, .76)), iv = v.querySelector('.iv'); iv.setAttribute('x', X(A.s)); iv.setAttribute('width', (X(A.c) - X(A.s)) * ik);
+      const it = v.querySelector('.it'); it.setAttribute('x', X(A.c) + 6); it.style.opacity = seg(p, .8, .9);
+      v.querySelector('.te').textContent = Math.round(T / 60) + ' min';
+    }
+  },
+  g15: { // 干预前后 (报告页「干预效果」同源数据)
+    svg: CMP.map(([l], i) => `<g class="cm" transform="translate(${i * 162},0)"><text class="cn" x="0" y="11">${l}</text>
+      <text class="cv" x="0" y="37" style="font-size:20px;letter-spacing:0;fill:var(--ink)">—</text>
+      <rect x="0" y="47" width="140" height="4" fill="rgba(20,20,20,.07)" /><rect class="cb" x="0" y="47" height="4" fill="${i === 2 ? LIME : TEAL}" />
+      <text x="0" y="64">干预前 → 干预后</text></g>`).join(''),
+    upd(v, p) {
+      v.querySelectorAll('.cm').forEach((g, i) => { const [, a, b, u, mx] = CMP[i], k = eio(seg(p, .3 + i * .06, .55 + i * .06)), val = lerp(a, b, k), R = Math.round;
+        g.querySelector('.cv').textContent = k > 0 ? `${R(a)} → ${R(val)}${u}` : R(a) + u; g.querySelector('.cb').setAttribute('width', 140 * val / mx); g.style.opacity = .25 + .75 * seg(p, .28 + i * .06, .36 + i * .06); });
+    }
   },
   g07: { // 论文验证集: 非疲劳 95% · 疲劳 81.67%
     svg: [[95, '非疲劳'], [81.67, '疲劳']].map(([v, l], i) => `<g transform="translate(${i * 200},0)"><circle cx="26" cy="28" r="22" fill="none" stroke="rgba(20,20,20,.08)" stroke-width="5" />
@@ -444,7 +494,7 @@ function focusRect(s, t) {
   const idx = s.split && t > s.v0 + VO_DUR[s.id] * s.split ? 1 : 0;
   const key = s.id;
   const prev = smooth[key];
-  const raw = s.focus[idx](docOf(s));
+  const raw0 = s.focus[idx](docOf(s)), raw = raw0 && s.fr ? camR(raw0, CAM[s.fr]) : raw0;
   if (!raw) return prev ? prev.r : { x: 760, y: 340, w: 400, h: 400 };
   let r = clipView(raw);
   if (prev && prev.idx === idx && Math.abs(t - prev.t) < .2) {
@@ -458,7 +508,7 @@ function focusRect(s, t) {
 }
 const focusPt = (s, t) => {
   const r = focusRect(s, t); const idx = s.split && t > s.v0 + VO_DUR[s.id] * s.split ? 1 : 0;
-  let pt = (s.aim && s.aim[idx] && s.aim[idx](docOf(s), t, s)) || (s._pt ? s._pt.p : [r.x + r.w * .5, r.y + r.h * .5]);
+  let pt = camP(s.aim && s.aim[idx] && s.aim[idx](docOf(s), t, s), s.fr && CAM[s.fr]) || (s._pt ? s._pt.p : [r.x + r.w * .5, r.y + r.h * .5]);
   if (s.taps && t >= s.v0 + VO_DUR[s.id] * s.tapFrom) { const b = rect(s.tapEl(doc)); pt = [b.x + b.w * .55, b.y + b.h * .6]; }
   const pv = s._pt; if (pv && Math.abs(t - pv.t) < .2) pt = [lerp(pv.p[0], pt[0], .14), lerp(pv.p[1], pt[1], .14)];
   s._pt = { p: pt, t }; return pt;
@@ -477,6 +527,10 @@ async function prep() {
   const r = await jget('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'demo', password: 'demo123' }) });
   localStorage.setItem('myoguard.token', r.token); localStorage.setItem('myoguard.user', JSON.stringify(r.user));
   localStorage.setItem('myoguard.tour.' + r.user.userId, '1');
+  const H = { headers: authH() };
+  jget(`/sessions/${IV}/risk/timeline`, H).then(d => { const a = Array.isArray(d) ? d : d && d.points; if (a && a.length) RISK = a; }).catch(() => {});
+  jget(`/sessions/${IV}/interventions`, H).then(d => { const a = Array.isArray(d) ? d : d && (d.items || d.records); const x = a && a[0];
+    if (x) ALERT = { t: x.createdElapsedSecond, s: x.startedElapsedSecond, c: x.completedElapsedSecond }; }).catch(() => {});
   // 上一次放映留下的一键仿真会话先清掉, 历史里只留真实的那几场
   const l = await jget('/sessions?page=1&pageSize=100', { headers: authH() });
   for (const x of (l.items || l.records || l.list || [])) if (/一键仿真/.test((x.remarks || '') + (x.title || '')) && x.sessionId !== liveId) {
@@ -508,6 +562,24 @@ function frameY(fr, t) {
   }
   return y;
 }
+// 镜头: 锁定后推近目标 (只走 iframe 的 transform), 双目标时随第二个目标平移, 释放后拉回
+const CAM = {};
+function camFit(s, i, d) {
+  const r = s.focus[i] && s.focus[i](d); if (!r) return null;
+  const k = Math.max(1, Math.min(s.zoom[i] || s.zoom[0], (s.camL ? 1280 : .74 * VW) / r.w, .64 * VH / r.h)), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const X = s.camL ? 60 + r.w * k / 2 : clamp(cx, 60 + r.w * k / 2, VW - 60 - r.w * k / 2), Y = clamp(cy, 60 + r.h * k / 2, VH - 170 - r.h * k / 2);
+  return { k, tx: clamp(X - cx * k, VW * (1 - k) - (s.camL ? 300 : 0), 0), ty: clamp(Y - cy * k, VH * (1 - k), 0) };
+}
+function camAt(fr, t) {
+  const s = STOPS.find(s => s.fr === fr && s.zoom && t >= s.arrive && t < s.b + .4), d = s && docOf(s); if (!d) return null;
+  const c0 = camFit(s, 0, d), c1 = s.focus[1] ? camFit(s, 1, d) : null; if (!c0) return null;
+  const sp = s.v0 + VO_DUR[s.id] * (s.split || 9), m = c1 ? eio(seg(t, sp, sp + .8)) : 0;
+  const c = c1 ? { k: lerp(c0.k, c1.k, m), tx: lerp(c0.tx, c1.tx, m), ty: lerp(c0.ty, c1.ty, m) } : c0;
+  const e = eio(seg(t, s.arrive, s.lock + .8)) * (1 - eio(seg(t, s.rel, s.b + .4)));
+  return { k: lerp(1, c.k, e), tx: c.tx * e, ty: c.ty * e };
+}
+const camR = (r, c) => c ? { x: r.x * c.k + c.tx, y: r.y * c.k + c.ty, w: r.w * c.k, h: r.h * c.k } : r;
+const camP = (p, c) => c && p ? [p[0] * c.k + c.tx, p[1] * c.k + c.ty] : p;
 function appTick(t) {
   const now = performance.now(), A = FR.app, w = A.contentWindow, d = A.contentDocument;
   let path = ''; try { path = w.location.pathname; } catch (e) {}
@@ -537,6 +609,8 @@ function appTick(t) {
     }
   }
   for (const fr in FR) { const fd = FR[fr].contentDocument; if (!fd || !fd.body) continue; const y = Math.round(frameY(fr, t)), fw = FR[fr].contentWindow; if (Math.abs(fw.scrollY - y) > .5) fw.scrollTo(0, y); }
+  for (const fr in FR) { const c = CAM[fr] = camAt(fr, t), tf = c ? `translate3d(${c.tx.toFixed(1)}px,${c.ty.toFixed(1)}px,0) scale(${c.k.toFixed(4)})` : '';
+    if (FR[fr].style.transform !== tf) FR[fr].style.transform = tf; }
   FR.ivlive.style.opacity = eio(seg(t, SID('g14').a - .1, SID('g14').a + .5));
   FR.ivrep.style.opacity = eio(seg(t, SID('g15').a - .1, SID('g15').a + .5));
 }
@@ -596,7 +670,7 @@ function render() {
     C.forEach(([x, y, sx, sy], i) => { const e = fxEls[i]; e.setAttribute('d', `M${x + sx * arm},${y} L${x},${y} L${x},${y + sy * arm}`); e.style.stroke = col; e.style.opacity = clamp(k * 1.4, 0, 1); });
     const sk = k * .95; const rr = 8;
     spotD = `M0,0H${VW}V${VH}H0Z M${R.x + rr},${R.y} H${R.x + R.w - rr} Q${R.x + R.w},${R.y} ${R.x + R.w},${R.y + rr} V${R.y + R.h - rr} Q${R.x + R.w},${R.y + R.h} ${R.x + R.w - rr},${R.y + R.h} H${R.x + rr} Q${R.x},${R.y + R.h} ${R.x},${R.y + R.h - rr} V${R.y + rr} Q${R.x},${R.y} ${R.x + rr},${R.y}Z`;
-    $('spot').style.opacity = sk;
+    $('spot').style.opacity = sk; $('spot').querySelector('path').style.fill = s.fr ? 'rgba(14,40,37,.26)' : '';
 
     // 引线: 从离注释卡最近的框角折到卡片左上
     s._vis = 1; const nb = s.note[1] + s.nh, lead = $('fx').querySelector('.lead');
