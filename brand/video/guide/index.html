@@ -22,14 +22,14 @@
   :root {
     --cream: #f4f2eb; --ink: #141414; --ink-soft: #3a3a3a; --muted: #6b6b6b;
     --teal: #50b9af; --teal-deep: #2c8b82; --lime: #a6db50; --rule: rgba(20, 20, 20, .10);
-    --sans: "HarmonyOS Sans SC", "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace;
+    --sans: "HarmonyOS Sans SC", "Inter", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", monospace;
   }
   html, body { margin: 0; height: 100%; background: #0d0f0f; overflow: hidden; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--cream);
            transform-origin: center center; overflow: hidden; cursor: none; font-family: var(--sans); color: var(--ink);
            -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-  #site, #login { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; pointer-events: none; background: var(--cream); }
+  #site, #login, .app { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; pointer-events: none; background: var(--cream); }
 
   /* 聚光: 目标以外轻压暗 */
   #spot { position: absolute; inset: 0; pointer-events: none; }
@@ -39,7 +39,7 @@
   #fx { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
   #fx .brk { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #fx .lead { fill: none; stroke-width: 1; }
-  #login { opacity: 0; }
+  #login, .app { opacity: 0; }
   #wipe { position: absolute; left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, #50b9af 0%, #50b9af 55%, #2c8b82 100%); will-change: transform, opacity; }
   #fx .ldot { stroke-width: 1.2; }
@@ -103,7 +103,9 @@
 <body>
 <div id="stage">
   <iframe id="site" title="MyoGuard landing" scrolling="no"></iframe>
-  <iframe id="login" title="MyoGuard login" scrolling="no"></iframe>
+  <iframe id="login" title="MyoGuard workspace" scrolling="no"></iframe>
+  <iframe id="ivlive" class="app" title="MyoGuard session" scrolling="no"></iframe>
+  <iframe id="ivrep" class="app" title="MyoGuard report" scrolling="no"></iframe>
   <div id="wipe"></div>
   <svg id="spot" width="1920" height="1080" viewBox="0 0 1920 1080"><path d="" /></svg>
   <svg id="fx" width="1920" height="1080" viewBox="0 0 1920 1080">
@@ -146,9 +148,15 @@ const VO_TEXT = {
   g06: '程序员、学生、职业司机，还有科研与康复人员。每一个需要久坐的人，都能提前看见自己的腰部疲劳。',
   g07: '常见问题，页面也提前回答了：它不是医疗器械；贴在哪里、怎样区分疲劳、准确率多少、数据存在哪里；没有硬件，也能用模拟会话体验。',
   g08: '腰部疲劳，提前看见。MyoGuard，华为 ICT 创新大赛参赛作品。',
-  g09: '准备好了，就从这里登录，开始第一次监测。'
+  g09: '准备好了，就从这里登录，开始第一次监测。',
+  g10: '用演示账号登录，系统同步准备个人工作台。',
+  g11: '总览页汇总最近一次监测：疲劳风险、十二通道读数、风险演变和多峰疲劳指纹，一屏看清。',
+  g12: '没有贴片也能体验：一键仿真依次准备虚拟设备、创建并启动会话，接入仿真数据。',
+  g13: '左右两组电极实时回传肌电信号，信号质量、风险曲线和疲劳阶段同步更新。',
+  g14: '以昨天的论文写作为例：久坐三十七分钟，风险升到八十八，系统提醒起身；干预后，风险从六十五降到十一。',
+  g15: '会话结束自动生成报告，疲劳阶段、基线对比和干预效果一目了然。本系统用于健康管理辅助，不作为临床诊断依据。'
 };
-const VO_DUR = { g01: 7.20, g02: 9.10, g03: 8.21, g04: 9.46, g05: 11.11, g06: 8.50, g07: 11.30, g08: 6.14, g09: 3.70 };
+const VO_DUR = { g01: 7.20, g02: 9.10, g03: 8.21, g04: 9.46, g05: 11.11, g06: 8.50, g07: 11.30, g08: 6.14, g09: 3.70, g10: 3.79, g11: 8.11, g12: 7.06, g13: 6.82, g14: 9.24, g15: 10.22 };
 
 // ── 停点 ── scroll: 页面滚动位置 · focus: 在导引页文档里取目标矩形 (视口坐标) · note: 注释卡位置 · dark: 目标所在区块是深底
 const VW = 1920, VH = 1080;
@@ -177,7 +185,28 @@ const STOPS = [
   // 指针滑到顶端 → 真实导航栏滑出 (SiteHeader peek) → 移到 LOGIN 按下 (不跳转)
   { id: 'g09', scroll: 5969, dark: true, note: [1190, 132], k: 'Login', h: '从这里开始', s: ['Login · 开始第一次监测'], pre: 1.0, stay: true, peekAt: .35, hoverLock: true, go: true, post: 1.2,
     focus: [d => pad(rect(d.querySelector('header nav li:last-child a')), 10)],
-    aim: [(d, t, s) => { const r = rect(d.querySelector('header nav li:last-child a')); return t < s.arrive + s.peekAt + .15 ? [r.x + r.w * .5, 6] : [r.x + r.w * .55, r.y + r.h * .6]; }] }
+    aim: [(d, t, s) => { const r = rect(d.querySelector('header nav li:last-child a')); return t < s.arrive + s.peekAt + .15 ? [r.x + r.w * .5, 6] : [r.x + r.w * .55, r.y + r.h * .6]; }] },
+  // ── 登录之后: 真实前端 (同源 iframe), 演示账号 demo ──
+  { id: 'g10', fr: 'app', noWheel: true, hoverLock: true, note: [150, 620], k: 'Sign in', h: '演示账号登录', s: ['demo / demo123 · 个人监测'],
+    acts: [{ f: 1, dt: .3, el: d => demoBtn(d) }],
+    focus: [d => { const bs = demoBtns(d); return bs.length ? pad(union(...bs.map(rect)), 14) : null; }],
+    aim: [d => { const r = rq(demoBtn(d)); return r ? [r.x + r.w * .3, r.y + r.h * .55] : null; }] },
+  { id: 'g11', fr: 'app', noWheel: true, pre: .6, note: [1300, 760], k: 'Dashboard', h: '总览', s: ['疲劳风险 · 12 通道读数', '风险演变 · 多峰疲劳指纹'], split: .45,
+    focus: [d => dashStage(d), d => dashSide(d)] },
+  { id: 'g12', fr: 'app', noWheel: true, hoverLock: true, note: [1000, 600], k: 'Quick start', h: '一键仿真', s: ['开始监测', '仿真 · 12 通道 · 久坐协议 · 20 倍速'], split: .3,
+    acts: [{ f: .04, el: d => d.querySelector('button[aria-label="开始监测"]') }, { f: .24, el: d => btnText(d, '仿真') }, { f: .6, el: d => btnText(d, '开始仿真') }],
+    focus: [d => padq(rq(d.querySelector('button[aria-label="开始监测"]')), 10), d => padq(rq(secByTitle(d, '仿真监测')) || liveKpi(d), 18)],
+    aim: [d => ptIn(rq(d.querySelector('button[aria-label="开始监测"]'))),
+      (d, t, s) => ptIn(rq(t < s.actT[1] + .1 ? btnText(d, '仿真') : btnText(d, '开始仿真') || [...d.querySelectorAll('button')].find(b => b.querySelector('svg.animate-spin'))))] },
+  { id: 'g13', fr: 'app', note: [1010, 64], k: 'Live', h: '实时监测', s: ['肌电信号 · 左 CH1–6 / 右 CH7–12', '信号质量 · 电极逐一自检'], split: .5,
+    ys: [d => secTop(d, '肌电信号', 270), d => secTop(d, '信号质量', 300)],
+    focus: [d => padq(rq(secByTitle(d, '肌电信号')), 16), d => padq(rq(secByTitle(d, '信号质量')), 16)] },
+  { id: 'g14', fr: 'ivlive', note: [1010, 64], k: 'Alert · Intervention', h: '提醒与干预', s: ['11/15 论文写作 · 风险峰值 90', '起身干预 · 风险 65 → 11'], split: .55,
+    ys: [d => secTop(d, '风险演化', 290), d => secTop(d, '提醒与干预', 290)],
+    focus: [d => padq(rq(secByTitle(d, '风险演化')), 16), d => padq(rq(secByTitle(d, '提醒与干预')), 16)] },
+  { id: 'g15', fr: 'ivrep', note: [1010, 64], k: 'Report', h: '会话报告', s: ['疲劳阶段 · 风险演化', '基线对比 · 干预效果'], split: .3, post: 1.5,
+    ys: [d => secTop(d, '疲劳阶段', 300), d => secTop(d, '与个人基线对比', 250)],
+    focus: [d => padq(rq(secByTitle(d, '疲劳阶段')), 16), d => { const a = rq(secByTitle(d, '与个人基线对比')), b = rq(secByTitle(d, '干预效果')); return a && b ? pad(union(a, b), 16) : null; }] }
 ];
 STOPS.forEach((s, i) => { s.n = i + 1; });
 
@@ -185,7 +214,7 @@ STOPS.forEach((s, i) => { s.n = i + 1; });
 const T0 = 0.5, SCR = 1.5;
 let _t = T0;
 for (const s of STOPS) {
-  s.a = _t; const S = s.n === 1 ? 1.1 : SCR;
+  s.a = _t; const S = s.n === 1 ? 1.1 : s.noWheel ? .8 : SCR;
   s.arrive = s.a + S;                      // 滚动到位
   s.lock = s.arrive + .5 + (s.pre || 0);                  // 点按 + 锁定
   s.v0 = s.lock + .45;                     // 配音起
@@ -212,6 +241,21 @@ function cardsOf(d) {
   const sib = c ? [c, c.nextElementSibling, c.nextElementSibling && c.nextElementSibling.nextElementSibling].filter(Boolean) : [];
   if (sib.length) { _cards = sib; return union(...sib.map(rect)); } return rect(sec);
 }
+function rq(e) { if (!e || !e.isConnected) return null; const r = rect(e); return r.w > 0 && r.h > 0 ? r : null; }
+function padq(r, p) { return r ? pad(r, p) : null; }
+function ptIn(r) { return r ? [r.x + Math.min(r.w * .55, r.w - 10), r.y + r.h * .6] : null; }
+function btnText(d, txt) { return [...d.querySelectorAll('button')].find(b => b.textContent.trim() === txt); }
+function demoBtns(d) { return [...d.querySelectorAll('button')].filter(b => /^\S+ \/ \S+/.test(b.textContent.trim()) || / \/ \w+123/.test(b.textContent)); }
+function demoBtn(d) { return demoBtns(d).find(b => b.textContent.includes('demo123')); }
+function leafText(d, txt) { return [...d.querySelectorAll('body *')].find(e => e.children.length === 0 && e.textContent.trim() === txt); }
+function secByTitle(d, txt) { const h = [...d.querySelectorAll('h2')].find(e => e.textContent.trim() === txt); return h ? h.closest('section') : null; }
+function secTop(d, txt, off) { const e = secByTitle(d, txt); if (!e) return null; return Math.min(e.getBoundingClientRect().top + d.defaultView.scrollY - off, maxY(d)); }
+function maxY(d) { return Math.max(0, d.documentElement.scrollHeight - VH); }
+function upTo(e, minW, minH) { while (e && e.parentElement && (rect(e).w < minW || rect(e).h < minH)) e = e.parentElement; return e; }
+function lca(a, b) { if (!a || !b) return null; let r = a; while (r && !r.contains(b)) r = r.parentElement; return r; }
+function dashStage(d) { const a = leafText(d, '疲劳风险'), b = leafText(d, 'CH12') || leafText(d, 'CH7'); const r = rq(lca(a, b)); return r ? pad(r, 6) : null; }
+function dashSide(d) { const a = leafText(d, '风险演变'), b = leafText(d, '多峰疲劳指纹'); const r = rq(lca(a, b)); return r ? pad(r, 6) : null; }
+function liveKpi(d) { const r = rq(lca(leafText(d, '风险评分'), leafText(d, '疲劳阶段'))); return r && r.h < 400 ? r : null; }
 function clipView(r) { const x0 = Math.max(28, r.x), x1 = Math.min(VW - 28, r.x + r.w), y0 = Math.max(28, r.y), y1 = Math.min(VH - 28, r.y + r.h); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 
 // ── DOM ──
@@ -219,7 +263,10 @@ const stage = $('stage'), site = $('site'), ptr = $('ptr'), sub = $('sub');
 function fit() { const k = Math.min(innerWidth / VW, innerHeight / VH); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
 addEventListener('resize', fit); fit();
 site.src = Q.get('site') || '/';
-$('login').src = '/login';
+const hideCursor = f => f.addEventListener('load', () => { const fd = f.contentDocument; if (!fd || !fd.head) return; const st = fd.createElement('style');
+  st.textContent = 'html{scrollbar-width:none} ::-webkit-scrollbar{display:none} *{cursor:none!important} nextjs-portal{display:none!important}' + (f.id === 'login' ? '' : ' body{padding-bottom:420px}'); fd.head.appendChild(st); });
+['login', 'ivlive', 'ivrep'].map($).forEach(hideCursor);
+setTimeout(() => prep().catch(e => console.warn('prep', e)).finally(() => { FR.app.src = '/login'; FR.ivlive.src = '/s/' + IV; FR.ivrep.src = '/s/' + IV + '/report'; }));
 
 // ── 注释卡里的小动画: build() 返回 SVG 内容, upd(p) 按配音进度 p∈[0,1] 更新 ──
 const NS = 'http://www.w3.org/2000/svg';
@@ -330,13 +377,14 @@ const voA = {}; for (const s of STOPS) { voA[s.id] = new Audio('vo/' + s.id + '.
 const music = new Audio('../audio/ambient.mp3'); music.loop = true; music.volume = 0;
 const CUES = [];
 for (const s of STOPS) {
-  if (s.n > 1) CUES.push([s.a + .05, 'scroll', .42, 1.15]);
+  if (s.n > 1 && !s.noWheel) CUES.push([s.a + .05, 'scroll', .42, 1.15]);
   CUES.push([s.lock - .32, 'hover', .3, 1.1]); if (!s.hoverLock) CUES.push([s.lock, 'click', .5, 1]);
   CUES.push([s.lock + .55, 'hover', .22, 1.25], [s.lock + .7, 'hover', .2, 1.32], [s.lock + .85, 'hover', .18, 1.4]);
   if (s.split) CUES.push([s.v0 + VO_DUR[s.id] * s.split, 'hover', .3, 1.1]);
   if (s.press) CUES.push([s.lock + .02, 'click', .35, 1.15]);
   // LOGIN: 配音说完再点, 登录页从按钮处圆形展开
   if (s.go) { s.goT = s.v0 + VO_DUR[s.id] + .3; CUES.push([s.goT - .45, 'hover', .25, 1.2], [s.goT, 'click', .5, 1], [s.goT + .22, 'scroll', .35, 1.3]); }
+  if (s.acts) { s.actT = s.acts.map(a => s.v0 + VO_DUR[s.id] * a.f + (a.dt || 0)); s.actT.forEach(x => CUES.push([x - .4, 'hover', .25, 1.2], [x, 'click', .5, 1])); }
   if (s.taps) { s.tapT = s.taps.map(f => s.v0 + VO_DUR[s.id] * f); CUES.push([s.v0 + VO_DUR[s.id] * s.tapFrom + .25, 'hover', .25, 1.2]); s.tapT.forEach(x => CUES.push([x, 'click', .45, 1.08])); }
 }
 CUES.sort((a, b) => a[0] - b[0]);
@@ -389,14 +437,16 @@ let doc = null, t = 0, playing = false, last = 0, started = false;
 const smooth = {};
 function scrollAt(t) {
   let y = 0;
-  for (const s of STOPS) { if (t >= s.a) { const prevY = y; y = lerp(prevY, s.scroll, s.n === 1 ? 1 : eio(seg(t, s.a, s.arrive))); if (t < s.arrive) return y; y = s.scroll; } }
+  for (const s of STOPS) { if (s.fr) continue; if (t >= s.a) { const prevY = y; y = lerp(prevY, s.scroll, s.n === 1 ? 1 : eio(seg(t, s.a, s.arrive))); if (t < s.arrive) return y; y = s.scroll; } }
   return y;
 }
 function focusRect(s, t) {
   const idx = s.split && t > s.v0 + VO_DUR[s.id] * s.split ? 1 : 0;
-  let r = clipView(s.focus[idx](doc));
   const key = s.id;
   const prev = smooth[key];
+  const raw = s.focus[idx](docOf(s));
+  if (!raw) return prev ? prev.r : { x: 760, y: 340, w: 400, h: 400 };
+  let r = clipView(raw);
   if (prev && prev.idx === idx && Math.abs(t - prev.t) < .2) {
     r = { x: lerp(prev.r.x, r.x, .25), y: lerp(prev.r.y, r.y, .25), w: lerp(prev.r.w, r.w, .25), h: lerp(prev.r.h, r.h, .25) };
   } else if (prev && prev.idx !== idx) {                // 第二个目标: 框滑过去
@@ -408,11 +458,88 @@ function focusRect(s, t) {
 }
 const focusPt = (s, t) => {
   const r = focusRect(s, t); const idx = s.split && t > s.v0 + VO_DUR[s.id] * s.split ? 1 : 0;
-  let pt = s.aim && s.aim[idx] ? s.aim[idx](doc, t, s) : [r.x + r.w * .5, r.y + r.h * .5];
+  let pt = (s.aim && s.aim[idx] && s.aim[idx](docOf(s), t, s)) || (s._pt ? s._pt.p : [r.x + r.w * .5, r.y + r.h * .5]);
   if (s.taps && t >= s.v0 + VO_DUR[s.id] * s.tapFrom) { const b = rect(s.tapEl(doc)); pt = [b.x + b.w * .55, b.y + b.h * .6]; }
   const pv = s._pt; if (pv && Math.abs(t - pv.t) < .2) pt = [lerp(pv.p[0], pt[0], .14), lerp(pv.p[1], pt[1], .14)];
   s._pt = { p: pt, t }; return pt;
 };
+
+// ── 登录之后的真实工作台 ──
+const IV = Q.get('iv') || '2122312601114251266';    // 11/15 论文写作 · 起身干预 (后端仿真 + 真实分析链路)
+const FR = { app: $('login'), ivlive: $('ivlive'), ivrep: $('ivrep') };
+const docOf = s => s.fr ? FR[s.fr].contentDocument : doc;
+const SID = id => STOPS.find(s => s.id === id);
+let liveId = null, creating = false, appMis = null, appNav = 0, seeked = true, lastT = 0, tabNav = 0;
+const API = '/api/v1';
+const authH = () => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('myoguard.token') });
+const jget = (u, o) => fetch(API + u, o).then(r => r.json()).then(j => j.data);
+async function prep() {
+  const r = await jget('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'demo', password: 'demo123' }) });
+  localStorage.setItem('myoguard.token', r.token); localStorage.setItem('myoguard.user', JSON.stringify(r.user));
+  localStorage.setItem('myoguard.tour.' + r.user.userId, '1');
+  // 上一次放映留下的一键仿真会话先清掉, 历史里只留真实的那几场
+  const l = await jget('/sessions?page=1&pageSize=100', { headers: authH() });
+  for (const x of (l.items || l.records || l.list || [])) if (/一键仿真/.test((x.remarks || '') + (x.title || '')) && x.sessionId !== liveId) {
+    await dropSess(x.sessionId);
+  }
+}
+async function dropSess(id) {
+  await fetch(`${API}/sessions/${id}/cancel`, { method: 'POST', headers: authH() }).catch(() => {});
+  await fetch(`${API}/sessions/${id}`, { method: 'DELETE', headers: authH() }).catch(() => {});
+}
+// 时间轴拖到一键仿真之后但还没有会话: 走与「开始仿真」按钮相同的接口
+async function quickSim() {
+  const u = JSON.parse(localStorage.getItem('myoguard.user') || '{}'), H = { method: 'POST', headers: authH() };
+  const c = await jget('/sessions', { ...H, body: JSON.stringify({ userId: u.userId, subjectId: null, deviceId: null, protocol: 'PROLONGED_SITTING', samplingRate: 1000,
+    channels: Array.from({ length: 12 }, (_, i) => 'CH' + (i + 1)), sourceType: 'SIMULATION', remarks: '工作台 · 一键仿真监测', plannedDurationSeconds: 3600 }) });
+  await jget(`/sessions/${c.sessionId}/start`, H);
+  await jget(`/sessions/${c.sessionId}/simulation`, { ...H, body: JSON.stringify({ profile: 'PROLONGED_SITTING', timeScale: 20, startSecond: 0, seed: 42 }) });
+  return c.sessionId;
+}
+function appWant(t) { const g10 = SID('g10'), g12 = SID('g12'); return t < g10.actT[0] + .2 ? '/login' : t < g12.actT[0] + .2 ? '/dashboard' : t < g12.actT[2] + .2 ? '/start' : '/s/'; }
+function frameY(fr, t) {
+  let y = 0;
+  for (const s of STOPS) {
+    if (s.fr !== fr || t < s.a) continue; if (!s.ys) { y = 0; continue; }
+    const d = docOf(s); if (!d) continue; const tg = s.ys.map(f => f(d)); const y0 = y;
+    if (tg[0] != null) y = lerp(y0, tg[0], eio(seg(t, s.a, s.arrive)));
+    const sp = s.v0 + VO_DUR[s.id] * (s.split || 9);
+    if (tg[1] != null && t > sp) y = lerp(tg[0] != null ? tg[0] : y0, tg[1], eio(seg(t, sp, sp + .8)));
+  }
+  return y;
+}
+function appTick(t) {
+  const now = performance.now(), A = FR.app, w = A.contentWindow, d = A.contentDocument;
+  let path = ''; try { path = w.location.pathname; } catch (e) {}
+  // 真实点击: 播放中正向越过动作时间点才点
+  if (playing && !seeked) for (const st of STOPS) if (st.actT) st.actT.forEach((x, i) => { if (lastT < x && x <= t) { const e = st.acts[i].el(docOf(st)); if (e) e.click(); } });
+  lastT = t;
+  if (d && path) {
+    const want = appWant(t), ok = want === '/s/' ? /^\/s\/\d+$/.test(path) : path === want;
+    if (ok) { if (want === '/s/') liveId = path.split('/')[2]; appMis = null; seeked = false; }
+    else {
+      if (appMis == null) appMis = now;
+      const hurry = seeked || !playing || now - appMis > 2500;
+      if (hurry && now - appNav > 1200 && d.readyState !== 'loading') {
+        appNav = now;
+        // 拖回一键仿真之前: 撤掉现场会话, 总览重新显示「最近一次」
+        if (want !== '/s/' && liveId) { const id = liveId; liveId = null; dropSess(id).finally(() => w.location.replace(want)); }
+        else if (want !== '/s/') w.location.replace(want);
+        else if (liveId) w.location.replace('/s/' + liveId);
+        else if (!creating) { creating = true; quickSim().then(id => { liveId = id; w.location.replace('/s/' + id); }).catch(() => {}).finally(() => { creating = false; }); }
+      }
+    }
+    // 「仿真」页签: 拖回去时恢复到默认页签
+    const g12 = SID('g12');
+    if (path === '/start' && now - tabNav > 600) {
+      const simOn = !!secByTitle(d, '仿真监测'), wantSim = t >= g12.actT[1];
+      if (simOn !== wantSim && (seeked || !playing || t > g12.actT[1] + .5 || !wantSim)) { const b = btnText(d, wantSim ? '仿真' : '连接设备'); if (b) { b.click(); tabNav = now; } }
+    }
+  }
+  for (const fr in FR) { const fd = FR[fr].contentDocument; if (!fd || !fd.body) continue; const y = Math.round(frameY(fr, t)), fw = FR[fr].contentWindow; if (Math.abs(fw.scrollY - y) > .5) fw.scrollTo(0, y); }
+  FR.ivlive.style.opacity = eio(seg(t, SID('g14').a - .1, SID('g14').a + .5));
+  FR.ivrep.style.opacity = eio(seg(t, SID('g15').a - .1, SID('g15').a + .5));
+}
 
 function render() {
   if (!doc) return;
@@ -440,17 +567,18 @@ function render() {
     w.style.opacity = k > 0 ? 1 - eio(f) : 0;
     $('login').style.opacity = t >= st.goT + 1.0 ? 1 : 0;
   }
+  appTick(t);
   const p = pointerAt(t, focusPt);
   ptr.style.transform = `translate3d(${p[0]}px,${p[1]}px,0)`;
 
   // 当前停点
   const s = STOPS.find(s => t >= s.a && t < s.b);
-  const wheelOn = s && s.n > 1 && !s.peekAt ? seg(t, s.a - .2, s.a + .1) * (1 - seg(t, s.arrive - .3, s.arrive)) : 0;
+  const wheelOn = s && s.n > 1 && !s.peekAt && !s.noWheel ? seg(t, s.a - .2, s.a + .1) * (1 - seg(t, s.arrive - .3, s.arrive)) : 0;
   const wheel = ptr.querySelector('.wheel'); wheel.style.opacity = wheelOn; wheel.style.transform = `scale(${.7 + .3 * wheelOn})`;
   wheel.querySelector('i').style.transform = `translateY(${((t * 2.6) % 1) * 12}px)`; wheel.querySelector('i').style.opacity = 1 - ((t * 2.6) % 1) * .8;
-  const press = s ? Math.max(...[...(s.hoverLock ? [] : [s.lock]), ...(s.tapT || []), ...(s.goT ? [s.goT] : [])].map(x => Math.exp(-Math.pow((t - x) / .09, 2)))) : 0;
+  const press = s ? Math.max(...[...(s.hoverLock ? [] : [s.lock]), ...(s.tapT || []), ...(s.actT || []), ...(s.goT ? [s.goT] : [])].map(x => Math.exp(-Math.pow((t - x) / .09, 2)))) : 0;
   ptr.querySelector('.arrow').style.transform = `scale(${1 - press * .14}) rotate(${-wheelOn * 6}deg)`;
-  const pt0 = s ? Math.max(...[s.lock, ...(s.tapT || [])].filter(x => x <= t), s.lock) : 0; const pk = s ? seg(t, pt0, pt0 + .7) : 0;
+  const pt0 = s ? Math.max(...[s.lock, ...(s.tapT || []), ...(s.actT || [])].filter(x => x <= t), s.lock) : 0; const pk = s ? seg(t, pt0, pt0 + .7) : 0;
   const pulse = ptr.querySelector('.pulse'); pulse.style.opacity = pk > 0 && pk < 1 ? (1 - pk) : 0; pulse.style.transform = `scale(${.3 + out3(pk) * 1.4})`;
 
   // 锁定框 / 聚光 / 引线 / 注释卡
@@ -538,7 +666,7 @@ function start(at) {
   t = at || 0; playing = true; started = true; $('idle').classList.add('off'); smoothReset(); audioSeek(t);
   if (MUSIC) { music.currentTime = 0; music.volume = 0; music.play().catch(() => {}); }
 }
-function smoothReset() { for (const k in smooth) delete smooth[k]; STOPS.forEach(s => { s._pt = null; }); subKey = ''; }
+function smoothReset() { for (const k in smooth) delete smooth[k]; STOPS.forEach(s => { s._pt = null; }); subKey = ''; seeked = true; lastT = t; }
 
 site.addEventListener('load', () => {
   doc = site.contentDocument;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 导引页解说配音 g01–g09 · Edge TTS 晓晓 +18% · +6 dB 限幅 · 24 kHz 128 kbps（与 draft 同参数）
+# 导引页解说配音 g01–g15 · Edge TTS 晓晓 +18% · +6 dB 限幅 · 24 kHz 128 kbps（与 draft 同参数）
 # 依赖: pip install edge-tts · ffmpeg。改台词后重跑 (可只跑指定段: ./gen_vo.sh g07 g08), 再把输出的时长填进 index.html 的 VO_DUR。
 set -e
 cd "$(dirname "$0")"
@@ -13,10 +13,16 @@ declare -A T=(
   [g07]="常见问题，页面也提前回答了：它不是医疗器械；贴在哪里、怎样区分疲劳、准确率多少、数据存在哪里；没有硬件，也能用模拟会话体验。"
   [g08]="腰部疲劳，提前看见。MyoGuard，华为 ICT 创新大赛参赛作品。"
   [g09]="准备好了，就从这里登录，开始第一次监测。"
+  [g10]="用演示账号登录，系统同步准备个人工作台。"
+  [g11]="总览页汇总最近一次监测：疲劳风险、十二通道读数、风险演变和多峰疲劳指纹，一屏看清。"
+  [g12]="没有贴片也能体验：一键仿真依次准备虚拟设备、创建并启动会话，接入仿真数据。"
+  [g13]="左右两组电极实时回传肌电信号，信号质量、风险曲线和疲劳阶段同步更新。"
+  [g14]="以昨天的论文写作为例：久坐三十七分钟，风险升到八十八，系统提醒起身；干预后，风险从六十五降到十一。"
+  [g15]="会话结束自动生成报告，疲劳阶段、基线对比和干预效果一目了然。本系统用于健康管理辅助，不作为临床诊断依据。"
 )
 KEYS=("$@"); [ ${#KEYS[@]} -eq 0 ] && KEYS=("${!T[@]}")
 for k in "${KEYS[@]}"; do
   edge-tts --voice zh-CN-XiaoxiaoNeural --rate=+18% --text "${T[$k]}" --write-media "/tmp/${k}_raw.mp3"
   ffmpeg -v error -y -i "/tmp/${k}_raw.mp3" -af "volume=6dB,alimiter=limit=1.0:level=false" -ar 24000 -b:a 128k "${k}.mp3"
 done
-for k in g01 g02 g03 g04 g05 g06 g07 g08 g09; do printf "%s %s\n" "$k" "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$k.mp3")"; done
+for k in g01 g02 g03 g04 g05 g06 g07 g08 g09 g10 g11 g12 g13 g14 g15; do printf "%s %s\n" "$k" "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$k.mp3")"; done
