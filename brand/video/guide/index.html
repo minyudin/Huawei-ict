@@ -99,18 +99,18 @@
   #idle.off { opacity: 0; pointer-events: none; }
   /* MG 段: 倒带转场 · 88 定格 · 一周数据墙 */
   #mgbg { position: absolute; inset: 0; opacity: 0; pointer-events: none;
-          background: radial-gradient(circle at 50% 46%, rgba(80,185,175,.10), transparent 60%), radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px) 0 0 / 32px 32px, #0d1514; }
+          background: radial-gradient(rgba(20,20,20,.07) 1px, transparent 1.2px) 0 0 / 32px 32px, var(--cream); }
   #mg { position: absolute; inset: 0; pointer-events: none; }
   #mg svg { position: absolute; left: 0; top: 0; overflow: visible; }
   #mg .mono { font-family: var(--mono); letter-spacing: .28em; }
   #mg .big { font-family: var(--sans); font-weight: 600; letter-spacing: -.04em; }
   #mg .serif { font-family: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif; }
-  #wallH { position: absolute; left: 0; right: 0; top: 214px; text-align: center; color: #fff; white-space: nowrap; }
-  #wallH .kk { font: 13px var(--mono); letter-spacing: .32em; color: var(--lime); }
+  #wallH { position: absolute; left: 0; right: 0; top: 214px; text-align: center; color: var(--ink); white-space: nowrap; }
+  #wallH .kk { font: 13px var(--mono); letter-spacing: .32em; color: var(--teal-deep); }
   #wallH .hh { margin-top: 14px; font-size: 54px; font-weight: 500; letter-spacing: .01em; }
   #wallH .hh span { display: inline-block; will-change: transform, opacity; }
-  #wallC { position: absolute; left: 0; right: 0; top: 742px; text-align: center; font-size: 17px; letter-spacing: .04em; color: rgba(255,255,255,.6); white-space: nowrap; }
-  #ivrep { box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 40px 120px -30px rgba(0,0,0,.6); }
+  #wallC { position: absolute; left: 0; right: 0; top: 742px; text-align: center; font-size: 17px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+  #ivrep { box-shadow: 0 0 0 1px rgba(20,20,20,.10), 0 30px 80px -30px rgba(20,20,20,.25); }
   #hint { position: fixed; left: 14px; bottom: 10px; font: 11px var(--mono); color: #7b8080; letter-spacing: .08em; opacity: .75; }
 </style>
 </head>
@@ -479,7 +479,7 @@ function pointerAt(t, focusPt) {
   // 进入 / 停点之间
   for (let i = 0; i < STOPS.length; i++) {
     const s = STOPS[i], prev = i ? STOPS[i - 1] : null;
-    const from = prev ? prev.ptEnd : [2010, 1160];
+    const from = (prev && prev.ptEnd) || [2010, 1160];
     if (t < s.arrive - .15) {               // 滚动段: 先回到 PARK, 带一点漂移
       const k = eio(seg(t, s.a - .55, s.a + .45));
       const wob = Math.sin((t - s.a) * 3.1) * 6;
@@ -641,6 +641,7 @@ function appTick(t) {
 }
 
 // ── MG 段: 倒带转场 (g13 现场 → g14 昨天那场) · 风险 88 定格 · 片尾一周数据墙 → logo; 全部是 t 的函数 ──
+const INK = '#141414', MUT = '#6b6b6b', TD = '#2c8b82', RED = '#e0525c', PAPER = '#f4f2eb', CARD = '#fbfaf7';
 const S13 = SID('g13'), S14 = SID('g14');
 const RW0 = S13.b - .35, RW1 = S14.a + .6;
 const K0 = S14.v0 + 4.3 - .85, K1 = K0 + 2.4;          // vo/g14.mp3「八十八」≈ 4.0–4.6 s, 数字在 4.3 s 落定
@@ -653,37 +654,37 @@ const mmss = e => String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(Mat
 const riskAt = (pts, e) => { if (!pts || !pts.length) return 0; let i = pts.findIndex(q => q.elapsedSecond >= e); if (i < 0) return pts[pts.length - 1].riskScore; if (i === 0) return pts[0].riskScore;
   const a = pts[i - 1], b = pts[i]; return lerp(a.riskScore, b.riskScore, (e - a.elapsedSecond) / (b.elapsedSecond - a.elapsedSecond)); };
 const defs = sv('defs');
-defs.innerHTML = `<linearGradient id="rwg" gradientUnits="userSpaceOnUse" x1="0" y1="720" x2="0" y2="280"><stop offset="0" stop-color="${LIME}" /><stop offset=".42" stop-color="${TEAL}" /><stop offset=".7" stop-color="${ORG}" /></linearGradient>
+defs.innerHTML = `<linearGradient id="rwg" gradientUnits="userSpaceOnUse" x1="0" y1="720" x2="0" y2="280"><stop offset="0" stop-color="${TEAL}" /><stop offset=".56" stop-color="${TEAL}" /><stop offset=".64" stop-color="${RED}" /></linearGradient>
   <clipPath id="rwdc"><rect x="1300" y="96" width="520" height="88" /></clipPath><clipPath id="hrc"><rect x="0" y="0" height="1080" width="0" /></clipPath>
   <clipPath id="lgc"><rect x="0" y="540" width="1920" height="0" /></clipPath>`;
 
 // 1 · 倒带: 青绿 + 墨色双色板擦入 → 12 路波形反向滚动 → 收成一根 → 变形成 11/15 的真实风险曲线 → 走到第 37 分钟 → 擦出
 const RX0 = 260, RXW = 1400, NP = 150, ryB = v => 720 - v * 4.4;
 const gRW = sv('g');
-const rwTeal = sv('rect', { y: 0, height: VH, fill: TEAL }, gRW), rwInk = sv('rect', { y: 0, height: VH, fill: '#0d1514' }, gRW);
+const rwTeal = sv('rect', { y: 0, height: VH, fill: PAPER }, gRW), rwInk = sv('rect', { y: 0, height: VH, fill: PAPER }, gRW);
 const rwIn = sv('g', {}, gRW);
-sv('path', { d: `M${RX0},720 H${RX0 + RXW}`, stroke: 'rgba(255,255,255,.22)', fill: 'none' }, rwIn);
+sv('path', { d: `M${RX0},720 H${RX0 + RXW}`, stroke: 'rgba(20,20,20,.22)', fill: 'none' }, rwIn);
 const rwAx = sv('g', {}, rwIn);
-sv('path', { d: `M${RX0},${ryB(60)} H${RX0 + RXW}`, stroke: 'rgba(255,255,255,.2)', 'stroke-dasharray': '2 6', fill: 'none' }, rwAx);
-txt({ x: RX0 + RXW, y: ryB(60) - 8, 'text-anchor': 'end', class: 'mono', 'font-size': 12, fill: 'rgba(255,255,255,.5)' }, '高风险 60', rwAx);
-txt({ x: RX0, y: 748, class: 'mono', 'font-size': 12, fill: 'rgba(255,255,255,.5)' }, '0 MIN', rwAx);
-const rwEnd = txt({ x: RX0 + RXW, y: 748, 'text-anchor': 'end', class: 'mono', 'font-size': 12, fill: 'rgba(255,255,255,.5)' }, '60 MIN', rwAx);
-const rwW = Array.from({ length: 12 }, (_, i) => sv('path', { fill: 'none', stroke: i < 6 ? TEAL : '#8fd6cd', 'stroke-width': 1.3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, rwIn));
-const rwTag = txt({ x: 120, y: 150, class: 'mono', 'font-size': 16, fill: '#fff' }, '◀◀  REWIND', rwIn);
+sv('path', { d: `M${RX0},${ryB(60)} H${RX0 + RXW}`, stroke: 'rgba(20,20,20,.2)', 'stroke-dasharray': '2 6', fill: 'none' }, rwAx);
+txt({ x: RX0 + RXW, y: ryB(60) - 8, 'text-anchor': 'end', class: 'mono', 'font-size': 12, fill: 'rgba(20,20,20,.5)' }, '高风险 60', rwAx);
+txt({ x: RX0, y: 748, class: 'mono', 'font-size': 12, fill: 'rgba(20,20,20,.5)' }, '0 MIN', rwAx);
+const rwEnd = txt({ x: RX0 + RXW, y: 748, 'text-anchor': 'end', class: 'mono', 'font-size': 12, fill: 'rgba(20,20,20,.5)' }, '60 MIN', rwAx);
+const rwW = Array.from({ length: 12 }, (_, i) => sv('path', { fill: 'none', stroke: i < 6 ? TEAL : TD, 'stroke-width': 1.3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, rwIn));
+const rwTag = txt({ x: 120, y: 150, class: 'mono', 'font-size': 16, fill: INK }, '◀◀  REWIND', rwIn);
 const rwDg = sv('g', { 'clip-path': 'url(#rwdc)' }, rwIn);
-const rwD0 = txt({ x: 1800, y: 168, 'text-anchor': 'end', class: 'big', 'font-size': 76, fill: '#fff' }, '11 / 16', rwDg);
-const rwD1 = txt({ x: 1800, y: 168, 'text-anchor': 'end', class: 'big', 'font-size': 76, fill: LIME }, '11 / 15', rwDg);
-const rwSub = txt({ x: 1800, y: 214, 'text-anchor': 'end', class: 'mono', 'font-size': 13, fill: 'rgba(255,255,255,.6)' }, '', rwIn);
+const rwD0 = txt({ x: 1800, y: 168, 'text-anchor': 'end', class: 'big', 'font-size': 76, fill: INK }, '11 / 16', rwDg);
+const rwD1 = txt({ x: 1800, y: 168, 'text-anchor': 'end', class: 'big', 'font-size': 76, fill: TD }, '11 / 15', rwDg);
+const rwSub = txt({ x: 1800, y: 214, 'text-anchor': 'end', class: 'mono', 'font-size': 13, fill: 'rgba(20,20,20,.6)' }, '', rwIn);
 const rwHd = sv('g', {}, rwIn);
-const rwHl = sv('line', { y1: 270, y2: 720, stroke: 'rgba(255,255,255,.35)', 'stroke-dasharray': '2 4' }, rwHd);
-const rwHr = sv('circle', { r: 6, fill: 'none', stroke: ORG, 'stroke-width': 1.5 }, rwHd), rwHdot = sv('circle', { r: 5, fill: ORG }, rwHd);
-const rwHt = txt({ class: 'mono', 'font-size': 14, fill: '#fff' }, '', rwHd);
+const rwHl = sv('line', { y1: 270, y2: 720, stroke: 'rgba(20,20,20,.35)', 'stroke-dasharray': '2 4' }, rwHd);
+const rwHr = sv('circle', { r: 6, fill: 'none', stroke: RED, 'stroke-width': 1.5 }, rwHd), rwHdot = sv('circle', { r: 5, fill: RED }, rwHd);
+const rwHt = txt({ class: 'mono', 'font-size': 14, fill: INK }, '', rwHd);
 function rwTick(t) {
   const on = t > RW0 && t < RW1; gRW.style.display = on ? '' : 'none'; if (!on) return;
   const u = t - RW0, E = RW1 - RW0 - .62;
   const tIn = eio(seg(u, 0, .42)), iIn = eio(seg(u, .08, .5)), iOut = eio(seg(u, E, E + .5)), tOut = eio(seg(u, E + .1, E + .62));
   const tl = u < E ? VW * (1 - tIn) : VW * tOut, il = u < E ? VW * (1 - iIn) : VW * iOut;
-  at(rwTeal, { x: tl, width: Math.max(0, VW - tl) }); at(rwInk, { x: il, width: Math.max(0, VW - il) });
+  at(rwTeal, { x: 0, width: VW }); rwTeal.style.opacity = eio(seg(u, 0, .35)) * (1 - eio(seg(u, E + .15, E + .62))); rwInk.style.display = 'none';
   rwIn.style.opacity = seg(u, .3, .55) * (1 - seg(u, E - .05, E + .2));
   const T = RISK ? RISK[RISK.length - 1].elapsedSecond : 3600, m = eio(seg(u, .95, 1.45)), k = eio(seg(u, 1.3, 1.95)), ph = -t * 14;
   rwW.forEach((e, i) => {
@@ -696,7 +697,7 @@ function rwTick(t) {
       const y = i ? base + w * amp : lerp(base + w * amp, ryB(riskAt(RISK, T * (x - RX0) / RXW)), k);
       d += (d ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
     }
-    at(e, { d, stroke: !i && k > .15 ? 'url(#rwg)' : i < 6 ? TEAL : '#8fd6cd', 'stroke-width': i ? 1.3 : lerp(1.3, 3, k) });
+    at(e, { d, stroke: !i && k > .15 ? 'url(#rwg)' : i < 6 ? TEAL : TD, 'stroke-width': i ? 1.3 : lerp(1.3, 3, k) });
     e.style.opacity = i ? .6 * (1 - m) : .6 + .4 * m;
   });
   rwAx.style.opacity = seg(u, 1.4, 1.8); rwEnd.textContent = Math.round(T / 60) + ' MIN';
@@ -706,46 +707,46 @@ function rwTick(t) {
   const hk = eio(seg(u, 1.85, 2.3)), e = ALERT.t * hk, hx = RX0 + RXW * e / T, hy = ryB(riskAt(RISK, e));
   rwHd.style.opacity = seg(u, 1.8, 1.95); at(rwHl, { x1: hx, x2: hx }); at(rwHdot, { cx: hx, cy: hy });
   const rk = seg(u, 2.3, 2.75); at(rwHr, { cx: hx, cy: hy, r: 6 + 34 * out3(rk) }); rwHr.style.opacity = rk > 0 ? 1 - rk : 0;
-  at(rwHt, { x: hx + 14, y: hy - 18, fill: hk >= 1 ? ORG : '#fff' }); rwHt.textContent = hk >= 1 ? '第 37 分钟 · 提醒' : mmss(e);
+  at(rwHt, { x: hx + 14, y: hy - 18, fill: hk >= 1 ? RED : INK }); rwHt.textContent = hk >= 1 ? '第 37 分钟 · 提醒' : mmss(e);
 }
 const A_SPEED = u => 20 + 1180 * Math.sin(Math.PI * seg(u, 1.85, 2.3));
 
 // 2 · 风险 88: 画面压暗去色 → 270° 表盘计数到 88 → 落定时震屏 + 冲击环 + 色散
 const GX = 960, GY = 470, GR = 250, GC = 2 * Math.PI * GR, GA = .75;
 const g88 = sv('g');
-const kVeil = sv('rect', { x: 0, y: 0, width: VW, height: VH, fill: '#0b1211' }, g88);
-const kFl = sv('circle', { cx: GX, cy: GY, r: 520, fill: ORG }, g88);
-const kRings = [0, 1, 2].map(() => sv('circle', { cx: GX, cy: GY, fill: 'none', stroke: ORG, 'stroke-width': 2 }, g88));
+const kVeil = sv('rect', { x: 0, y: 0, width: VW, height: VH, fill: PAPER }, g88);
+const kFl = sv('circle', { cx: GX, cy: GY, r: 520, fill: RED }, g88);
+const kRings = [0, 1, 2].map(() => sv('circle', { cx: GX, cy: GY, fill: 'none', stroke: RED, 'stroke-width': 2 }, g88));
 const kG = sv('g', {}, g88);
-sv('circle', { cx: GX, cy: GY, r: GR, fill: 'none', stroke: 'rgba(255,255,255,.1)', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-dasharray': `${GC * GA} ${GC}`, transform: `rotate(135 ${GX} ${GY})` }, kG);
+sv('circle', { cx: GX, cy: GY, r: GR, fill: 'none', stroke: 'rgba(20,20,20,.1)', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-dasharray': `${GC * GA} ${GC}`, transform: `rotate(135 ${GX} ${GY})` }, kG);
 const kArc = sv('circle', { cx: GX, cy: GY, r: GR, fill: 'none', 'stroke-width': 14, 'stroke-linecap': 'round', transform: `rotate(135 ${GX} ${GY})` }, kG);
 const kTk = Array.from({ length: 21 }, (_, i) => { const a = (135 + 270 * i / 20) * Math.PI / 180, r0 = GR + 26, r1 = GR + (i % 2 ? 36 : 46);
   return sv('line', { x1: GX + r0 * Math.cos(a), y1: GY + r0 * Math.sin(a), x2: GX + r1 * Math.cos(a), y2: GY + r1 * Math.sin(a), 'stroke-width': 2 }, kG); });
-[0, 60, 100].forEach(v => { const a = (135 + 270 * v / 100) * Math.PI / 180, r = GR + 70; txt({ x: GX + r * Math.cos(a), y: GY + r * Math.sin(a) + 5, 'text-anchor': 'middle', class: 'mono', 'font-size': 13, fill: v === 60 ? ORG : 'rgba(255,255,255,.5)' }, v, kG); });
-txt({ x: GX, y: GY - 170, 'text-anchor': 'middle', class: 'mono', 'font-size': 14, fill: 'rgba(255,255,255,.55)' }, 'RISK SCORE', kG);
+[0, 60, 100].forEach(v => { const a = (135 + 270 * v / 100) * Math.PI / 180, r = GR + 70; txt({ x: GX + r * Math.cos(a), y: GY + r * Math.sin(a) + 5, 'text-anchor': 'middle', class: 'mono', 'font-size': 13, fill: v === 60 ? RED : 'rgba(20,20,20,.5)' }, v, kG); });
+txt({ x: GX, y: GY - 170, 'text-anchor': 'middle', class: 'mono', 'font-size': 14, fill: 'rgba(20,20,20,.55)' }, 'RISK SCORE', kG);
 const kNa = txt({ x: GX, y: GY + 100, 'text-anchor': 'middle', class: 'big', 'font-size': 300, fill: TEAL }, '88', kG);
-const kNb = txt({ x: GX, y: GY + 100, 'text-anchor': 'middle', class: 'big', 'font-size': 300, fill: LIME }, '88', kG);
-const kN = txt({ x: GX, y: GY + 100, 'text-anchor': 'middle', class: 'big', 'font-size': 300, fill: '#fff' }, '0', kG);
-txt({ x: GX, y: GY + 190, 'text-anchor': 'middle', class: 'mono', 'font-size': 14, fill: 'rgba(255,255,255,.55)' }, '11/15 · 第 37 分钟', kG);
-const kT1 = txt({ x: GX, y: 822, 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 500, fill: '#fff' }, '腰肌疲劳风险较高', g88);
-const kT2 = txt({ x: GX, y: 868, 'text-anchor': 'middle', 'font-size': 20, fill: 'rgba(255,255,255,.62)', 'letter-spacing': '1' }, '已连续久坐 37 分钟 · 建议立即起身，站立活动 3–5 分钟', g88);
+const kNb = txt({ x: GX, y: GY + 100, 'text-anchor': 'middle', class: 'big', 'font-size': 300, fill: TD }, '88', kG);
+const kN = txt({ x: GX, y: GY + 100, 'text-anchor': 'middle', class: 'big', 'font-size': 300, fill: INK }, '0', kG);
+txt({ x: GX, y: GY + 190, 'text-anchor': 'middle', class: 'mono', 'font-size': 14, fill: 'rgba(20,20,20,.55)' }, '11/15 · 第 37 分钟', kG);
+const kT1 = txt({ x: GX, y: 822, 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 500, fill: INK }, '腰肌疲劳风险较高', g88);
+const kT2 = txt({ x: GX, y: 868, 'text-anchor': 'middle', 'font-size': 20, fill: 'rgba(20,20,20,.62)', 'letter-spacing': '1' }, '已连续久坐 37 分钟 · 建议立即起身，站立活动 3–5 分钟', g88);
 function k88Tick(t) {
   const on = t > K0 && t < K1; g88.style.display = on ? '' : 'none';
-  const gs = on ? seg(t, K0, K0 + .3) * (1 - seg(t, K1 - .45, K1)) : 0, fl = gs ? `grayscale(${gs.toFixed(3)})` : '';
+  const gs = on ? seg(t, K0, K0 + .3) * (1 - seg(t, K1 - .45, K1)) : 0, fl = gs ? `grayscale(${gs.toFixed(3)}) blur(${(gs * 6).toFixed(2)}px)` : '';
   if (FR.ivlive.style.filter !== fl) FR.ivlive.style.filter = fl;
   if (!on) return; const u = t - K0, I = .85;
   const vin = eio(seg(u, 0, .3)), vout = eio(seg(u, 1.95, 2.4));
   kVeil.style.opacity = .9 * vin * (1 - vout);
   const val = Math.round(88 * out3(seg(u, .12, I))), hot = val >= 60;
-  kN.textContent = val; at(kN, { fill: hot ? ORG : '#fff' });
-  at(kArc, { stroke: hot ? ORG : TEAL, 'stroke-dasharray': `${GC * GA * val / 100} ${GC}` });
-  kTk.forEach((l, i) => at(l, { stroke: i * 5 <= val ? (i * 5 >= 60 ? ORG : '#fff') : 'rgba(255,255,255,.18)' }));
-  const d = u - I, sh = d > 0 ? Math.exp(-d * 9) * Math.sin(d * 95) * 14 : 0, sc = lerp(1.16, 1, outBack(seg(u, 0, .6))) * lerp(1, .82, vout);
+  kN.textContent = val; at(kN, { fill: hot ? RED : INK });
+  at(kArc, { stroke: hot ? RED : TEAL, 'stroke-dasharray': `${GC * GA * val / 100} ${GC}` });
+  kTk.forEach((l, i) => at(l, { stroke: i * 5 <= val ? (i * 5 >= 60 ? RED : INK) : 'rgba(20,20,20,.18)' }));
+  const d = u - I, sh = d > 0 ? Math.exp(-d * 9) * Math.sin(d * 95) * 6 : 0, sc = lerp(1.16, 1, outBack(seg(u, 0, .6))) * lerp(1, .82, vout);
   at(kG, { transform: `translate(${GX + sh},${GY}) scale(${sc}) translate(${-GX},${-GY})` }); kG.style.opacity = vin * (1 - vout);
   const gl = d > 0 && d < .28 ? 1 - d / .28 : 0;
-  at(kNa, { x: GX - 9 * gl }); at(kNb, { x: GX + 9 * gl }); kNa.style.opacity = kNb.style.opacity = gl * .8;
-  kFl.style.opacity = d > 0 ? .28 * Math.exp(-d * 7) : 0;
-  kRings.forEach((c, i) => { const q = seg(u, I + i * .1, I + .85 + i * .1); at(c, { r: GR + out3(q) * 640 }); c.style.opacity = q > 0 && q < 1 ? .65 * (1 - q) : 0; });
+  at(kNa, { x: GX - 9 * gl }); at(kNb, { x: GX + 9 * gl }); kNa.style.opacity = kNb.style.opacity = 0;
+  kFl.style.opacity = d > 0 ? .1 * Math.exp(-d * 7) : 0;
+  kRings.forEach((c, i) => { const q = seg(u, I + i * .1, I + .85 + i * .1); at(c, { r: GR + out3(q) * 640 }); c.style.opacity = q > 0 && q < 1 ? .4 * (1 - q) : 0; });
   const tq = out3(seg(u, I + .05, I + .5)); kT1.style.opacity = tq * (1 - vout); kT2.style.opacity = out3(seg(u, I + .2, I + .65)) * (1 - vout);
   at(kT1, { transform: `translate(0,${(1 - tq) * 24})` });
 }
@@ -756,12 +757,12 @@ let NT = 5, TX0 = (VW - NT * TW - (NT - 1) * TG) / 2, IVi = 4;
 const tileX = i => TX0 + i * (TW + TG);
 const gW = sv('g'), gTiles = sv('g', {}, gW);
 const scan = sv('g', {}, gW);
-const scanL = sv('line', { y1: TY - 34, y2: TY + TH + 70, stroke: LIME, 'stroke-width': 1.5 }, scan);
-const scanT = txt({ y: TY - 46, 'text-anchor': 'middle', class: 'mono', 'font-size': 12, fill: LIME }, '风险 ≥ 60', scan);
-const clA = sv('rect', { height: 2, fill: '#fff' }, gW), clB = sv('rect', { height: 2, fill: '#fff' }, gW);
-const logo = sv('image', { href: '/brand/myoguard-logo-white.svg', x: 960 - 330, y: 540 - 137.5, width: 660, height: 275, 'clip-path': 'url(#lgc)' }, gW);
-const tag1 = txt({ x: 960, y: 790, 'text-anchor': 'middle', class: 'serif', 'font-size': 36, fill: '#fff', 'letter-spacing': '4' }, '腰部疲劳，提前看见。', gW);
-const tag2 = txt({ x: 960, y: 838, 'text-anchor': 'middle', class: 'mono', 'font-size': 13, fill: 'rgba(255,255,255,.55)' }, '华为 ICT 创新大赛 · 参赛作品', gW);
+const scanL = sv('line', { y1: TY - 34, y2: TY + TH + 70, stroke: TD, 'stroke-width': 1.5 }, scan);
+const scanT = txt({ y: TY - 46, 'text-anchor': 'middle', class: 'mono', 'font-size': 12, fill: TD }, '风险 ≥ 60', scan);
+const clA = sv('rect', { height: 2, fill: INK }, gW), clB = sv('rect', { height: 2, fill: INK }, gW);
+const logo = sv('image', { href: '/brand/myoguard-logo-color.svg', x: 960 - 330, y: 540 - 137.5, width: 660, height: 275, 'clip-path': 'url(#lgc)' }, gW);
+const tag1 = txt({ x: 960, y: 790, 'text-anchor': 'middle', class: 'serif', 'font-size': 36, fill: INK, 'letter-spacing': '4' }, '腰部疲劳，提前看见。', gW);
+const tag2 = txt({ x: 960, y: 838, 'text-anchor': 'middle', class: 'mono', 'font-size': 13, fill: 'rgba(20,20,20,.55)' }, '华为 ICT 创新大赛 · 参赛作品', gW);
 let tiles = [], wallOK = false;
 function buildWall() {
   if (!WEEK || WEEK.some(w => !w.pts)) return;
@@ -769,17 +770,17 @@ function buildWall() {
   gTiles.innerHTML = ''; const TS = 3660, X = (x, e) => x + 18 + (TW - 36) * Math.min(1, e / TS), Y = v => TY + 150 - v * .62;
   tiles = WEEK.map((w, i) => {
     const x = tileX(i), g = sv('g', {}, gTiles), P = w.pts;
-    const bx = sv('rect', { x, y: TY, width: TW, height: TH, rx: 8, fill: 'rgba(255,255,255,.045)', stroke: 'rgba(255,255,255,.16)' }, g);
-    txt({ x: x + 18, y: TY + 30, class: 'mono', 'font-size': 12, fill: LIME }, w.start.slice(5, 10).replace('-', '/') + ' · ' + w.start.slice(11, 16), g);
-    txt({ x: x + 18, y: TY + 58, 'font-size': 20, 'font-weight': 500, fill: '#fff' }, w.title, g);
-    sv('path', { d: `M${x + 18},${Y(0)} H${x + TW - 18} M${x + 18},${Y(60)} H${x + TW - 18}`, stroke: 'rgba(255,255,255,.14)', 'stroke-dasharray': '2 4', fill: 'none' }, g);
+    const bx = sv('rect', { x, y: TY, width: TW, height: TH, rx: 8, fill: CARD, stroke: 'rgba(20,20,20,.12)' }, g);
+    txt({ x: x + 18, y: TY + 30, class: 'mono', 'font-size': 12, fill: TD }, w.start.slice(5, 10).replace('-', '/') + ' · ' + w.start.slice(11, 16), g);
+    txt({ x: x + 18, y: TY + 58, 'font-size': 20, 'font-weight': 500, fill: INK }, w.title, g);
+    sv('path', { d: `M${x + 18},${Y(0)} H${x + TW - 18} M${x + 18},${Y(60)} H${x + TW - 18}`, stroke: 'rgba(20,20,20,.14)', 'stroke-dasharray': '2 4', fill: 'none' }, g);
     const ln = sv('path', { d: P.map((q, j) => (j ? 'L' : 'M') + X(x, q.elapsedSecond).toFixed(1) + ',' + Y(q.riskScore).toFixed(1)).join(''), stroke: TEAL, 'stroke-width': 1.6, fill: 'none', 'stroke-linejoin': 'round' }, g);
     let hd = '', hs = 0; P.forEach((q, j) => { const hi = q.riskScore >= 60; if (hi) { hd += (j && P[j - 1].riskScore >= 60 ? 'L' : 'M') + X(x, q.elapsedSecond).toFixed(1) + ',' + Y(q.riskScore).toFixed(1); if (j) hs += q.elapsedSecond - P[j - 1].elapsedSecond; } });
-    if (hd) sv('path', { d: hd, stroke: ORG, 'stroke-width': 2.6, fill: 'none', 'stroke-linejoin': 'round', 'clip-path': 'url(#hrc)' }, g);
+    if (hd) sv('path', { d: hd, stroke: RED, 'stroke-width': 2.6, fill: 'none', 'stroke-linejoin': 'round', 'clip-path': 'url(#hrc)' }, g);
     const avg = P.reduce((a, q) => a + q.riskScore, 0) / P.length, mx = Math.max(...P.map(q => q.riskScore));
-    const st = txt({ x: x + 18, y: TY + 176, class: 'mono', 'font-size': 12, fill: 'rgba(255,255,255,.62)' }, '', g);
-    txt({ x: x + 2, y: TY + TH + 32, 'font-size': 15, fill: 'rgba(255,255,255,.6)' }, w.remarks, g);
-    const hr = txt({ x: x + 2, y: TY + TH + 58, class: 'mono', 'font-size': 12, fill: hs ? ORG : LIME }, hs ? `≥60 · ${Math.round(hs / 60)} MIN` : '未进入高风险', g);
+    const st = txt({ x: x + 18, y: TY + 176, class: 'mono', 'font-size': 12, fill: 'rgba(20,20,20,.62)' }, '', g);
+    txt({ x: x + 2, y: TY + TH + 32, 'font-size': 15, fill: 'rgba(20,20,20,.6)' }, w.remarks, g);
+    const hr = txt({ x: x + 2, y: TY + TH + 58, class: 'mono', 'font-size': 12, fill: hs ? RED : TD }, hs ? `≥60 · ${Math.round(hs / 60)} MIN` : '未进入高风险', g);
     return { g, bx, ln, L: ln.getTotalLength(), st, hr, avg, mx, dur: w.dur };
   });
   const d0 = WEEK[0].start.slice(5, 10).replace('-', '/'), d1 = WEEK[NT - 1].start.slice(5, 10).replace('-', '/');
@@ -804,7 +805,7 @@ function wallTick(t) {
   scan.style.opacity = seg(u, 2.25, 2.4) * (1 - seg(u, 3.9, 4.15)); at(scanL, { x1: sx, x2: sx }); at(scanT, { x: sx });
   at(defs.querySelector('#hrc rect'), { width: Math.max(0, sx) });
   tiles.forEach((T, i) => { T.hr.style.opacity = seg(sx, tileX(i) + 20, tileX(i) + TW); });
-  if (tiles[IVi]) { const h = seg(u, 3.7, 4.0); at(tiles[IVi].bx, { stroke: h > .5 ? LIME : 'rgba(255,255,255,.16)', 'stroke-width': 1 + h, fill: `rgba(170,220,90,${(.045 + .05 * h).toFixed(3)})` }); }
+  if (tiles[IVi]) { const h = seg(u, 3.7, 4.0); at(tiles[IVi].bx, { stroke: h > .5 ? TD : 'rgba(20,20,20,.12)', 'stroke-width': 1 + h, fill: h > .5 ? '#f1f8f6' : CARD }); }
   const hq = 1 - eio(seg(u, 4.75, 5.2)); wallH.style.opacity = hq; wallC.style.opacity = seg(u, 1.5, 2.0) * hq;
   wallH.querySelectorAll('.hh span').forEach((e, j) => { const q = out3(seg(u, .7 + j * .035, 1.25 + j * .035)); e.style.opacity = q; e.style.transform = `translateY(${(1 - q) * 46 - (1 - hq) * 20}px)`; });
   const kk = wallH.querySelector('.kk'); if (kk) kk.style.opacity = seg(u, .6, 1.0);
