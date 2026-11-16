@@ -29,8 +29,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Interventions (contract section 15). Completing an intervention restarts the continuous-sitting
- * counter of the running session; for simulated sessions the generator switches to the RECOVERY profile.
+ * Interventions (contract section 15). Starting an intervention (the user stands up) restarts the
+ * continuous-sitting counter of the running session; for simulated sessions the generator switches to the
+ * RECOVERY profile. Completing one that was never started does the same.
  * Comparison: "before" = mean of good windows in the 60 virtual s before start; "after" = mean of good
  * windows in the 60 virtual s after completion (falls back to the latest windows after start).
  */
@@ -110,11 +111,27 @@ public class InterventionService {
         if (!InterventionStatus.SUGGESTED.name().equals(i.getStatus())) {
             throw new BizException(ErrorCode.RESOURCE_CONFLICT, "intervention is " + i.getStatus());
         }
+        double now = elapsedOf(s);
         i.setStatus(InterventionStatus.IN_PROGRESS.name());
         i.setStartedAt(LocalDateTime.now(JacksonConfig.ZONE));
-        i.setStartedElapsedSecond(Views.round(elapsedOf(s), 2));
+        i.setStartedElapsedSecond(Views.round(now, 2));
         interventionRepository.updateById(i);
+        beginRecovery(s, now);
         return toVO(i);
+    }
+
+    /** The user has stood up: sitting time and the HIGH streak reset, and a simulated session starts recovering. */
+    private void beginRecovery(SessionEntity s, double now) {
+        SessionRuntime rt = registry.get(s.getId());
+        if (rt == null) {
+            return;
+        }
+        rt.setSittingResetSecond(now);
+        rt.setConsecutiveHigh(0);
+        if (props.getSimulation().isSwitchToRecoveryOnIntervention() && simulationService.isRunning(s.getId())
+                && SimulationProfile.PROLONGED_SITTING.name().equals(simulationService.profile(s.getId()))) {
+            simulationService.switchProfile(s.getId(), SimulationProfile.RECOVERY.name(), 0);
+        }
     }
 
     public InterventionVO complete(Long id) {
@@ -128,7 +145,8 @@ public class InterventionService {
         }
         double now = elapsedOf(s);
         LocalDateTime t = LocalDateTime.now(JacksonConfig.ZONE);
-        if (i.getStartedElapsedSecond() == null) {
+        boolean started = i.getStartedElapsedSecond() != null;
+        if (!started) {
             i.setStartedElapsedSecond(Views.round(now, 2));
             i.setStartedAt(t);
         }
@@ -136,15 +154,8 @@ public class InterventionService {
         i.setCompletedAt(t);
         i.setCompletedElapsedSecond(Views.round(now, 2));
         interventionRepository.updateById(i);
-
-        SessionRuntime rt = registry.get(s.getId());
-        if (rt != null) {
-            rt.setSittingResetSecond(now);
-            rt.setConsecutiveHigh(0);
-            if (props.getSimulation().isSwitchToRecoveryOnIntervention() && simulationService.isRunning(s.getId())
-                    && SimulationProfile.PROLONGED_SITTING.name().equals(simulationService.profile(s.getId()))) {
-                simulationService.switchProfile(s.getId(), SimulationProfile.RECOVERY.name(), 0);
-            }
+        if (!started) {
+            beginRecovery(s, now);
         }
         return toVO(i);
     }
