@@ -105,11 +105,11 @@
   #mg .mono { font-family: var(--mono); letter-spacing: .28em; }
   #mg .big { font-family: var(--sans); font-weight: 600; letter-spacing: -.04em; }
   #mg .serif { font-family: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif; }
-  #wallH { position: absolute; left: 0; right: 0; top: 214px; text-align: center; color: var(--ink); white-space: nowrap; }
+  #wallH { position: absolute; left: 0; right: 0; top: 168px; text-align: center; color: var(--ink); white-space: nowrap; }
   #wallH .kk { font: 13px var(--mono); letter-spacing: .32em; color: var(--teal-deep); }
   #wallH .hh { margin-top: 14px; font-size: 54px; font-weight: 500; letter-spacing: .01em; }
   #wallH .hh span { display: inline-block; will-change: transform, opacity; }
-  #wallC { position: absolute; left: 0; right: 0; top: 742px; text-align: center; font-size: 17px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+  #wallC { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-size: 17px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
   #ivrep { box-shadow: 0 0 0 1px rgba(20,20,20,.10), 0 30px 80px -30px rgba(20,20,20,.25); }
   #hint { position: fixed; left: 14px; bottom: 10px; font: 11px var(--mono); color: #7b8080; letter-spacing: .08em; opacity: .75; }
 </style>
@@ -239,7 +239,7 @@ for (const s of STOPS) {
   s.rel = s.v1 + .25;                      // 释放
   _t = s.rel + .55; s.b = _t;
 }
-const OUT0 = STOPS[STOPS.length - 1].rel, OUT_D = 9;   // 片尾: 一周数据墙 → logo
+const OUT0 = STOPS[STOPS.length - 1].rel, OUT_D = 10.5;   // 片尾: 一周数据墙 → logo
 const TOTAL = OUT0 + OUT_D;
 $('idle-len').textContent = '≈' + Math.round(TOTAL) + ' s';
 
@@ -781,12 +781,100 @@ function buildWall() {
     const st = txt({ x: x + 18, y: TY + 176, class: 'mono', 'font-size': 12, fill: 'rgba(20,20,20,.62)' }, '', g);
     txt({ x: x + 2, y: TY + TH + 32, 'font-size': 15, fill: 'rgba(20,20,20,.6)' }, w.remarks, g);
     const hr = txt({ x: x + 2, y: TY + TH + 58, class: 'mono', 'font-size': 12, fill: hs ? RED : TD }, hs ? `≥60 · ${Math.round(hs / 60)} MIN` : '未进入高风险', g);
-    return { g, bx, ln, L: ln.getTotalLength(), st, hr, avg, mx, dur: w.dur };
+    const ic = scIcon(w.title, x + TW - 18, TY + 14, g);
+    return { g, bx, ln, L: ln.getTotalLength(), st, hr, avg, mx, hs, ic, dur: w.dur, ds: w.start.slice(5, 10) };
   });
   const d0 = WEEK[0].start.slice(5, 10).replace('-', '/'), d1 = WEEK[NT - 1].start.slice(5, 10).replace('-', '/');
   wallH.innerHTML = `<div class="kk">ONE WEEK · ${NT} SESSIONS · ${d0} – ${d1}</div><div class="hh">${[...`一周 ${NT} 场监测，从基线到干预`].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</div>`;
   wallC.textContent = '仿真器按不同协议与随机种子生成 · 全部经过信号质量、特征提取与疲劳模型的真实分析';
+  buildDeco();
   wallOK = true;
+}
+// 数据墙示意 (沿用导引层的细线语言): 日历轴 + 折线引线 → 卡片; 卡片右上角的场景姿态小图; 11/15 角框 + 引线 + 干预前后注释
+const AXY = 352, NY = 724, NW = 680;
+const gDeco = sv('g', {}, gW), gAx = sv('g', {}, gDeco), gBrk = sv('g', {}, gDeco), gNote = sv('g', {}, gDeco);
+let deco = null;
+function scIcon(title, rx, y, par) {   // 线描姿态: 坐 / 站 / 坐→站; 腰部点 = 贴片位置
+  const kind = /基线/.test(title) ? 'base' : /站立/.test(title) ? 'stand' : /干预/.test(title) ? 'iv' : /连续/.test(title) ? 'long' : 'short';
+  const w = kind === 'iv' ? 84 : 46, g = sv('g', { transform: `translate(${rx - w},${y})` }, par), ps = [], dots = [];
+  const P = (d, o) => { const e = sv('path', Object.assign({ d, fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 }, o || {}), g); ps.push(e); return e; };
+  const C = (cx, cy, r, o) => { const e = sv('circle', Object.assign({ cx, cy, r, fill: 'none', stroke: INK, 'stroke-width': 1.5, pathLength: 1 }, o || {}), g); ps.push(e); return e; };
+  const dot = (cx, cy) => { const e = sv('circle', { cx, cy, r: 2.6, fill: TEAL }, g); dots.push(e); };
+  const seat = (o, op) => { const a = { opacity: op || 1 }; C(o + 15, 7, 4.5, a); P(`M${o + 14},12 L${o + 12},27`, a); P(`M${o + 13.5},16 L${o + 21},21 L${o + 27},19`, a);
+    P(`M${o + 12},27 H${o + 25} L${o + 26},40`, a); P(`M${o + 5},12 L${o + 7},29 H${o + 21} M${o + 9},29 V41`, Object.assign({ stroke: 'rgba(20,20,20,.45)' }, a)); dot(o + 12.6, 23); };
+  const stand = o => { C(o + 16, 6, 4.5); P(`M${o + 16},11 V26`); P(`M${o + 16},26 L${o + 13},41 M${o + 16},26 L${o + 19},41`); P(`M${o + 16},14 L${o + 23},20 L${o + 29},18`); dot(o + 16, 22.5); };
+  const desk = (o, y) => P(`M${o},${y} H${o + 16} M${o + 12},${y} V41`, { stroke: 'rgba(20,20,20,.45)' });
+  const clock = (cx, cy, col) => { C(cx, cy, 6.5, { stroke: col }); P(`M${cx},${cy - 3.8} V${cy} L${cx + 2.8},${cy + 2}`, { stroke: col, 'stroke-width': 1.3 }); };
+  if (kind === 'base') { seat(0); P('M30,9 l3.2,3.2 l6.4,-6.4', { stroke: TD, 'stroke-width': 1.8 }); }
+  if (kind === 'short') { seat(0); desk(28, 19); clock(38, 7, TD); }
+  if (kind === 'long') { seat(0); desk(28, 19); clock(38, 7, RED); }
+  if (kind === 'stand') { stand(0); desk(28, 18); }
+  if (kind === 'iv') { seat(0, .4); P('M33,30 C37,14 45,10 52,12', { stroke: TD }); P('M47.5,8.5 L52.5,12 L48,16', { stroke: TD }); stand(54); }
+  return { ps, dots, kind };
+}
+function buildDeco() {
+  gAx.innerHTML = gBrk.innerHTML = gNote.innerHTML = '';
+  const AX0 = TX0, AX1 = TX0 + NT * TW + (NT - 1) * TG, y = +WEEK[0].start.slice(0, 4), m = +WEEK[0].start.slice(5, 7) - 1, d0 = +WEEK[0].start.slice(8, 10);
+  const DAYS = 7, dx = i => lerp(AX0, AX1, i / (DAYS - 1));
+  const axl = sv('path', { d: `M${AX0},${AXY} H${AX1}`, stroke: 'rgba(20,20,20,.28)', fill: 'none', pathLength: 1 }, gAx);
+  const days = Array.from({ length: DAYS }, (_, i) => {
+    const dt = new Date(Date.UTC(y, m, d0 + i)), mm = dt.getUTCMonth() + 1, dd = dt.getUTCDate(), key = String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+    const wi = tiles.findIndex(T => T.ds === key), x = dx(i), live = i === DAYS - 1, g = sv('g', {}, gAx);
+    sv('line', { x1: x, x2: x, y1: AXY - 4, y2: AXY + 4, stroke: 'rgba(20,20,20,.3)' }, g);
+    txt({ x, y: AXY - 18, 'text-anchor': 'middle', class: 'mono', 'font-size': 12, fill: wi >= 0 || live ? INK : 'rgba(20,20,20,.38)' }, `${mm}/${dd}` + (live ? ' · 今天' : ''), g);
+    if (wi < 0) txt({ x, y: AXY + 24, 'text-anchor': 'middle', class: 'mono', 'font-size': 11, fill: live ? TD : 'rgba(20,20,20,.38)' }, live ? 'LIVE' : '无记录', g);
+    const ring = live ? sv('circle', { cx: x, cy: AXY, r: 6, fill: 'none', stroke: TEAL, 'stroke-width': 1.2 }, g) : null;
+    const nd = sv('circle', { cx: x, cy: AXY, r: wi >= 0 ? 6 : 4, fill: live ? TEAL : PAPER, stroke: wi >= 0 ? TD : live ? TEAL : 'rgba(20,20,20,.3)', 'stroke-width': 1.4 }, g);
+    let cn = null;
+    if (wi >= 0) { const cx = tileX(wi) + TW / 2; cn = sv('path', { d: `M${x},${AXY + 6} V${AXY + 34} H${cx} V${TY}`, stroke: 'rgba(20,20,20,.32)', fill: 'none', pathLength: 1 }, gAx);
+      sv('circle', { cx, cy: TY, r: 2.5, fill: INK, class: 'cd' }, gAx); }
+    return { g, x, wi, nd, cn, ring, cd: cn ? gAx.lastChild : null };
+  });
+  // 11/15: 角框 + 引线 + 干预前后
+  let brk = [], nt = null;
+  if (IVi >= 0) {
+    const bx = tileX(IVi) - 10, by = TY - 10, bw = TW + 20, bh = TH + 20, L = 22;
+    brk = [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]].map(([cx, cy, sx, sy]) =>
+      ({ e: sv('path', { d: `M${cx + sx * L},${cy} H${cx} V${cy + sy * L}`, stroke: INK, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, gBrk), sx, sy }));
+    const nx = Math.min(VW - 80 - NW, Math.max(80, tileX(IVi) + TW - NW)), lx = tileX(IVi) + TW - 40;
+    const lead = sv('path', { d: `M${lx},${by + bh} V${NY}`, stroke: INK, 'stroke-width': 1, fill: 'none', pathLength: 1 }, gNote);
+    const ld = sv('circle', { cx: lx, cy: by + bh, r: 3.5, fill: PAPER, stroke: INK, 'stroke-width': 1.2 }, gNote);
+    const card = sv('g', {}, gNote);
+    sv('rect', { x: nx, y: NY, width: NW, height: 132, fill: 'rgba(246,244,238,.96)', stroke: 'rgba(20,20,20,.12)' }, card);
+    sv('rect', { x: nx, y: NY, width: 3, height: 132, fill: TEAL }, card);
+    txt({ x: nx + 26, y: NY + 36, 'font-size': 20, 'font-weight': 500, fill: INK }, '起身干预 · 干预前后', card);
+    txt({ x: nx + NW - 24, y: NY + 36, 'text-anchor': 'end', class: 'mono', 'font-size': 11, fill: MUT }, '提醒 · 风险 88 → 拉伸', card);
+    const cols = CMP.map(([l, a, b, u, mx], i) => { const cx = nx + 26 + i * 214;
+      txt({ x: cx, y: NY + 66, 'font-size': 13, fill: MUT }, l, card);
+      const v = txt({ x: cx, y: NY + 96, 'font-size': 24, 'font-weight': 500, fill: INK }, '', card);
+      sv('rect', { x: cx, y: NY + 108, width: 180, height: 4, fill: 'rgba(20,20,20,.07)' }, card);
+      const b0 = sv('rect', { x: cx, y: NY + 108, height: 4, fill: 'rgba(20,20,20,.22)', width: 180 * a / mx }, card);
+      const b1 = sv('rect', { x: cx, y: NY + 108, height: 4, fill: i === 2 ? TD : TEAL, width: 0 }, card);
+      return { v, b1, a, b, u, mx }; });
+    nt = { lead, ld, card, cols };
+  }
+  deco = { axl, days, brk, nt };
+}
+function decoTick(t, u, sx, hq) {
+  if (!deco) return; gDeco.style.opacity = hq;
+  const ak = eio(seg(u, .3, 1.1)), hx = lerp(TX0, TX0 + NT * TW + (NT - 1) * TG, ak);
+  deco.axl.style.strokeDasharray = 1; deco.axl.style.strokeDashoffset = 1 - ak;
+  deco.days.forEach(D => {
+    const k = out3(seg(hx, D.x - 60, D.x + 1)); D.g.style.opacity = k;
+    if (D.cn) { const c = eio(seg(u, .95 + D.wi * .1, 1.4 + D.wi * .1)); D.cn.style.strokeDasharray = 1; D.cn.style.strokeDashoffset = 1 - c; D.cd.style.opacity = c >= 1 ? 1 : 0;
+      const T = tiles[D.wi], hit = T.hs && sx > tileX(D.wi) + 20; at(D.nd, { fill: hit ? RED : k >= 1 ? TD : PAPER, stroke: hit ? RED : TD }); }
+    if (D.ring) { const f = (t * .9) % 1; at(D.ring, { r: 6 + 14 * f }); D.ring.style.opacity = (1 - f) * k; }
+  });
+  tiles.forEach((T, i) => { const k = eio(seg(u, 1.05 + i * .1, 1.75 + i * .1));
+    T.ic.ps.forEach(e => { e.style.strokeDasharray = 1; e.style.strokeDashoffset = 1 - k; });
+    const hit = T.hs && sx > tileX(i) + 20; T.ic.dots.forEach(e => { e.style.opacity = seg(k, .6, 1); at(e, { fill: hit ? RED : TEAL }); }); });
+  const bq = out3(seg(u, 3.75, 4.2));
+  deco.brk.forEach(B => { B.e.style.opacity = bq; at(B.e, { transform: `translate(${-B.sx * 26 * (1 - bq)},${-B.sy * 26 * (1 - bq)})` }); });
+  const N = deco.nt; if (!N) return;
+  const lk = eio(seg(u, 4.0, 4.3)); N.lead.style.strokeDasharray = 1; N.lead.style.strokeDashoffset = 1 - lk; N.ld.style.opacity = seg(u, 3.95, 4.05);
+  const nq = out3(seg(u, 4.2, 4.65)); N.card.style.opacity = nq; at(N.card, { transform: `translate(0,${(1 - nq) * 18})` });
+  N.cols.forEach((c, i) => { const k = eio(seg(u, 4.5 + i * .1, 5.2 + i * .1)), val = lerp(c.a, c.b, k), R = Math.round;
+    c.v.textContent = k > 0 ? `${R(c.a)} → ${R(val)}${c.u}` : R(c.a) + c.u; at(c.b1, { width: 180 * val / c.mx * seg(u, 4.45 + i * .1, 4.55 + i * .1) }); });
 }
 function wallTick(t) {
   const on = t > OUT0; gW.style.display = wallH.style.display = wallC.style.display = on ? '' : 'none';
@@ -795,7 +883,7 @@ function wallTick(t) {
   const u = t - OUT0;
   tiles.forEach((T, i) => {
     const q = i === IVi ? seg(u, 1.0, 1.4) : out3(seg(u, .45 + i * .1, 1.05 + i * .1)), dk = eio(seg(u, .8 + i * .1, 1.9 + i * .1));
-    const sy = 1 - eio(seg(u, 4.9 + i * .05, 5.45 + i * .05)), cy = TY + TH / 2, y0 = i === IVi ? 0 : (1 - q) * 50;
+    const sy = 1 - eio(seg(u, 6.4 + i * .05, 6.95 + i * .05)), cy = TY + TH / 2, y0 = i === IVi ? 0 : (1 - q) * 50;
     at(T.g, { transform: `translate(0,${y0 + (540 - cy) * (1 - sy)}) translate(0,${cy}) scale(1,${Math.max(sy, .002)}) translate(0,${-cy})` });
     T.g.style.opacity = q * (sy > .02 ? 1 : 0);
     T.ln.style.strokeDasharray = T.L; T.ln.style.strokeDashoffset = T.L * (1 - (i === IVi ? 1 : dk));
@@ -806,16 +894,16 @@ function wallTick(t) {
   at(defs.querySelector('#hrc rect'), { width: Math.max(0, sx) });
   tiles.forEach((T, i) => { T.hr.style.opacity = seg(sx, tileX(i) + 20, tileX(i) + TW); });
   if (tiles[IVi]) { const h = seg(u, 3.7, 4.0); at(tiles[IVi].bx, { stroke: h > .5 ? TD : 'rgba(20,20,20,.12)', 'stroke-width': 1 + h, fill: h > .5 ? '#f1f8f6' : CARD }); }
-  const hq = 1 - eio(seg(u, 4.75, 5.2)); wallH.style.opacity = hq; wallC.style.opacity = seg(u, 1.5, 2.0) * hq;
+  const hq = 1 - eio(seg(u, 6.25, 6.7)); decoTick(t, u, sx, hq); wallH.style.opacity = hq; wallC.style.opacity = seg(u, 1.5, 2.0) * hq;
   wallH.querySelectorAll('.hh span').forEach((e, j) => { const q = out3(seg(u, .7 + j * .035, 1.25 + j * .035)); e.style.opacity = q; e.style.transform = `translateY(${(1 - q) * 46 - (1 - hq) * 20}px)`; });
   const kk = wallH.querySelector('.kk'); if (kk) kk.style.opacity = seg(u, .6, 1.0);
   // 收: 一条线 → 收窄到 logo 宽 → 上下分开, 中间露出 logo
-  const lw = eio(seg(u, 5.5, 6.1)), x0 = lerp(TX0, 960 - 340, lw), x1 = lerp(TX0 + NT * TW + (NT - 1) * TG, 960 + 340, lw), rk = eio(seg(u, 6.05, 6.7));
-  const lo = seg(u, 5.3, 5.45) * (1 - seg(u, 6.55, 6.95));
+  const lw = eio(seg(u, 7.0, 7.6)), x0 = lerp(TX0, 960 - 340, lw), x1 = lerp(TX0 + NT * TW + (NT - 1) * TG, 960 + 340, lw), rk = eio(seg(u, 7.55, 8.2));
+  const lo = seg(u, 6.8, 8.45) * (1 - seg(u, 8.05, 8.45));
   at(clA, { x: x0, width: x1 - x0, y: 539 - 142 * rk }); at(clB, { x: x0, width: x1 - x0, y: 539 + 142 * rk }); clA.style.opacity = clB.style.opacity = lo;
   at(defs.querySelector('#lgc rect'), { y: 540 - 142 * rk, height: 284 * rk });
-  const ls = lerp(1.05, 1, out3(seg(u, 6.05, 7.6))); at(logo, { transform: `translate(960,540) scale(${ls}) translate(-960,-540)` });
-  const q1 = out3(seg(u, 6.8, 7.3)), q2 = out3(seg(u, 7.05, 7.55));
+  const ls = lerp(1.05, 1, out3(seg(u, 7.55, 9.1))); at(logo, { transform: `translate(960,540) scale(${ls}) translate(-960,-540)` });
+  const q1 = out3(seg(u, 8.3, 8.8)), q2 = out3(seg(u, 8.55, 9.05));
   tag1.style.opacity = q1; at(tag1, { transform: `translate(0,${(1 - q1) * 16})` }); tag2.style.opacity = q2;
 }
 function mgTick(t) {
@@ -826,7 +914,7 @@ Object.assign(SND, { impact: '../audio/sfx-impact.mp3', rewind: '../audio/sfx-re
 CUES.push([RW0 + .02, 'scroll', .5, 1.05], [RW0 + .5, 'rewind', .5, 1], [RW0 + 2.25, 'hover', .3, 1.3], [RW1 - .62, 'scroll', .42, .9],
   [K0 + .05, 'rise', .45, 1.25], [K0 + .85, 'impact', .9, 1],
   [OUT0 + .05, 'scroll', .45, 1], ...[0, 1, 2, 3, 4].map(i => [OUT0 + .55 + i * .1, 'hover', .2, 1.2 + i * .05]), [OUT0 + 2.3, 'rise', .3, 1],
-  [OUT0 + 4.95, 'scroll', .4, 1.2], [OUT0 + 6.05, 'impact', .55, 1.15], [OUT0 + 6.4, 'chime', .4, 1]);
+  [OUT0 + 6.45, 'scroll', .4, 1.2], [OUT0 + 7.55, 'impact', .55, 1.15], [OUT0 + 7.9, 'chime', .4, 1]);
 CUES.sort((a, b) => a[0] - b[0]);
 
 function render() {
