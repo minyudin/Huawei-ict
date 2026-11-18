@@ -35,8 +35,11 @@ class H(http.server.SimpleHTTPRequestHandler):
             return super().do_HEAD()
         self.proxy()
 
+    do_POST = do_PUT = do_PATCH = do_DELETE = lambda self: self.proxy()
+
     def proxy(self):
-        req = urllib.request.Request(UPSTREAM + self.path, method=self.command,
+        n = int(self.headers.get('Content-Length') or 0)
+        req = urllib.request.Request(UPSTREAM + self.path, method=self.command, data=self.rfile.read(n) if n else None,
                                      headers={k: v for k, v in self.headers.items() if k.lower() not in HOP | {'host', 'accept-encoding'}})
         try:
             r = urllib.request.urlopen(req, timeout=30)

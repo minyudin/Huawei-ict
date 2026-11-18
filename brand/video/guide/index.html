@@ -15,7 +15,7 @@
         · 音效 ../audio/scroll|hover|click.mp3。Space 起播即满足浏览器自动播放限制。
   用法: python3 serve.py → Chrome 打开 http://localhost:8766/video/guide/index.html → F11 全屏 → Space
   快捷键: Space 从头 · P 暂停 · ←/→ ±2 s · H 隐藏提示
-  URL: ?autoplay=1 · ?start=20 · ?speed=0.8 · ?audio=0 · ?vo=0 · ?music=0 · ?sub=0 · ?hint=0 · ?site=/ (导引页地址)
+  URL: ?autoplay=1 · ?start=20 · ?speed=0.8 · ?maxdt=.5 · ?audio=0 · ?vo=0 · ?music=0 · ?sub=0 · ?hint=0 · ?site=/ (导引页地址)
   ════════════════════════════════════════════════════════════
 -->
 <style>
@@ -144,6 +144,7 @@
 'use strict';
 const Q = new URLSearchParams(location.search);
 const SPEED = Math.max(.2, parseFloat(Q.get('speed') || '1'));
+const MAXDT = parseFloat(Q.get('maxdt') || '.1');   // 录屏导出时调大, 掉帧也不拖慢时间轴
 const AUDIO = Q.get('audio') !== '0', VO_ON = AUDIO && Q.get('vo') !== '0', MUSIC = AUDIO && Q.get('music') !== '0', SUB_ON = Q.get('sub') !== '0';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1033,7 +1034,7 @@ function render() {
 const stageK = () => stage.getBoundingClientRect().width / VW;
 
 function frame(now) {
-  const dt = Math.min(.1, (now - last) / 1000) * SPEED; last = now;
+  const dt = Math.min(MAXDT, (now - last) / 1000) * SPEED; last = now;
   if (playing) { t += dt; if (t >= TOTAL) { t = TOTAL; playing = false; } }
   render(); audioTick(t, playing);
   requestAnimationFrame(frame);
