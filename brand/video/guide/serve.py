@@ -5,10 +5,12 @@
 用法: python3 serve.py [端口=8766] [前端=http://127.0.0.1:3000]
 然后打开 http://localhost:8766/video/guide/index.html
 """
-import http.server, os, sys, urllib.request, urllib.error
+import http.server, json, os, re, sys, urllib.request, urllib.error
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
 UPSTREAM = sys.argv[2] if len(sys.argv) > 2 else 'http://127.0.0.1:3000'
+# 逐帧导出时真实时间比视频时间慢, 用 SIM_TIME_SCALE 覆盖仿真倍速, 让画面里的仿真进度仍接近 20 倍速
+SIM_TS = os.environ.get('SIM_TIME_SCALE')
 VIDEO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOP = {'connection', 'keep-alive', 'transfer-encoding', 'content-encoding', 'content-length', 'upgrade'}
 
@@ -39,7 +41,10 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def proxy(self):
         n = int(self.headers.get('Content-Length') or 0)
-        req = urllib.request.Request(UPSTREAM + self.path, method=self.command, data=self.rfile.read(n) if n else None,
+        data = self.rfile.read(n) if n else None
+        if SIM_TS and data and self.command == 'POST' and re.search(r'/sessions/[^/]+/simulation$', self.path.split('?')[0]):
+            b = json.loads(data); b['timeScale'] = float(SIM_TS); data = json.dumps(b).encode()
+        req = urllib.request.Request(UPSTREAM + self.path, method=self.command, data=data,
                                      headers={k: v for k, v in self.headers.items() if k.lower() not in HOP | {'host', 'accept-encoding'}})
         try:
             r = urllib.request.urlopen(req, timeout=30)

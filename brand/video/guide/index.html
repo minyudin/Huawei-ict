@@ -145,6 +145,7 @@
 const Q = new URLSearchParams(location.search);
 const SPEED = Math.max(.2, parseFloat(Q.get('speed') || '1'));
 const MAXDT = parseFloat(Q.get('maxdt') || '.1');   // 录屏导出时调大, 掉帧也不拖慢时间轴
+const STEP = Q.get('step') === '1';                 // 逐帧导出: 时间轴只由 window.__adv(dt) 推进, 每帧截图 (step.py)
 const AUDIO = Q.get('audio') !== '0', VO_ON = AUDIO && Q.get('vo') !== '0', MUSIC = AUDIO && Q.get('music') !== '0', SUB_ON = Q.get('sub') !== '0';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -311,7 +312,42 @@ const ry = v => 52 - v * .46;
 let RISK = null, ALERT = { t: 2195.17, s: 2279.65, c: 2551.4 };   // prep() 用后端数据覆盖
 // 11/15 起身干预: /interventions/{id}/comparison 的 before / after
 const CMP = [['风险评分', 64.7, 10.7, '', 100], ['疲劳概率', 92.2, 9.46, '%', 100], ['中值频率 MDF', 116.59, 139.05, ' Hz', 160]];
+// 线描火柴人 (与片尾一周数据墙同一套笔触): 坐 / 弯腰 / 站 / 伸展; 腰部点 = 贴片位置 (L4–L5)
+const MS = 'fill="none" stroke="#141414" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"', MGR = 'stroke="rgba(20,20,20,.45)"';
+function man(kind, cls) {
+  const chair = `<path ${MS} ${MGR} d="M5,12 L7,29 H21 M9,29 V41" />`, leg = '<path d="M12,27 H25 L26,40" />';
+  const P = {
+    sit: chair + `<g ${MS}><circle cx="15" cy="7" r="4.5" /><path d="M14,12 L12,27 M13.5,16 L21,21 L27,19" />${leg}</g><circle class="lp" cx="12.6" cy="23" r="2.6" fill="${TEAL}" />`,
+    hunch: chair + `<g ${MS}><circle cx="22" cy="10" r="4.5" /><path d="M18.5,14 Q13,18 12,27 M16.5,18 L22,24 L28,22" />${leg}</g><circle class="lp" cx="13" cy="23" r="2.6" fill="${ORG}" />`,
+    stand: `<g ${MS}><circle cx="16" cy="6" r="4.5" /><path d="M16,11 V26 M16,26 L13,41 M16,26 L19,41 M16,14 L23,20 L29,18" /></g><circle class="lp" cx="16" cy="22.5" r="2.6" fill="${TEAL}" />`,
+    stretch: `<g ${MS}><circle cx="16" cy="6" r="4.5" /><path d="M16,11 V26 M16,26 L13,41 M16,26 L19,41 M16,14 L9,10 L7,1 M16,14 L23,10 L25,1" /></g><circle class="lp" cx="16" cy="22.5" r="2.6" fill="${TEAL}" />`
+  };
+  return `<g class="${cls || ''}">${P[kind]}</g>`;
+}
+const desk = x => `<path ${MS} ${MGR} d="M${x},19 H${x + 16} M${x + 12},19 V41" /><path ${MS} d="M${x + 2},19 L${x + 5},11 H${x + 13}" />`;
+const SPARK = (() => { let d = ''; for (let x = 262; x <= 466; x += 4) { const u = (x - 262) / 204; d += (d ? 'L' : 'M') + x + ',' + (42 - 30 * Math.pow(u, 1.7) + 2.2 * Math.sin(x * .31)).toFixed(1); } return d; })();
+const ELS = Array.from({ length: 12 }, (_, i) => { const c = i % 6, row = i < 6 ? 0 : 1; return [98 + c * 21.6, row ? 35 : 21, c < 3]; });
+const CQ = chain(QUICK, false);
+
 const VIZ = {
+  g11: { // 坐着的人 · 腰部贴片 12 个电极逐个亮起 → 风险演变曲线
+    svg: `<g transform="translate(0,10)">${man('sit')}${desk(28)}</g>
+      <path class="ax" d="M15,33 C40,58 66,56 86,40" stroke-dasharray="2 3" />
+      <rect x="86" y="10" width="132" height="36" rx="10" fill="rgba(255,255,255,.55)" stroke="rgba(20,20,20,.22)" />
+      <path class="ax" d="M152,6 V50" stroke-dasharray="2 3" />
+      ${ELS.map(([x, y]) => `<circle class="el" cx="${x}" cy="${y}" r="4.2" fill="none" stroke="rgba(20,20,20,.3)" stroke-width="1.2" />`).join('')}
+      <text x="86" y="62">左 CH1–6 · 右 CH7–12</text>
+      <path class="ax" d="M228,28 H252" /><path class="ax" d="M246,23 L252,28 L246,33" />
+      <path class="ax" d="M262,46 H${W}" /><path class="ln sp" stroke="${TEAL}" stroke-width="1.6" d="${SPARK}" /><circle class="sd" r="3.5" fill="${LIME}" />
+      <text x="262" y="62">风险演变</text>`,
+    upd(v, p, t) {
+      v.querySelectorAll('.el').forEach((e, i) => { const [, , L] = ELS[i], k = seg(p, .08 + i * .028, .14 + i * .028), c = L ? TEAL : '#2c8b82';
+        e.setAttribute('fill', k > 0 ? c : 'none'); e.setAttribute('fill-opacity', k * .85); e.setAttribute('stroke', k > .5 ? c : 'rgba(20,20,20,.3)'); });
+      const lp = v.querySelector('.lp'); lp.setAttribute('r', p > .08 ? 2.6 + .9 * Math.abs(Math.sin(t * 4)) : 2.6);
+      const sp = v.querySelector('.sp'), L = pathLen(sp), k = eio(seg(p, .48, .92)); sp.style.strokeDasharray = L; sp.style.strokeDashoffset = L * (1 - k);
+      const pt = L ? sp.getPointAtLength(L * k) : { x: 262, y: 42 }, sd = v.querySelector('.sd'); sd.setAttribute('cx', pt.x); sd.setAttribute('cy', pt.y); sd.style.opacity = seg(p, .48, .52);
+    }
+  },
   g01: { // 久坐时间轴: 疲劳先升, 疼痛晚一步; 提醒落在两者之间
     svg: `<path class="ax" d="M0,52 H${W}" /><text x="0" y="64">0 h</text><text x="${W}" y="64" text-anchor="end">4 h 久坐</text>
       <path class="ln f" stroke="${TEAL}" d="M0,50 C120,48 170,14 300,10 S430,8 ${W},8" />
@@ -357,7 +393,24 @@ const VIZ = {
       <rect x="0" y="30" width="104" height="6" fill="rgba(20,20,20,.06)" /><rect class="pb" x="0" y="30" height="6" fill="${TEAL}" /></g>`).join('') + `<text x="0" y="60">久坐时长</text>`,
     upd(v, p) { v.querySelectorAll('.pp').forEach((g, i) => { const k = out3(seg(p, i * .16, i * .16 + .3)); g.style.opacity = .2 + .8 * k; g.querySelector('.pb').setAttribute('width', 104 * eio(seg(p, i * .16 + .1, i * .16 + .6)) * (.75 + .25 * ((i * 7) % 3) / 2)); }); }
   },
-  g12: chain(QUICK, false),
+  g12: { // 坐着的人 + 快进的钟 (20 倍速) · 下方快速开始五步
+    h: 128,
+    svg: `<g transform="translate(0,6)">${man('sit')}${desk(28)}</g>
+      <circle cx="80" cy="27" r="15" fill="none" stroke="#141414" stroke-width="1.5" />
+      ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${(80 + 12 * Math.sin(a)).toFixed(1)}" y1="${(27 - 12 * Math.cos(a)).toFixed(1)}" x2="${(80 + 13.6 * Math.sin(a)).toFixed(1)}" y2="${(27 - 13.6 * Math.cos(a)).toFixed(1)}" stroke="rgba(20,20,20,.4)" />`; }).join('')}
+      <line class="hh" x1="80" y1="27" x2="80" y2="20" stroke="#141414" stroke-width="1.6" stroke-linecap="round" />
+      <line class="hm" x1="80" y1="27" x2="80" y2="16" stroke="${TEAL}" stroke-width="1.4" stroke-linecap="round" />
+      <text class="fx cn" x="108" y="34" style="font-size:22px;letter-spacing:0;fill:var(--ink);opacity:.25">20×</text>
+      <text class="cn" x="164" y="24">仿真久坐 · 20 倍速</text><text x="164" y="42">1 小时 ≈ 3 分钟看完</text>
+      <g transform="translate(0,64)">${CQ.svg}</g>`,
+    upd(v, p, t) {
+      CQ.upd(v, p);
+      const run = Math.max(0, p - .6) * VO_DUR.g12, a = 360 * (t * .03 + run * 1.2);
+      v.querySelector('.hm').setAttribute('transform', `rotate(${a} 80 27)`); v.querySelector('.hh').setAttribute('transform', `rotate(${a / 12} 80 27)`);
+      v.querySelector('.fx').style.opacity = .25 + .75 * seg(p, .6, .7);
+      v.querySelector('.lp').setAttribute('r', p > .6 ? 2.6 + .9 * Math.abs(Math.sin(t * 8)) : 2.6);
+    }
+  },
   g13: { // 左右两组电极, 各 6 通道; 电极自检逐个通过
     svg: [0, 1].map(g => `<g transform="translate(${g * 244},0)">${[0, 1, 2, 3, 4, 5].map(() => `<path class="ln ch" stroke="${g ? '#2c8b82' : TEAL}" stroke-width="1" d="" />`).join('')}
       <text class="cn" x="0" y="62">${g ? '右侧竖脊肌 · CH7–12' : '左侧竖脊肌 · CH1–6'}</text><text class="sq" x="224" y="62" text-anchor="end">电极 0 / 6</text></g>`).join(''),
@@ -370,14 +423,17 @@ const VIZ = {
       v.querySelectorAll('.sq').forEach((e, g) => { const n = Math.round(6 * seg(p, .5 + g * .06, .78 + g * .06)); e.textContent = '电极 ' + n + ' / 6'; e.style.fill = n === 6 ? '#2c8b82' : ''; });
     }
   },
-  g14: { // 11/15 这一场的真实风险时间线: 第 37 分钟提醒 (88) → 起身干预 → 回落
-    svg: `<path class="ax" d="M0,52 H${W}" /><path class="ax" d="M0,${ry(60)} H${W}" stroke-dasharray="2 3" /><text x="${W}" y="${ry(60) - 3}" text-anchor="end">60</text>
+  g14: { // 11/15 这一场的真实风险时间线: 第 37 分钟提醒 (88) → 起身干预 → 回落; 上方火柴人随播放头走, 提醒时冒「!」, 干预时站起伸展
+    h: 124,
+    svg: `<g class="mw"><g class="ms">${man('sit')}</g><g class="mt" style="opacity:0">${man('stretch')}</g>
+      <g class="bb" style="opacity:0"><circle cx="31" cy="3" r="7" fill="${ORG}" /><text x="31" y="6.5" text-anchor="middle" style="fill:#fff;font-size:10px;letter-spacing:0">!</text></g></g>
+      <g transform="translate(0,60)"><path class="ax" d="M0,52 H${W}" /><path class="ax" d="M0,${ry(60)} H${W}" stroke-dasharray="2 3" /><text x="${W}" y="${ry(60) - 3}" text-anchor="end">60</text>
       <clipPath id="g14c"><rect class="cr" x="-2" y="-10" width="0" height="80" /></clipPath>
       <rect class="iv" y="0" height="52" width="0" fill="rgba(166,219,80,.28)" />
       <path class="ln rk" stroke="${TEAL}" stroke-width="1.3" clip-path="url(#g14c)" d="" />
       <line class="am" y1="0" y2="52" stroke="${ORG}" stroke-dasharray="2 3" /><circle class="ad" r="4" fill="${ORG}" />
       <text class="at cn" y="9" text-anchor="end" style="fill:${ORG}">提醒 · 风险 88</text><text class="it cn" y="9">起身干预 → 风险 11</text>
-      <text x="0" y="64">0 min</text><text class="te" x="${W}" y="64" text-anchor="end">60 min</text>`,
+      <text x="0" y="64">0 min</text><text class="te" x="${W}" y="64" text-anchor="end">60 min</text></g>`,
     upd(v, p) {
       if (!RISK) return; const T = RISK[RISK.length - 1].elapsedSecond, X = e => e / T * W;
       if (!v._d) { v.querySelector('.rk').setAttribute('d', RISK.map((q, i) => (i ? 'L' : 'M') + X(q.elapsedSecond).toFixed(1) + ',' + ry(q.riskScore).toFixed(1)).join('')); v._d = 1; }
@@ -390,15 +446,26 @@ const VIZ = {
       const ik = eio(seg(p, .66, .76)), iv = v.querySelector('.iv'); iv.setAttribute('x', X(A.s)); iv.setAttribute('width', (X(A.c) - X(A.s)) * ik);
       const it = v.querySelector('.it'); it.setAttribute('x', X(A.c) + 6); it.style.opacity = seg(p, .8, .9);
       v.querySelector('.te').textContent = Math.round(T / 60) + ' min';
+      v.querySelector('.mw').setAttribute('transform', `translate(${clamp(X(head) - 14, 0, W - 34).toFixed(1)},0)`);
+      const st = seg(p, .64, .7) * (1 - seg(p, .88, .94)); v.querySelector('.ms').style.opacity = 1 - st; v.querySelector('.mt').style.opacity = st;
+      v.querySelector('.ms .lp').setAttribute('fill', p > .5 && p < .7 ? ORG : TEAL); v.querySelector('.bb').style.opacity = ak * (1 - seg(p, .62, .66));
     }
   },
-  g15: { // 干预前后 (报告页「干预效果」同源数据)
-    svg: CMP.map(([l], i) => `<g class="cm" transform="translate(${i * 162},0)"><text class="cn" x="0" y="11">${l}</text>
+  g15: { // 干预前后 (报告页「干预效果」同源数据); 上方: 弯腰久坐 → 起身站直
+    h: 124,
+    svg: `<g class="b0" style="opacity:0">${man('hunch')}</g><text class="cn b0t" x="40" y="26" style="opacity:0">干预前</text>
+      <path class="ln ar" stroke="${TEAL}" stroke-width="1.6" d="M98,22 H136 M130,17 L136,22 L130,27" />
+      <g class="b1" style="opacity:0" transform="translate(146,0)">${man('stand')}</g><text class="cn b1t" x="182" y="26" style="opacity:0">干预后</text>
+      <text class="cn b2" x="262" y="18" style="opacity:0">起身伸展，腰背肌放松</text><text class="b2" x="262" y="36" style="opacity:0">风险 · 疲劳概率回落 · MDF 回升</text>
+      <g transform="translate(0,60)">` + CMP.map(([l], i) => `<g class="cm" transform="translate(${i * 162},0)"><text class="cn" x="0" y="11">${l}</text>
       <text class="cv" x="0" y="37" style="font-size:20px;letter-spacing:0;fill:var(--ink)">—</text>
       <rect x="0" y="47" width="140" height="4" fill="rgba(20,20,20,.07)" /><rect class="cb" x="0" y="47" height="4" fill="${i === 2 ? LIME : TEAL}" />
-      <text x="0" y="64">干预前 → 干预后</text></g>`).join(''),
+      <text x="0" y="64">干预前 → 干预后</text></g>`).join('') + '</g>',
     upd(v, p) {
       v.querySelectorAll('.cm').forEach((g, i) => { const [, a, b, u, mx] = CMP[i], k = eio(seg(p, .3 + i * .06, .55 + i * .06)), val = lerp(a, b, k), R = Math.round;
+        v.querySelectorAll('.b0, .b0t').forEach(e => e.style.opacity = seg(p, .02, .14));
+        const ar = v.querySelector('.ar'), L = pathLen(ar) || 60; const ak = eio(seg(p, .14, .3)); ar.style.strokeDasharray = L; ar.style.strokeDashoffset = L * (1 - ak); ar.style.opacity = ak > 0 ? 1 : 0;
+        v.querySelectorAll('.b1, .b1t').forEach(e => e.style.opacity = seg(p, .28, .4)); v.querySelectorAll('.b2').forEach(e => e.style.opacity = seg(p, .36, .48));
         g.querySelector('.cv').textContent = k > 0 ? `${R(a)} → ${R(val)}${u}` : R(a) + u; g.querySelector('.cb').setAttribute('width', 140 * val / mx); g.style.opacity = .25 + .75 * seg(p, .28 + i * .06, .36 + i * .06); });
     }
   },
@@ -414,7 +481,7 @@ const notesEl = $('notes');
 for (const s of STOPS) {
   const n = document.createElement('div'); n.className = 'note';
   n.style.left = s.note[0] + 'px'; n.style.top = s.note[1] + 'px';
-  n.innerHTML = `<div class="bar"></div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>` + (VIZ[s.id] ? `<svg class="viz rv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${VIZ[s.id].svg}</svg>` : '');
+  n.innerHTML = `<div class="bar"></div><div class="h rv">${s.h}</div><div class="s rv">${s.s.map(x => `<span>${x}</span>`).join('')}</div>` + (VIZ[s.id] ? `<svg class="viz rv" width="${W}" height="${VIZ[s.id].h || H}" viewBox="0 0 ${W} ${VIZ[s.id].h || H}">${VIZ[s.id].svg}</svg>` : '');
   notesEl.appendChild(n); s.nh = n.offsetHeight; s.el = n; s.rv = [...n.querySelectorAll('.rv')]; s.bar = n.querySelector('.bar'); s.lines = [...n.querySelectorAll('.s span')]; s.viz = n.querySelector('.viz');
 }
 
@@ -603,7 +670,7 @@ function camAt(fr, t) {
 const camR = (r, c) => c ? { x: r.x * c.k + c.tx, y: r.y * c.k + c.ty, w: r.w * c.k, h: r.h * c.k } : r;
 const camP = (p, c) => c && p ? [p[0] * c.k + c.tx, p[1] * c.k + c.ty] : p;
 function appTick(t) {
-  const now = performance.now(), A = FR.app, w = A.contentWindow, d = A.contentDocument;
+  const now = STEP ? t * 1000 : performance.now(), A = FR.app, w = A.contentWindow, d = A.contentDocument;
   let path = ''; try { path = w.location.pathname; } catch (e) {}
   // 真实点击: 播放中正向越过动作时间点才点
   if (playing && !seeked) for (const st of STOPS) if (st.actT) st.actT.forEach((x, i) => { if (lastT < x && x <= t) { const e = st.acts[i].el(docOf(st)); if (e) e.click(); } });
@@ -1034,6 +1101,7 @@ function render() {
 const stageK = () => stage.getBoundingClientRect().width / VW;
 
 function frame(now) {
+  if (STEP) { last = now; requestAnimationFrame(frame); return; }
   const dt = Math.min(MAXDT, (now - last) / 1000) * SPEED; last = now;
   if (playing) { t += dt; if (t >= TOTAL) { t = TOTAL; playing = false; } }
   render(); audioTick(t, playing);
@@ -1063,6 +1131,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'h' || e.key === 'H') { $('hint').style.display = $('hint').style.display === 'none' ? '' : 'none'; }
 });
 if (Q.get('hint') === '0') $('hint').style.display = 'none';
+window.__adv = dt => { if (playing) { t = Math.min(TOTAL, t + dt); if (t >= TOTAL) playing = false; } render(); return t; };
 window.__seek = v => { t = v; smoothReset(); render(); return { TOTAL, stops: STOPS.map(s => [s.id, +s.a.toFixed(2), +s.lock.toFixed(2), +s.v0.toFixed(2), +s.rel.toFixed(2)]) }; };
 requestAnimationFrame(n => { last = n; frame(n); });
 </script>
