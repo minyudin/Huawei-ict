@@ -27,7 +27,7 @@
 
 - 主名 "MyoGuard" 双色：Myo 用青绿（肌肉），Guard 用深蓝（守护）。整个单词一次排版，保留字体自带的字距。
 - 标语 "LUMBAR FATIGUE INTELLIGENCE" 用粗体全大写，拉开字距，使它和主名等宽。
-- 字体：参考的 reference logo 用的是 **Myriad Pro**（Adobe 商业字体，本机没有）。这里用 Adobe 开源的同类人文主义无衬线体 **Source Sans 3**（SIL OFL 1.1，可免费用于 logo，许可证见 `fonts/LICENSE.md`）。如果有 Myriad Pro，把 `MyriadPro-Regular.otf` / `MyriadPro-Bold.otf` 放进 `fonts/`，修改 `fonttext.py` 里的 `FONT_WORDMARK` / `FONT_TAGLINE`，重新生成即可。
+- 字体：Adobe 开源的人文主义无衬线体 **Source Sans 3**（SIL OFL 1.1，可免费用于 logo，许可证见 `fonts/LICENSE.md`）。如需换字体，把字体文件放进 `fonts/`，修改 `fonttext.py` 里的 `FONT_WORDMARK` / `FONT_TAGLINE`，重新生成即可。
 
 ## 重新生成
 

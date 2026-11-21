@@ -4,7 +4,7 @@
 //   • shows the whole, uncropped image with its caption and a counter; previous / next cycle through the items
 //     (buttons or ← / →); × button, a click on the backdrop or Esc closes;
 //   • rendered through a portal into the nearest `.mg-site` wrapper: fixed positioning would otherwise be trapped by
-//     the GSAP-transformed ancestors of the thumbnails, while the wrapper keeps the reference's scoped styles working;
+//     the GSAP-transformed ancestors of the thumbnails, while the wrapper keeps the scoped styles working;
 //   • locks page scrolling while open (html overflow + data-lenis-prevent so Lenis ignores wheel events on the
 //     overlay); focus moves to the close button and returns to the thumbnail on close.
 // =============================================================================

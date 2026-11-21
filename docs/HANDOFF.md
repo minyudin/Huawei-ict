@@ -98,12 +98,12 @@ cd frontend && npm run dev                                               # :3000
 - 风险等级只用青绿色系由浅到深，唯一例外是"高风险"用柔和红。
 - 图标和插画一律扁平：不要立体感、不要渐变、不要背景圆。
 
-### 3.2 导引页 / 登录页（site 风格）
-- **来源**：版式和交互参考 referencelogics.com（本地参考源码在工作区 `site/`，未入库），组件在 `src/components/site/`。**不使用对方的 logo 和照片**。
+### 3.2 导引页 / 登录页
+- **组件**：`src/components/site/`。背景素材（粒子团、点阵纹理、箭头图标）均为自制，由 `brand/landing/build_landing_bg.py` 生成到 `frontend/public/myoguard/`。
 - **样式隔离**：所有导引页样式都限定在 `.mg-site` 容器内（`tailwind.site.config.ts` 设置 `important: '.mg-site'`，关闭 preflight 和 container 插件），rem 换算成 `calc(n * var(--mg-rem))`。浮层（如 Lightbox）必须渲染在 `.mg-site` 内。
-- **字体**：HarmonyOS Sans SC（商用字体，**未入库**，见 `frontend/public/fonts/README.md`）；中文回退到系统字体。
+- **字体**：HarmonyOS Sans SC（与工作台相同，`src/styles/harmonyos.css`）。
 - **动效**：GSAP 3 + ScrollTrigger，Lenis 平滑滚动（`src/components/site/gsap.ts`、`LenisProvider.tsx`）。被 GSAP 控制位移的元素用"外层给 GSAP、内层给 CSS 悬停"的双层结构，避免互相覆盖。
-- **标志元素**：青绿 → 青柠渐变线、V 形折线、`01 02` 编号、粗分隔线、扁平几何动画图标（`GeoIcon.tsx`）、粒子贴片（`ParticlePatch.tsx`，模仿气泡素材的"边缘密、中间疏"白色粒子壳）。
+- **标志元素**：青绿 → 青柠渐变线、V 形折线、`01 02` 编号、粗分隔线、扁平几何动画图标（`GeoIcon.tsx`）、粒子贴片（`ParticlePatch.tsx`，与背景粒子团一致的"边缘密、中间疏"白色粒子壳）。
 - **版式偏好**：要有设计感、不要过于规整（例如论文板块的拼贴图）；交互可以照搬参考站，但要修掉它的 bug。
 
 ### 3.3 工作台（无卡片的专业工具）
@@ -241,10 +241,9 @@ frontend/src/
 | 素材 | 许可 | 位置 / 说明 |
 |---|---|---|
 | HarmonyOS Sans SC（工作台字体） | HarmonyOS Sans Fonts License，可随网站分发 | `frontend/public/fonts/harmonyos/`，导入脚本 `frontend/scripts/build_harmonyos_font.mjs` |
-| HarmonyOS Sans SC（导引页字体） | 商用字体，**不入库** | 本地放在 `frontend/public/fonts/`，见该目录 README |
 | 人体背面图 | MIT（react-native-body-highlighter） | `frontend/src/components/site/bodyBack.ts`，许可证在 `brand/body/` |
 | 技术栈图标 | CC0（Simple Icons） | `frontend/src/components/site/stack.ts`，由 `brand/stack/build_stack_icons.mjs` 生成 |
 | 华为云服务图标（OBS、ECS、RDS、DCS、IoTDA、MaaS、AgentArts、MetaStudio、CodeArts） | 华为云官网的产品图标，版权归华为；仅用于标示本平台使用的华为云服务 | 用 `brand/stack/trace_huawei_icons.py` 从官方图标提取白色图形描成单色矢量，结果在 `brand/stack/huawei-icons.json` |
 | 论文配图 | CC BY 4.0（Zhang et al., InfoMat 2025） | `frontend/public/paper/`，导引页论文板块已注明出处 |
-| site 背景素材 | reference Bio 所有 | 只入库页面实际用到的 3 个文件（三角纹理、气泡、箭头） |
+| 导引页背景素材（粒子团、点阵纹理、箭头） | 自制 | `brand/landing/build_landing_bg.py` 生成到 `frontend/public/myoguard/bg`、`icons` |
 | logo 字标 | Source Sans 3（OFL） | `brand/logo/` |

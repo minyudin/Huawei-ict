@@ -1,11 +1,11 @@
 // =============================================================================
-// ServiceTab — one card of the Functional Centers carousel (reference ServiceTab): animated icon, step number and
-// lowercase label. Display only — the card does not navigate anywhere (the reference's cards were links). The icon
-// plays forward on enter and reverses on leave, like the reference's lottie (play / setDirection(-1)).
+// ServiceTab — one card of the Functional Centers carousel: animated icon, step number and
+// lowercase label. Display only — the card does not navigate anywhere. The icon
+// plays forward on enter and reverses on leave.
 //
 // The number + label block has a fixed height so every card has the same depth — the staircase line drawn
 // under the cards (Services.tsx) relies on it.
-// Upgrade vs the source: on touch devices (no hover) a card animates while it is mostly in view, so phones see
+// On touch devices (no hover) a card animates while it is mostly in view, so phones see
 // the motion as well.
 // =============================================================================
 'use client'

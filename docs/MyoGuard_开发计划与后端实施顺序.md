@@ -814,7 +814,7 @@ Framer Motion
 WebSocket
 ```
 
-视觉和动画参考：`frontend/src/components/site/`（原根目录 `site/` 克隆已删除）。
+视觉和动画：`frontend/src/components/site/`。
 
 前端页面按照平台功能一次性开发。
 

@@ -21,7 +21,7 @@ myoguard/
 
 废弃名称：`ai-service`、`ai-python`、`rag/`、`MyoGuard/`（大写根目录）。
 
-reference site 逆向克隆（原根目录 `site/`）已从仓库删除；导引页 / 登录页的视觉沿用 `frontend/src/components/site/` 与 `frontend/src/styles/site.src.css`。
+导引页 / 登录页由 `frontend/src/components/site/` 与 `frontend/src/styles/site.src.css` 实现，背景素材自制，字体为 HarmonyOS Sans SC。
 
 ## 2. 本地环境（以本机实际为准）
 

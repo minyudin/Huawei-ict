@@ -1,6 +1,6 @@
 // =============================================================================
-// Promo slot (reference AntibodySeries, pt-small pb-small) -> the InfoMat 2025 paper MyoGuard is built on.
-// Markup and GSAP from the reference design ("template 3" text-image block):
+// Paper section (pt-small pb-small): the InfoMat 2025 paper MyoGuard is built on.
+// Markup and GSAP (text-image block):
 //
 //   container flex flex-col items-center gap-[80px] lg:flex-row-reverse   (images left, text right)
 //   text:  h2 text-2xl font-medium + paragraphs text-md-2 mt-6 + green "Learn more" button
@@ -8,7 +8,7 @@
 //
 //   GSAP (matchMedia 998px+):
 //     text   { x: 100 } -> { x: 0 }, scrub 2, start 'top-=100px center', end 'center center'
-//     images (reference: one image from x -100) -> the five figures fly in from around the collage and assemble,
+//     images: the five figures fly in from around the collage and assemble,
 //            then the flat accents pop; same scrubbed range.
 //
 // MyoGuard design: an editorial collage of all five paper figures with an inverted-triangle silhouette — wide
@@ -16,7 +16,7 @@
 // (Figure 5 large portrait, Figures 1–3 medium landscape, Figure 4 a small portrait accent), positions are
 // staggered and neighbours overlap slightly; every figure carries a cream cut-out border (flat, no shadow) so
 // overlaps stay crisp. Flat accents: a lime outline frame offset behind Figure 5, a lime dot, a dot grid.
-// Each figure is a FramedImage (image + the reference's bg-small-gradient overlay); hovering zooms it and brings it to
+// Each figure is a FramedImage (image + bg-small-gradient overlay); hovering zooms it and brings it to
 // the front; clicking (or Enter) opens it uncropped in the Lightbox, which pages through Figures 1–5.
 // Images: Figures 1–5 of Zhang et al., InfoMat 2025 (open access, CC BY 4.0 — credited under the text).
 // =============================================================================
@@ -100,7 +100,7 @@ const place = (x: number, y: number, w: number) => ({ left: `${x}%`, top: `${(y 
 const ORDERED = [...FIGURES].sort((a, b) => a.n - b.n)
 const LIGHTBOX_ITEMS: LightboxItem[] = ORDERED.map((f) => ({ src: f.src, alt: f.alt, label: `Figure ${f.n}`, title: f.title }))
 
-/** image + the reference's bottom teal gradient (the "frame" of the original promo image), reusable; click to enlarge.
+/** image + a bottom teal gradient frame, reusable; click to enlarge.
  *  Outer box: placement, stacking, cream cut-out border and the GSAP entrance (GSAP writes an inline transform
  *  there); inner box: the hover zoom, so the two transforms never override each other. */
 function FramedImage({ f, onOpen }: { f: Figure; onOpen: () => void }) {

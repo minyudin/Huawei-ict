@@ -2,9 +2,6 @@
 #
 # NEXT_PUBLIC_* values are inlined into the browser bundle at build time, so they are build args, not runtime env.
 # Behind the Nginx gateway the browser talks to the same origin: /api/v1 and /ws (wss:// is chosen automatically on https).
-#
-# NOTE: the HarmonyOS Sans SC font files are not in the repository (commercial licence, see public/fonts/README.md). Put them in
-# frontend/public/fonts/ before building to use them; without them the landing page falls back to system fonts.
 
 FROM node:20-alpine AS deps
 WORKDIR /app

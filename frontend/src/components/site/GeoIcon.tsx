@@ -1,7 +1,7 @@
 // =============================================================================
-// GeoIcon — flat geometric hover animations for the Functional Centers cards (reference Lottie-style: 500x500
+// GeoIcon — flat geometric hover animations for the Functional Centers cards (500x500
 // canvas, lime / teal / sand palette, ~0.7 s). A paused GSAP timeline plays forward while the card is active and
-// reverses when it is not (reference: lottie.play() / setDirection(-1)).
+// reverses when it is not.
 //
 // Strictly flat: solid fills only (no gradients, shading, side faces or glass highlights) and no backdrop shape —
 // each composition sits directly on the section background. Flat details enrich it: offset outlines, dot grids
@@ -532,7 +532,7 @@ const ICONS: Record<GeoIconName, IconDef> = {
 // ------------------------------------------------------------------ component
 interface GeoIconProps {
   name: GeoIconName
-  /** plays forward while true, reverses when false (reference: lottie play / setDirection(-1)) */
+  /** plays forward while true, reverses when false */
   active: boolean
   className?: string
 }

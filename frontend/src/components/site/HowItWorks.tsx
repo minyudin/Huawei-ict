@@ -1,5 +1,5 @@
 // =============================================================================
-// How it works (reference News slot: bg-gradient teal band, white text) — about one screen high.
+// How it works (bg-gradient teal band, white text) — about one screen high.
 //
 //   left:  full-body back view (react-native-body-highlighter, MIT — see bodyBack.ts) restyled flat for the
 //          site: white silhouette, light-teal muscle lines, highlighted lumbar muscles, the 12-electrode patch at

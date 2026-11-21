@@ -1,5 +1,5 @@
 // =============================================================================
-// Central GSAP setup (verbatim from the reference design). Registers
+// Central GSAP setup. Registers
 // ScrollTrigger once, client-side only.
 // =============================================================================
 'use client'

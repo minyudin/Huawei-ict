@@ -146,8 +146,6 @@ cd myoguard
 ```
 从大陆访问 GitHub 可能很慢或失败。替代办法：在你自己的电脑上进入项目目录，执行 `git archive -o myoguard.zip HEAD`，再 `scp -i 私钥.pem myoguard.zip root@<IP>:/root/`，在 ECS 上 `apt-get install -y unzip && unzip myoguard.zip -d myoguard`。
 
-> 导引页的 HarmonyOS Sans SC 字体因版权没有入库。需要的话，把本机 `frontend/public/fonts/harmonyos-sans-*.otf` 用 `scp` 传到 ECS 的 `myoguard/frontend/public/fonts/`，**要在构建前传**；不传则导引页自动使用系统字体。
-
 **④ 填写配置**：
 ```bash
 cp deploy/docker/.env.prod.example deploy/docker/.env.prod

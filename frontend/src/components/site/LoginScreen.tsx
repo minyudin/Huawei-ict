@@ -1,11 +1,11 @@
 // =============================================================================
 // LoginScreen — sign-in / register page in the landing page's visual language (scoped .mg-site styles).
 //
-//   left  (lg+): the hero gradient with the triangles texture and bubbles, the white logo, the ParticlePatch —
+//   left  (lg+): the hero gradient with the dot-lattice texture and particle blobs, the white logo, the ParticlePatch —
 //                the 12-channel EMG patch rendered in the bubbles' particle material, floating — and the copy;
 //                on phones it collapses into a gradient banner above the form;
 //   right:       cream panel — back-to-home link, Sign in / Create account tabs (3px underline like the nav),
-//                underline inputs whose rule turns into the teal → lime gradient on focus (the reference's newsletter
+//                underline inputs whose rule turns into the teal → lime gradient on focus
 //                field), a capsule submit button, one-click demo accounts and the disclaimer.
 //
 // Behaviour kept from the previous page: ?next= redirect after sign-in, ?expired notice, register → auto sign-in,
@@ -172,17 +172,17 @@ export default function LoginScreen() {
         {/* ---------------------------------------------------------------- brand panel */}
         <div className="relative overflow-hidden bg-hero animate-gradient text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/site/bg/triangles.png" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />
+          <img src="/myoguard/bg/dot-lattice.svg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/site/bg/bolha1.png"
+            src="/myoguard/bg/particle-blob.png"
             alt=""
             aria-hidden
             className="absolute -left-[220px] -top-[120px] w-[520px] animate-breathing opacity-70 blur-sm"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/site/bg/bolha1.png"
+            src="/myoguard/bg/particle-blob.png"
             alt=""
             aria-hidden
             className="absolute bottom-[12%] right-[8%] hidden w-[110px] animate-blink blur-sm lg:block"

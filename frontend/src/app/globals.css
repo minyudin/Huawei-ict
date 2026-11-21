@@ -2,15 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* HarmonyOS Sans SC — identical files and weight mapping to the reference site:
-   thin 200 · light 300 · regular 400 · medium 500 · bold 700 · black 900 */
-@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-thin.otf') format('opentype'); font-weight: 200; font-style: normal; font-display: swap; }
-@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-light.otf') format('opentype'); font-weight: 300; font-style: normal; font-display: swap; }
-@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-regular.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-medium.otf') format('opentype'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-bold.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-black.otf') format('opentype'); font-weight: 900; font-style: normal; font-display: swap; }
-
 :root { color-scheme: dark; }
 
 html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -28,8 +19,7 @@ html.lenis, html.lenis body { height: auto; }
 *::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
 
 @layer components {
-  /* Landing typography = the reference site body: HarmonyOS Sans SC, tracking 0.05em, antialiased, optimizeLegibility.
-     HarmonyOS Sans SC has no CJK glyphs, so Chinese characters fall back to PingFang SC / Microsoft YaHei. */
+  /* Landing typography: HarmonyOS Sans SC (shipped in public/fonts/harmonyos), tracking 0.05em, antialiased. */
   .mg-site-type {
     font-family: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
     letter-spacing: 0.05em;

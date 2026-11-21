@@ -1,5 +1,5 @@
 // =============================================================================
-// LenisProvider — verbatim from the reference design:
+// LenisProvider —
 // Lenis smooth scrolling (lerp 0.05, duration 1.5) driven by the GSAP ticker and
 // bridged to ScrollTrigger so scrub animations follow the smoothed position.
 // =============================================================================

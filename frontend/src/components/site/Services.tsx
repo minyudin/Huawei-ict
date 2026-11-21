@@ -1,6 +1,6 @@
 // =============================================================================
-// Services & Technologies slot -> Functional Centers. Section markup and Swiper from
-// reference design:
+// Functional Centers. Section markup and Swiper:
+//
 //
 //   <section class="pt-small pb-small"><section>
 //     <div class="bg-gradient-top-bottom"><div class="container pb-36 pt-12 text-gray-dark">
@@ -19,12 +19,12 @@
 //     steps left to right with a slight bounce while the stair line draws itself; cards off screen are already
 //     in place, and cards that come into view when paging drop in lightly.
 //
-// Fixes / upgrades vs the source:
-//   • reference forced min-widths on the slides (lg 250px / xl 300px) that fight Swiper's computed widths (at 1280
+// Implementation notes:
+//   • no forced min-widths on the slides (lg 250px / xl 300px would fight Swiper's computed widths (at 1280
 //     a slide only gets ~215px, so slides overlapped); widths are left to Swiper, with a tighter gap on phones.
-//   • the reference's reveal was scrubbed to the scroll position and staggered over all twelve slides by DOM order, so
+//   • a reveal scrubbed to the scroll position and staggered over all twelve slides by DOM order would mean
 //     slides paged into view later were left floating, half transparent; replaced by the entrance above.
-//   • the slides overflow to the right edge (swiper-full); reference hid the resulting page-wide horizontal scroll
+//   • the slides overflow to the right edge (swiper-full); instead of hiding the page-wide horizontal scroll
 //     with html{overflow-x:hidden}, here the gradient band clips it.
 //   • prev / next are real <button>s (focusable, aria labels via the A11y module), centred as a symmetric pair;
 //     arrow keys page the carousel while it is in view (Keyboard module).
@@ -40,7 +40,7 @@ import SectionHeading from './SectionHeading'
 import ServiceTab from './ServiceTab'
 import { centers, centersHeading, centersIntro } from './centers'
 
-/** one stair step, in reference rem units (28px at 1440, 32px from 2xl / on phones) */
+/** one stair step, in --mg-rem units (28px at 1440, 32px from 2xl / on phones) */
 const STEP = 2
 const RUN = 4
 

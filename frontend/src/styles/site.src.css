@@ -1,15 +1,15 @@
 /* =============================================================================
-   the reference site styles for the landing header + hero, scoped to `.mg-site`.
+   Landing / login page styles, scoped to `.mg-site`.
    SOURCE file: compiled by `npm run css:site` (Tailwind CLI with
    tailwind.site.config.ts, important: '.mg-site') into site.css, which the landing
    imports. Precompiled on purpose: an @config directive inside the Next build can
    leak into globals.css (Tailwind 3 processes CSS files in parallel).
-   The rules below are reference design, scoped the same way.
+   The rules below are scoped the same way.
    ========================================================================== */
 @tailwind components;
 
-/* reference container (center: true, padding 25px / md 60px, Tailwind screens). Tailwind's `important` option does not
-   scope the components layer, so it is written out here — before the utilities, as in the source, so utility
+/* container (center: true, padding 25px / md 60px, Tailwind screens). Tailwind's `important` option does not
+   scope the components layer, so it is written out here — before the utilities, so utility
    paddings still win. Includes the `xl:container` variant used by the header. */
 .mg-site .container { width: 100%; margin-right: auto; margin-left: auto; padding-right: 25px; padding-left: 25px; }
 @media (min-width: 640px) { .mg-site .container { max-width: 640px; } }
@@ -26,11 +26,11 @@
 
 @tailwind utilities;
 
-/* reference body typography + root font-size rebase (14px from md, 16px from 2xl), applied to this subtree only */
+/* body typography + root font-size rebase (14px from md, 16px from 2xl), applied to this subtree only */
 .mg-site {
   --mg-rem: 16px;
-  --font-harmonyos-sans: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
-  font-family: var(--font-harmonyos-sans);
+  --font-site: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-site);
   color: #141414;
   letter-spacing: 0.05em;
   -webkit-font-smoothing: antialiased;
@@ -43,7 +43,7 @@
   .mg-site { --mg-rem: 16px; }
 }
 
-/* reference global heading scale: h1 64/300/83 · h2 32/500/52.8 · h3 24/500/44 · h4 18/500/24 */
+/* heading scale: h1 64/300/83 · h2 32/500/52.8 · h3 24/500/44 · h4 18/500/24 */
 .mg-site h1 { font-size: 64px; font-weight: 300; line-height: 83px; }
 .mg-site h2 { font-size: 32px; font-weight: 500; line-height: 52.8px; }
 .mg-site h3 { font-size: 24px; font-weight: 500; line-height: 44px; }
@@ -66,8 +66,8 @@
   --swiper-pagination-bullet-inactive-opacity: 0.45;
 }
 
-/* swiper-tabs (reference main.css): carousel that may bleed to the right, 48px round prev / next buttons centred
-   below it. Changes: the buttons are a symmetric pair around the centre line (reference: left 50%-50px / 50%+50px),
+/* swiper-tabs: carousel that may bleed to the right, 48px round prev / next buttons centred
+   below it. The buttons are a symmetric pair around the centre line,
    real <button>s with a focus ring, and Swiper's default navigation offsets (margin-top, left / right) are reset. */
 .mg-site .swiper-tabs { overflow: visible !important; max-width: 100vw; position: relative; }
 .mg-site .swiper-tabs .swiper-button-next,
@@ -84,7 +84,7 @@
   width: 48px;
   border-radius: 24px;
   background-color: rgba(255, 255, 255, 0.4);
-  background-image: url(/site/icons/arrow_right.svg);
+  background-image: url(/myoguard/icons/arrow-right.svg);
   background-position: 50%;
   background-size: 30px;
   background-repeat: no-repeat;
@@ -158,7 +158,7 @@
   .mg-site .pp-electrode { animation: none; }
 }
 
-/* swiper-full (reference main.css): slides may run to the viewport edge from 991px */
+/* swiper-full: slides may run to the viewport edge from 991px */
 @media only screen and (min-width: 639px) {
   .mg-site .swiper-full { margin-left: 0; }
 }

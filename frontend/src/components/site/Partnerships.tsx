@@ -1,18 +1,18 @@
 // =============================================================================
-// Partnerships slot -> technology-stack ticker. Section markup from
-// reference design:
+// Technology-stack ticker. Section markup:
+//
 //
 //   <section class="pt-big pb-default"><section class="partnership">
 //     <div class="title container text-gray-dark"> eyebrow (h3) + title (h2) </div>
 //     <div class="mt-8"> logo row </div>
 //
 // MyoGuard changes:
-//   • the logos are our technology stack (grey monochrome icon + name, like the reference's grey partner lockups);
+//   • the logos are our technology stack (grey monochrome icon + name);
 //   • no scroll-triggered reveal: heading and logos are always visible;
-//   • the row is a continuous ticker instead of the reference's step-by-step Swiper autoplay: the list is rendered
+//   • the row is a continuous ticker: the list is rendered
 //     twice and the track slides left at constant speed (animate-marquee, -50% = one list), so it loops
 //     seamlessly with no pauses; it cannot be dragged and does not stop on hover.
-//   • item width follows the reference's Swiper layout from 1024px (5.1 logos per screen) as a minimum; a longer name
+//   • item width is at least 5.1 logos per screen from 1024px; a longer name
 //     ("ECS · RDS · DCS", "HarmonyOS Sans") widens its slot and a fixed right gap keeps it clear of the next logo.
 //     Smaller screens show ~1.8 per screen.
 // =============================================================================

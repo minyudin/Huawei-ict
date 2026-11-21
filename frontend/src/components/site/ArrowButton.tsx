@@ -1,8 +1,8 @@
 // =============================================================================
-// ArrowButton — `btn--arrow` from the reference design.
+// ArrowButton — `btn--arrow` capsule button.
 // The leading arrow fades while two shifted clones slide in on hover (CSS only).
 //
-// Bug fix: the source built the clones' hover stroke as `group-hover:${stroke}`.
+// Note: the hover stroke must not be built as `group-hover:${stroke}`.
 // Tailwind cannot see dynamically assembled class names, so that class was never
 // generated and the two clone arrows stayed invisible. The variants below spell
 // every class out in full.

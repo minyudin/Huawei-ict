@@ -1,14 +1,14 @@
 // =============================================================================
-// Testimonials slot (reference, pb-none pt-big) -> "Who It's For" scenarios + FAQ.
+// "Who It's For" scenarios + FAQ (pb-none pt-big).
 //
-// Part 1 — scenarios. Markup / Swiper / GSAP from the reference design:
+// Part 1 — scenarios. Markup / Swiper / GSAP:
 //   SectionHeading + grey cards (bg-gray p-8, 570px) in a free-mode Swiper (slidesPerView auto, spaceBetween 30,
 //   mousewheel forceToAxis, mobile pagination); GSAP (998px+): cards fade in from y -100 and the slides arrive
 //   from the upper left, scrubbed.
 //   We have no real users yet, so instead of invented quotes each card describes a typical scenario and what
 //   MyoGuard does in it: a flat persona avatar, the scenario, and a "typical day" risk strip (risk builds while
 //   sitting, lime dots mark interventions after which it drops).
-//   Fixes vs the source: GSAP selectors / triggers scoped to this section (the source used document-wide
+//   GSAP selectors / triggers are scoped to this section (no document-wide
 //   '.testimonials' strings); the pagination element is resolved inside this swiper; the section clips the
 //   slides that bleed to the right (swiper-full) instead of relying on html{overflow-x:hidden}.
 //

@@ -1,5 +1,5 @@
 // =============================================================================
-// SectionHeading — reference design: eyebrow (h3) + title (h2).
+// SectionHeading — eyebrow (h3) + title (h2).
 // GSAP (desktop >= 998px): fromTo { opacity 0, y -100 } -> { 1, 0 }, scrub 2,
 // start 'top-=100px center', end 'center center'.
 // =============================================================================

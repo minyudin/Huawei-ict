@@ -1,15 +1,15 @@
 // =============================================================================
-// SiteFooter — starts from the reference design (footer.bg-gray.text-gray-dark, top block
-// over a gradient rule, link columns, legal bar) and is deliberately made MyoGuard's own:
+// SiteFooter — MyoGuard footer (footer.bg-gray.text-gray-dark, top block
+// over a gradient rule, link columns, legal bar):
 //
-//   • top: logo + tagline + "try the live demo" over the teal → lime gradient rule (reference had a newsletter field);
-//   • split body instead of the reference's evenly spread columns: on the left a large brand statement and the medical
+//   • top: logo + tagline + "try the live demo" over the teal → lime gradient rule;
+//   • split body: on the left a large brand statement and the medical
 //     disclaimer as a notice card (teal edge + info icon); on the right three compact link columns —
 //       Explore   numbered 01–05, matching the page sections
 //       Platform  sign-in and console pages, with an arrow that moves on hover
 //       Resources external (new tab), marked ↗
-//     hover: the label turns teal and a hairline grows underneath (reference slid the label right);
-//   • legal bar on the site gradient (reference used #1ABCFE): competition line and back to top on the left, © on the
+//     hover: the label turns teal and a hairline grows underneath;
+//   • legal bar on the site gradient: competition line and back to top on the left, © on the
 //     right. (Asset credits: the InfoMat figures are credited in Promo.tsx; the MIT notice of the body figure lives
 //     in bodyBack.ts / brand/body; Simple Icons are CC0.)
 //   • closing with an oversized, very light "MyoGuard" wordmark cropped by the footer edge.

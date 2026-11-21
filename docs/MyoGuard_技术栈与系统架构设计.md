@@ -71,13 +71,7 @@ MyoGuard 采用“前端可视化 + Java 业务后端 + Python AI 服务 + 华�
 
 ## 2.1 基础框架
 
-当前前端直接参考工作区已有示范项目：
-
-```text
-C:\Users\lenovo\Desktop\华为cit建设\site
-```
-
-示范项目当前核心技术包括：
+前端核心技术包括：
 
 - Next.js 14
 - React 18
@@ -171,7 +165,7 @@ interface FatigueResult {
 - 科技感界面；
 - 统一设计 token。
 
-设计语言可以延续 `site` 的高端科研/生物科技视觉风格，但业务系统部分需更加偏实时监控平台。
+设计语言采用高端科研/生物科技视觉风格，但业务系统部分需更加偏实时监控平台。
 
 ---
 
@@ -204,7 +198,7 @@ GSAP 不用于实时数据逻辑，只负责视觉表现。
 
 ### ECharts
 
-这是 MyoGuard 相比 `site` 必须新增的核心库。
+这是 MyoGuard 实时监测必需的核心库。
 
 主要用于：
 
@@ -790,10 +784,6 @@ pip install -r requirements.txt
 
 # 13. 推荐代码仓库结构
 
-正式项目建议新建独立目录，不直接修改 `site`。
-
-`site` 只作为 UI 和交互参考。
-
 建议：
 
 ```text
@@ -921,7 +911,6 @@ Java 对知识服务：`/internal/v1/knowledge/*` 和 `/internal/v1/llm/*`。
 | 开发工具 | Huawei Cloud CodeArts 代码智能体 |
 | CI/CD | CodeArts Build + Deploy + Pipeline |
 | AI 云平台 | ModelArts（逐步接入） |
-| UI 示例参考 | `site` |
 
 ---
 

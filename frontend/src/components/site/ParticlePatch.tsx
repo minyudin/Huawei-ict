@@ -1,5 +1,5 @@
 // =============================================================================
-// ParticlePatch — the 12-channel EMG patch drawn in the material of the hero bubbles (reference bolha1.png): a shell
+// ParticlePatch — the 12-channel EMG patch drawn in the material of the hero particle blobs (particle-blob.png): a shell
 // of small white particles, dense along the rim and sparse in the middle, softened by a slight blur.
 //
 //   • shape: rounded rectangle (signed distance field); particles are sampled inside it and kept with a

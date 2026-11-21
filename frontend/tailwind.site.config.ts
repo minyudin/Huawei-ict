@@ -2,16 +2,16 @@ import type { Config } from 'tailwindcss'
 import defaultTheme from 'tailwindcss/defaultTheme'
 
 // =============================================================================
-// the reference site design tokens — copied from the reference design and compiled by
+// Landing / login design tokens, compiled by
 // src/styles/site.css (via @config) into a stylesheet that ONLY applies inside
 // `.mg-site` (important selector). The landing hero/header can therefore use
-// the reference's class names unchanged (text-5xl, container, bg-hero, animate-gradient…)
+// its own class names (text-5xl, container, bg-hero, animate-gradient…)
 // without affecting the console UI, whose tokens differ.
 //
-// Differences from the source config (needed to scope it, values unchanged):
+// Scoping:
 //   • important: '.mg-site', preflight off (the main stylesheet already ships it),
 //     content limited to src/components/site.
-//   • reference rebases the ROOT font-size (14px from md, 16px from 2xl). Rem values
+//   • the design rebases the ROOT font-size (14px from md, 16px from 2xl). Rem values
 //     are rewritten to calc(n * var(--mg-rem)); --mg-rem follows the same
 //     breakpoints inside .mg-site only (see site.css).
 //   • keyframes renamed mg-* (global names; ours already use gradient/breathing).
@@ -31,7 +31,7 @@ const config: Config = {
   content: ['./src/components/site/**/*.{ts,tsx}'],
   important: '.mg-site',
   // `important` scopes utilities only; the container (components layer) is written out, scoped, in site.src.css
-  // with the reference's values: centred, padding 25px / 60px from md, Tailwind screen max-widths.
+  // centred, padding 25px / 60px from md, Tailwind screen max-widths.
   corePlugins: { preflight: false, container: false },
   theme: {
     spacing: scale({
@@ -73,9 +73,9 @@ const config: Config = {
         'blue-normal': '#1ABCFE'
       },
       fontFamily: {
-        sans: ['var(--font-harmonyos-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['var(--font-harmonyos-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-harmonyos-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif']
+        sans: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
       maxWidth: {
         site: '1600px'
@@ -131,7 +131,7 @@ const config: Config = {
     }
   },
   plugins: [
-    // the reference's height-based `small:` variant
+    // height-based `small:` variant
     function ({ addVariant }: { addVariant: (name: string, def: string) => void }) {
       addVariant('small', '@media (max-height:700px) and (min-height:500px)')
     }

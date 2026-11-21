@@ -1,6 +1,6 @@
 // =============================================================================
-// Functional Centers (reference "Services & Technologies" slot): the twelve MyoGuard centers, in the shape of
-// the reference's home.ts `services` (label lowercase, optional "new -" tag). Display only — the cards do not link
+// Functional Centers: the twelve MyoGuard centers
+// (label lowercase, optional "new -" tag). Display only — the cards do not link
 // into the platform.
 // =============================================================================
 import type { GeoIconName } from './GeoIcon'

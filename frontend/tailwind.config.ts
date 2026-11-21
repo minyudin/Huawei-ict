@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss'
 import { G, TEAL, RISK, ERR, WARN } from './src/components/workspace/palette'
 
-// Design tokens: palette & type borrowed from the reference design (cream /
+// Design tokens: MyoGuard palette & type (cream /
 // lime #a6db50 / teal #50b9af, HarmonyOS Sans SC), extended with a dark "scientific
 // console" surface scale for the business centers.
 const config: Config = {

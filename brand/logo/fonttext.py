@@ -1,9 +1,8 @@
 """Text -> SVG outlines with real kerning (HarfBuzz shaping + fontTools glyph outlines).
 
 Used by vectorize_concept.py for the wordmark and tagline, so the logo carries no font dependency.
-Font: Source Sans 3 (Adobe, SIL OFL 1.1, ./fonts) as the open-source stand-in for Myriad Pro, the typeface of
-the reference logo the brand follows. Put MyriadPro-Regular.otf / MyriadPro-Bold.otf into ./fonts and point
-FONT_WORDMARK / FONT_TAGLINE at them to switch.
+Font: Source Sans 3 (Adobe, SIL OFL 1.1, ./fonts). To use another typeface, put it into ./fonts and point
+FONT_WORDMARK / FONT_TAGLINE at it.
 """
 from __future__ import annotations
 

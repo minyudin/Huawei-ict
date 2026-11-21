@@ -26,23 +26,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
-# ---------------------------------------------------------------- licensed third-party assets
-# HarmonyOS Sans SC is a commercial typeface, licensed for local use only — not redistributed here.
-# See frontend/public/fonts/README.md for the expected file names; the site falls back to system fonts.
-frontend/public/fonts/*
-!frontend/public/fonts/README.md
-# HarmonyOS Sans SC (workspace typeface) may be distributed with apps / websites — published, see its LICENSE.md
-!frontend/public/fonts/harmonyos/
-
-# Landing-page assets: only the three files the pages use are published.
-frontend/public/site/*
-!frontend/public/site/bg/
-frontend/public/site/bg/*
-!frontend/public/site/bg/triangles.png
-!frontend/public/site/bg/bolha1.png
-!frontend/public/site/icons/
-frontend/public/site/icons/*
-!frontend/public/site/icons/arrow_right.svg
 
 # ESP32 firmware secrets
 firmware/**/config.h

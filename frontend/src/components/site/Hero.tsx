@@ -1,7 +1,7 @@
 // =============================================================================
-// Hero — reference design: full-viewport `bg-hero
-// animate-gradient` panel with the triangles texture + three blurred bubbles,
-// headline group + swiper-banner slider, GSAP timelines exactly as the source:
+// Hero — full-viewport `bg-hero
+// animate-gradient` panel with the dot-lattice texture + three blurred particle blobs,
+// headline group + swiper-banner slider, GSAP timelines:
 //
 //   e.to(triangle, { opacity: 0, scale: 0.5 }).to(triangle, { opacity: 1, scale: 1.2 }).to(triangle, { opacity: 1, scale: 1 })
 //   t.to(bubble1, { opacity: 0, scale: 0.5, x: -100 }).to(bubble1, { opacity: 1, scale: 1.2 })
@@ -9,8 +9,8 @@
 //   gsap.fromTo(textBlock, { opacity: 0, y: -100 }, { opacity: 1, y: 0, delay: 1 })
 //   gsap.fromTo(slider,    { opacity: 0, x: -100 }, { opacity: 1, x: 0, delay: 1 })
 //
-// Fixes vs the source: the stray `pt-undefined pb-undefined` classes are gone;
-// the pagination element is resolved inside this swiper (the source used a
+// Notes: no `pt-undefined pb-undefined` classes;
+// the pagination element is resolved inside this swiper (not a
 // document-wide '.swiper-pagination' selector); the above-the-fold texture is
 // loaded eagerly instead of lazily.
 // =============================================================================
@@ -122,7 +122,7 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Triangles */}
+          {/* Dot lattice */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={triangleRef}
@@ -131,7 +131,7 @@ export default function Hero() {
             width={500}
             height={500}
             className="absolute inset-0 h-full w-full object-cover"
-            src="/site/bg/triangles.png"
+            src="/myoguard/bg/dot-lattice.svg"
           />
 
           {/* Bubble 1 — top-left, scales/moves via timeline */}
@@ -142,7 +142,7 @@ export default function Hero() {
             aria-hidden
             width={708}
             height={665}
-            src="/site/bg/bolha1.png"
+            src="/myoguard/bg/particle-blob.png"
             className="absolute -left-[350px] -top-[20px] w-[700px] opacity-0 blur-sm 2xl:-left-[500px] 2xl:w-[850px]"
           />
           {/* Bubble 2 — small mid-right with animate-blink CSS keyframes */}
@@ -153,7 +153,7 @@ export default function Hero() {
             aria-hidden
             width={708}
             height={665}
-            src="/site/bg/bolha1.png"
+            src="/myoguard/bg/particle-blob.png"
             className="invisible absolute bottom-1/2 right-[100px] w-[100px] animate-blink opacity-0 blur-sm xl:right-1/2"
           />
           {/* Bubble 3 — bottom-left with animate-breathing CSS keyframes */}
@@ -164,7 +164,7 @@ export default function Hero() {
             aria-hidden
             width={708}
             height={665}
-            src="/site/bg/bolha1.png"
+            src="/myoguard/bg/particle-blob.png"
             className="absolute bottom-[50px] left-0 hidden w-[300px] animate-breathing opacity-0 lg:left-1/4 lg:block 2xl:bottom-[100px]"
           />
 

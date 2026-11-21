@@ -10,7 +10,7 @@ const nextConfig = {
     const art = 'public, max-age=86400, stale-while-revalidate=604800'
     return [
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-      ...['myoguard', 'brand', 'site', 'paper'].map((d) => ({ source: `/${d}/:path*`, headers: [{ key: 'Cache-Control', value: art }] }))
+      ...['myoguard', 'brand', 'paper'].map((d) => ({ source: `/${d}/:path*`, headers: [{ key: 'Cache-Control', value: art }] }))
     ]
   }
 }

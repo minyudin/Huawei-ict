@@ -1,12 +1,12 @@
 // =============================================================================
-// Landing header + hero content (English), in the shape of the reference's nav.ts /
-// home.ts. Text comes from MyoGuard's existing landing copy.
+// Landing header + hero content (English): nav items and
+// hero slides. Text comes from MyoGuard's landing copy.
 // =============================================================================
 
 export interface NavItem {
   label: string
   href: string
-  /** current page: permanent underline (as on the reference site) */
+  /** current page: permanent underline */
   active?: boolean
   /** rendered as a capsule button instead of a text link */
   capsule?: boolean

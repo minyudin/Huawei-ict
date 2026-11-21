@@ -1,14 +1,14 @@
 // =============================================================================
-// SiteHeader — reference design: fixed top bar
+// SiteHeader — fixed top bar
 // (absolute from lg), logo + uppercase nav with the 3px hover underline,
 // mobile hamburger panel, GSAP hide-on-scroll-down / show-on-scroll-up.
 // Desktop: moving the mouse to the top edge after scrolling peeks the bar in as a fixed teal plate.
 //
-// MyoGuard changes: our logo; nav items have no mega-menus (so the reference's
-// OUR SCIENCE / Company overlays are not included); the current page keeps the
-// underline like the reference site does; "Login" is a capsule button.
-// Fixes vs the clone: padding follows the content container (25px / 60px) so the
-// logo and nav align with the hero text as on the reference site (the clone's px-10
+// MyoGuard logo; nav items have no mega-menus
+// (no overlays); the current page keeps the
+// underline; "Login" is a capsule button.
+// Padding follows the content container (25px / 60px) so the
+// logo and nav align with the hero text (no px-10
 // overrode the container padding); `after:linear` (not a Tailwind class) is
 // `after:ease-linear`; the hamburger lines are white like the rest of the bar.
 // =============================================================================
