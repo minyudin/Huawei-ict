@@ -28,7 +28,9 @@ frontend  Next.js 14 :3000（11 个中心 + 回放 + 设备 / 档案 / 云架构
 | [simulator](simulator/) | 设备模拟器 |
 | [deploy](deploy/) | 一键启动 / 停止脚本、Nginx、可选的 docker-compose |
 | [docs](docs/) | 方案、接口、部署与华为云接入文档（《MyoGuard_文档统一基线.md》为最高口径） |
-| [提交材料](提交材料/) | 比赛提交材料：作品信息收集表、演示视频、系统截图、配图 |
+| [提交材料](提交材料/) | 比赛提交材料：作品信息收集表、演示视频 |
+| [docs/screenshots](docs/screenshots/) | 工作台截图 7 张 |
+| [docs/figures](docs/figures/) | 架构图、流程图等配图（PNG / PDF / 可编辑 PPTX）与技术栈图标 |
 
 ## 在线演示
 
