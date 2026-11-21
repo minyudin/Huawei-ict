@@ -10,7 +10,7 @@ Prerequisites (local, native): MySQL 8.0.42 at `127.0.0.1:3307` (db `myoguard`, 
 Optional: Python AI `127.0.0.1:8000`, knowledge-service `127.0.0.1:8001`. Without them the core still works: ingest, storage, sessions and reports keep running; inference is skipped and logged as `[6001]`, and knowledge chat returns 8001.
 
 ```powershell
-cd myoguard/backend-java
+cd backend-java
 mvn -DskipTests package
 java -jar target/myoguard-backend.jar --spring.profiles.active=local
 # or

@@ -1,4 +1,4 @@
-"""Rebuild the user's concept image (reference/user-concept.png) as a clean vector mark.
+"""Rebuild the concept image (reference/user-concept.png) as a clean vector mark.
 
 Faithful to the concept's composition, colours and gradients, but cleaned up:
   * torso strokes + swoosh  : traced contours, smoothed, cubic Bezier, linear gradients sampled from the image

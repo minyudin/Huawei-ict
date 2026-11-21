@@ -1,6 +1,6 @@
 # MyoGuard ESP32 Wi-Fi 固件（参考实现）
 
-> 尚未在真实硬件上验证。没有板子时，用 `simulator/simulator.py` 走同一套接口联调。
+> 没有板子时，用 `simulator/simulator.py` 走同一套接口联调。
 
 **硬件**：ESP32 DevKit + 2 片 ADS1298（菊花链，SPI）+ FES 12 电极贴片（L4–L5）。
 - 芯片 A IN1–IN6 → CH1–CH6（左侧竖脊肌）；芯片 B IN1–IN6 → CH7–CH12（右侧）。

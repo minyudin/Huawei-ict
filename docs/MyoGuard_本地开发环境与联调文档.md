@@ -141,7 +141,7 @@ myoguard:
 启动：
 
 ```powershell
-cd myoguard/backend-java
+cd backend-java
 mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
@@ -167,7 +167,7 @@ backend-ai/
 ```
 
 ```powershell
-cd myoguard/backend-ai
+cd backend-ai
 .venv\Scripts\python.exe scripts\train_all.py      # 生成仿真数据集并训练三个模型
 .venv\Scripts\python.exe main.py                   # 127.0.0.1:8000
 ```
@@ -179,7 +179,7 @@ cd myoguard/backend-ai
 # 6. 知识服务（knowledge-service）
 
 ```powershell
-cd myoguard/knowledge-service
+cd knowledge-service
 ..\backend-ai\.venv\Scripts\python.exe main.py     # 127.0.0.1:8001
 ```
 
@@ -190,7 +190,7 @@ cd myoguard/knowledge-service
 # 7. 前端（frontend）
 
 ```powershell
-cd myoguard/frontend
+cd frontend
 npm install
 npm run dev        # http://localhost:3000
 ```
@@ -246,7 +246,7 @@ POST /internal/v1/evaluate
 5. 启动 frontend（3000）；
 6. 可选：运行 `simulator`，向某个 Session 推送仿真 EMG。
 
-也可以直接执行 `myoguard/deploy/scripts/start-all.ps1` 一键启动。
+也可以直接执行 `deploy/scripts/start-all.ps1` 一键启动。
 
 ---
 

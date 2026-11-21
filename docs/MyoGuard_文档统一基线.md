@@ -30,7 +30,7 @@ myoguard/
 | MySQL | 本机原生 MySQL **8.0.42**，`127.0.0.1:3307`，库 `myoguard`，账号 `myoguard` / `123456`，数据目录 `%USERPROFILE%\MyoGuardLocal\mysql`，脚本 `local_services/mysql/*.bat` |
 | Redis | 本机原生 Redis **8.0.2**（`D:\code\Redis-8.0.2-Windows-x64-msys2-with-Service`），`127.0.0.1:6379`，密码 `123456`，database 0 |
 | JDK / Maven | JDK 21（编译级别 Java 17），Maven 3.9.10 |
-| Python | Python 3.12 venv：`myoguard/backend-ai/.venv`，MindSpore 2.10（CPU） |
+| Python | Python 3.12 venv：`backend-ai/.venv`，MindSpore 2.10（CPU） |
 | Node | Node 22 + npm（registry: npmmirror） |
 | Docker | 可选。`deploy/docker/docker-compose.yml` 提供与上表**同端口、同账号**的 MySQL/Redis，供无本机数据库的成员使用 |
 
@@ -105,7 +105,7 @@ myoguard/
 | 阻抗 | kΩ/cm²、kΩ cm⁻² 混用 | 约 40 kΩ·cm²（10 Hz） |
 | 杨氏模量 | 1.8 / 1.85 MPa | 1.85 MPa |
 
-当前没有真实受试者数据，因此训练使用按论文现象构造的**仿真久坐 sEMG**（见 `myoguard/docs/paper-reproduction.md`）。所有展示的精度指标都必须标注数据来源（SIMULATED / REAL），**不得把仿真数据上的精度表述为论文复现精度**。
+当前没有真实受试者数据，因此训练使用按论文现象构造的**仿真久坐 sEMG**（见 `docs/paper-reproduction.md`）。所有展示的精度指标都必须标注数据来源（SIMULATED / REAL），**不得把仿真数据上的精度表述为论文复现精度**。
 
 ## 5. 风险口径
 

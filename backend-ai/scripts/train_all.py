@@ -11,7 +11,7 @@ usage:
                     plain stratified 5-fold, two-stage training with SMOTE on the fused features.
                     Trains paper-multiview-strict-v1 only (registered, not production by default); its CV result
                     is the number to compare with the paper's 88.73 % (Table S1) and its ablation with Table S2.
-Outputs (myoguard/data/models/): *.ckpt|*.pkl, *.head.ckpt (strict), *.scaler.npz, *.evaluation.json,
+Outputs (data/models/): *.ckpt|*.pkl, *.head.ckpt (strict), *.scaler.npz, *.evaluation.json,
 *.ablation.json, model_registry.json
 """
 from __future__ import annotations

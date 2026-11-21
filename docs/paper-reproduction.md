@@ -156,7 +156,7 @@
 ## 5. 复现命令
 
 ```powershell
-cd myoguard/backend-ai
+cd backend-ai
 .venv\Scripts\python.exe scripts\build_dataset.py --source sim      # 仿真数据集，约 1–2 分钟（train_all 缺少数据集时也会自动构建）
 .venv\Scripts\python.exe scripts\train_all.py                       # 三个模型 + 消融实验；2 核 CPU 上约 1.5 小时（不含数据集重建）
 .venv\Scripts\python.exe scripts\train_all.py --only paper-multiview --skip-ablation

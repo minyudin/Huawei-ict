@@ -1,4 +1,4 @@
-// Generates myoguard/frontend/src/components/site/stack.ts — the technology-stack logos of the landing page.
+// Generates frontend/src/components/site/stack.ts — the technology-stack logos of the landing page.
 //
 // Icons:
 //   • Simple Icons (CC0 1.0, https://simpleicons.org) monochrome paths;

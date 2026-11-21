@@ -5,7 +5,7 @@
 硬件模型是论文 Fig.S19 的 FES 贴片：1 片贴在 L4–L5，共 12 个单极电极，对应 **CH1–CH12**。默认 CH1–CH6 在脊柱左侧，CH7–CH12 在右侧。模拟器也兼容 2 通道的 LEFT/RIGHT 会话。
 
 ```powershell
-cd myoguard/simulator
+cd simulator
 # 自动登录 demo 账号，创建并启动 12 通道 Session，以 20 倍虚拟时间推送仿真久坐信号
 ..\backend-ai\.venv\Scripts\python.exe simulator.py --create-session --time-scale 20
 

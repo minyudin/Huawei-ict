@@ -1,6 +1,6 @@
 # MyoGuard one-click local start (Windows PowerShell).
 # Prerequisite: native MySQL (127.0.0.1:3307) and Redis (127.0.0.1:6379, password 123456) running.
-# Usage:  powershell -ExecutionPolicy Bypass -File myoguard\deploy\scripts\start-all.ps1 [-NoFrontend] [-Train]
+# Usage:  powershell -ExecutionPolicy Bypass -File deploy\scripts\start-all.ps1 [-NoFrontend] [-Train]
 param([switch]$NoFrontend, [switch]$Train)
 
 $ErrorActionPreference = 'Stop'

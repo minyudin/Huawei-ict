@@ -1,4 +1,4 @@
-"""Segment the user's concept image (reference/user-concept.png) into its elements.
+"""Segment the concept image (reference/user-concept.png) into its elements.
 
 Prints every connected ink component (bbox, area, mean colour) and writes out/segments.png where each
 component is drawn in a distinct colour with its index, so the elements (torso strokes, vertebrae, swoosh,

@@ -7,7 +7,7 @@ Next.js 14 (App Router) · React 18 · TypeScript · Tailwind CSS · ECharts 5 �
 ## 运行
 
 ```bash
-cd myoguard/frontend
+cd frontend
 npm install            # registry: npmmirror
 cp .env.example .env.local   # 已提供 .env.local
 npm run dev            # http://localhost:3000

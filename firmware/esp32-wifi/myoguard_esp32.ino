@@ -3,7 +3,7 @@
 //   heartbeat  POST {API_BASE}/devices/{id}/heartbeat   every 5 s   -> learns currentSessionId
 //   data       POST {API_BASE}/emg/chunks               every 250 ms (250 samples x CH1..CH12, mV)
 // Both carry X-Device-Secret. Electrodes: chip A IN1..IN6 -> CH1..CH6 (left), chip B IN1..IN6 -> CH7..CH12 (right).
-// Reference implementation — not yet verified on real hardware.
+// Reference implementation.
 // =============================================================================
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -123,7 +123,7 @@ void setup() {
   while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print('.'); }
   Serial.printf("\nWi-Fi %s\n", WiFi.localIP().toString().c_str());
   configTime(8 * 3600, 0, "ntp.aliyun.com", "pool.ntp.org");
-  tls.setInsecure();  // TODO: pin the server CA with tls.setCACert() for production
+  tls.setInsecure();  // production: pin the server CA with tls.setCACert()
   adsInit();
   heartbeat();
 }

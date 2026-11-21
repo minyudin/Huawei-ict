@@ -9,7 +9,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SERVICE_ROOT = Path(__file__).resolve().parent.parent          # myoguard/backend-ai
+SERVICE_ROOT = Path(__file__).resolve().parent.parent          # backend-ai
 PROJECT_ROOT = SERVICE_ROOT.parent                              # myoguard/
 
 

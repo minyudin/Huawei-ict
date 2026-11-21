@@ -5,7 +5,7 @@
 ## 运行
 
 ```powershell
-cd myoguard/backend-ai
+cd backend-ai
 py -3.12 -m venv .venv; .venv\Scripts\pip install -r requirements.txt   # 首次
 .venv\Scripts\python.exe scripts\build_dataset.py                        # 生成仿真数据集 sim-sitting-v1
 .venv\Scripts\python.exe scripts\train_all.py                            # 训练 / 评估 / 消融，并写入模型注册表
@@ -27,6 +27,6 @@ py -3.12 -m venv .venv; .venv\Scripts\pip install -r requirements.txt   # 首次
 | `app/training` | 数据集、SMOTE、按受试者分组五折、8 种融合消融、导出模型 |
 | `app/api` | FastAPI 路由 |
 
-模型产物统一放在 `myoguard/data/models/`：`*.ckpt` / `*.pkl`、`*.scaler.npz`、`*.evaluation.json`、`*.ablation.json`、`model_registry.json`。
+模型产物统一放在 `data/models/`：`*.ckpt` / `*.pkl`、`*.scaler.npz`、`*.evaluation.json`、`*.ablation.json`、`model_registry.json`。
 
 复现细节见 [`../docs/paper-reproduction.md`](../docs/paper-reproduction.md)。

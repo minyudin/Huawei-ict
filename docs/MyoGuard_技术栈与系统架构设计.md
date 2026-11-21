@@ -413,7 +413,7 @@ backend-ai/
 └── main.py
 ```
 
-模型权重统一存放在 `myoguard/data/models/`。
+模型权重统一存放在 `data/models/`。
 
 主要功能：
 
