@@ -1,8 +1,8 @@
-// `npm run dev`: Next.js dev server (hot reload) + rebuilds of the scoped site stylesheet.
+// `npm run dev`: Next.js dev server (hot reload) + rebuilds of the scoped landing stylesheet.
 //
 // site.css is compiled by the Tailwind CLI with tailwind.site.config.ts (see src/styles/site.src.css).
 // The long-running `tailwindcss --watch` leaked memory until it hit the 4 GB heap limit, so instead this script
-// watches the site sources with fs.watch and runs a short one-shot CLI build per change (debounced, never
+// watches the landing sources with fs.watch and runs a short one-shot CLI build per change (debounced, never
 // overlapping). Next picks up the new site.css through hot reload. A failed CSS build is logged and does not
 // stop the dev server.
 import { spawn, spawnSync } from 'node:child_process'

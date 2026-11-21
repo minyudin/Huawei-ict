@@ -13,7 +13,7 @@
 //     never leave it hanging;
 //   • finish: the bar fills and the overlay fades out (300 ms);
 //   • lives in the root Providers, so it survives the navigation from /login to the console; styled with the
-//     global stylesheet (not the .site scope) so it looks the same on every page.
+//     global stylesheet (not the .mg-site scope) so it looks the same on every page.
 // =============================================================================
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'

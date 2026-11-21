@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* HarmonyOS Sans SC — identical files and weight mapping to reference site:
+/* HarmonyOS Sans SC — identical files and weight mapping to the reference site:
    thin 200 · light 300 · regular 400 · medium 500 · bold 700 · black 900 */
 @font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-thin.otf') format('opentype'); font-weight: 200; font-style: normal; font-display: swap; }
 @font-face { font-family: 'HarmonyOS Sans SC'; src: url('/fonts/harmonyos-sans-light.otf') format('opentype'); font-weight: 300; font-style: normal; font-display: swap; }
@@ -28,9 +28,9 @@ html.lenis, html.lenis body { height: auto; }
 *::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
 
 @layer components {
-  /* Landing typography = reference site body: HarmonyOS Sans SC, tracking 0.05em, antialiased, optimizeLegibility.
+  /* Landing typography = the reference site body: HarmonyOS Sans SC, tracking 0.05em, antialiased, optimizeLegibility.
      HarmonyOS Sans SC has no CJK glyphs, so Chinese characters fall back to PingFang SC / Microsoft YaHei. */
-  .site-type {
+  .mg-site-type {
     font-family: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
     letter-spacing: 0.05em;
     -webkit-font-smoothing: antialiased;

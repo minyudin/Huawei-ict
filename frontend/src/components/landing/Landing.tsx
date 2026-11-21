@@ -1,15 +1,15 @@
 'use client'
 // =============================================================================
-// Landing page — built from the reference site components (src/components/site),
-// styles scoped to `.site` (src/styles/site.css, compiled from site.src.css).
+// Landing page — built from the the reference site components (src/components/site),
+// styles scoped to `.mg-site` (src/styles/site.css, compiled from site.src.css).
 //
-//   header + hero       : site SiteHeader / Hero
-//   ② technology stack  : site Partnerships slot -> Partnerships.tsx (ticker)
-//   ③ functional centers: site Services slot -> Services.tsx (staircase carousel, GeoIcon animations)
-//   ④ InfoMat paper     : site AntibodySeries slot -> Promo.tsx (figure collage + lightbox)
-//   ⑤ how it works      : site News slot -> HowItWorks.tsx (body figure + processing flow)
-//   ⑥ who it's for + FAQ: site Testimonials slot -> WhoItsFor.tsx
-//   footer              : site SiteFooter -> SiteFooter.tsx (links, disclaimer, credits, legal bar)
+//   header + hero       : reference SiteHeader / Hero
+//   ② technology stack  : reference Partnerships slot -> Partnerships.tsx (ticker)
+//   ③ functional centers: reference Services slot -> Services.tsx (staircase carousel, GeoIcon animations)
+//   ④ InfoMat paper     : reference AntibodySeries slot -> Promo.tsx (figure collage + lightbox)
+//   ⑤ how it works      : reference News slot -> HowItWorks.tsx (body figure + processing flow)
+//   ⑥ who it's for + FAQ: reference Testimonials slot -> WhoItsFor.tsx
+//   footer              : reference SiteFooter -> SiteFooter.tsx (links, disclaimer, credits, legal bar)
 // =============================================================================
 import LenisProvider from '@/components/site/LenisProvider'
 import SiteHeader from '@/components/site/SiteHeader'
@@ -26,7 +26,7 @@ export default function Landing() {
   return (
     <LenisProvider>
       <div className="bg-cream">
-        <div className="site">
+        <div className="mg-site">
           <SiteHeader />
           <main>
             <Hero />

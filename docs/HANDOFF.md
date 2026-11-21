@@ -63,8 +63,8 @@ cd frontend && npm run dev                                               # :3000
 
 ## 2. 工作约定（重要）
 
-- **前端只用开发模式**：`npm run dev`，不要再执行 `npm run build`。`scripts/dev.mjs` 会先编译一次 site 样式，再监听变化并启动 `next dev`。
-- **site 样式是预编译的**：`src/components/site/**`、`src/styles/site.src.css`、`tailwind.site.config.ts` 有改动时，开发脚本会自动重新生成 `src/styles/site.css`（不要手改这个文件）。不能在 Next 里用 `@config`，否则会污染全局样式。
+- **前端只用开发模式**：`npm run dev`，不要再执行 `npm run build`。`scripts/dev.mjs` 会先编译一次导引页样式，再监听变化并启动 `next dev`。
+- **导引页样式是预编译的**：`src/components/site/**`、`src/styles/site.src.css`、`tailwind.site.config.ts` 有改动时，开发脚本会自动重新生成 `src/styles/site.css`（不要手改这个文件）。不能在 Next 里用 `@config`，否则会污染全局样式。
 - **未测试的代码**：按需求方要求，导引页后半段至今的前端代码**写完未做测试或截图检查**。新工作台代码量较大，接手后建议先跑一次 `npm run typecheck` 排查编译错误。
 - **诚实标注**：当前模型只用仿真数据训练。界面上不得宣称自研模型的准确率；引用论文数据时注明出处（论文验证集：非疲劳 95%、疲劳 81.67%）。没有真实数据，所以**不再训练模型**（2026-10 决定）：已有的三个模型只做标注——工作台界面（`DataSourceText`）和文档统一写「仿真数据 · 非论文复现精度」。导引页是宣传页，保持原有文案，但不写真实数据或实测准确率，也不声称线上跑的是多视图 CNN（线上是随机森林）。
 - **沟通**：需求方要求用中文回复；导引页文案用英文，工作台用中文。
@@ -100,7 +100,7 @@ cd frontend && npm run dev                                               # :3000
 
 ### 3.2 导引页 / 登录页（site 风格）
 - **来源**：版式和交互参考 referencelogics.com（本地参考源码在工作区 `site/`，未入库），组件在 `src/components/site/`。**不使用对方的 logo 和照片**。
-- **样式隔离**：所有导引页样式都限定在 `.site` 容器内（`tailwind.site.config.ts` 设置 `important: '.site'`，关闭 preflight 和 container 插件），rem 换算成 `calc(n * var(--fj-rem))`。浮层（如 Lightbox）必须渲染在 `.site` 内。
+- **样式隔离**：所有导引页样式都限定在 `.mg-site` 容器内（`tailwind.site.config.ts` 设置 `important: '.mg-site'`，关闭 preflight 和 container 插件），rem 换算成 `calc(n * var(--mg-rem))`。浮层（如 Lightbox）必须渲染在 `.mg-site` 内。
 - **字体**：HarmonyOS Sans SC（商用字体，**未入库**，见 `frontend/public/fonts/README.md`）；中文回退到系统字体。
 - **动效**：GSAP 3 + ScrollTrigger，Lenis 平滑滚动（`src/components/site/gsap.ts`、`LenisProvider.tsx`）。被 GSAP 控制位移的元素用"外层给 GSAP、内层给 CSS 悬停"的双层结构，避免互相覆盖。
 - **标志元素**：青绿 → 青柠渐变线、V 形折线、`01 02` 编号、粗分隔线、扁平几何动画图标（`GeoIcon.tsx`）、粒子贴片（`ParticlePatch.tsx`，模仿气泡素材的"边缘密、中间疏"白色粒子壳）。
@@ -166,7 +166,7 @@ frontend/src/
 │  │  ├─ s/[sessionId]/            会话：layout（共享标题与标签）+ 实时 / analysis / report / replay
 │  │  └─ devices · baseline · profile · knowledge · research · models · cloud
 ├─ components/
-│  ├─ site/                       导引页与登录页组件（样式限定在 .site）
+│  ├─ site/                        导引页与登录页组件（样式限定在 .mg-site）
 │  ├─ workspace/                   工作台组件（外壳、左栏、助手、ui、图表）
 ├─ context/                        登录、当前会话（共享 WebSocket）、路由转场
 ├─ hooks/                          useApi、useSessionSocket（12 通道环形缓冲）

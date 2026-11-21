@@ -34,7 +34,7 @@ frontend/public/fonts/*
 # HarmonyOS Sans SC (workspace typeface) may be distributed with apps / websites — published, see its LICENSE.md
 !frontend/public/fonts/harmonyos/
 
-# reference Bio site assets: only the three files the pages use are published (see frontend/site_ASSETS.md).
+# Landing-page assets: only the three files the pages use are published.
 frontend/public/site/*
 !frontend/public/site/bg/
 frontend/public/site/bg/*

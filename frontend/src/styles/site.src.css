@@ -1,0 +1,168 @@
+/* =============================================================================
+   the reference site styles for the landing header + hero, scoped to `.mg-site`.
+   SOURCE file: compiled by `npm run css:site` (Tailwind CLI with
+   tailwind.site.config.ts, important: '.mg-site') into site.css, which the landing
+   imports. Precompiled on purpose: an @config directive inside the Next build can
+   leak into globals.css (Tailwind 3 processes CSS files in parallel).
+   The rules below are reference design, scoped the same way.
+   ========================================================================== */
+@tailwind components;
+
+/* reference container (center: true, padding 25px / md 60px, Tailwind screens). Tailwind's `important` option does not
+   scope the components layer, so it is written out here — before the utilities, as in the source, so utility
+   paddings still win. Includes the `xl:container` variant used by the header. */
+.mg-site .container { width: 100%; margin-right: auto; margin-left: auto; padding-right: 25px; padding-left: 25px; }
+@media (min-width: 640px) { .mg-site .container { max-width: 640px; } }
+@media (min-width: 768px) { .mg-site .container { max-width: 768px; padding-right: 60px; padding-left: 60px; } }
+@media (min-width: 1024px) { .mg-site .container { max-width: 1024px; } }
+@media (min-width: 1280px) {
+  .mg-site .container,
+  .mg-site .xl\:container { width: 100%; margin-right: auto; margin-left: auto; padding-right: 60px; padding-left: 60px; max-width: 1280px; }
+}
+@media (min-width: 1536px) {
+  .mg-site .container,
+  .mg-site .xl\:container { max-width: 1536px; }
+}
+
+@tailwind utilities;
+
+/* reference body typography + root font-size rebase (14px from md, 16px from 2xl), applied to this subtree only */
+.mg-site {
+  --mg-rem: 16px;
+  --font-harmonyos-sans: 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-harmonyos-sans);
+  color: #141414;
+  letter-spacing: 0.05em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+@media (min-width: 768px) {
+  .mg-site { --mg-rem: 14px; }
+}
+@media (min-width: 1536px) {
+  .mg-site { --mg-rem: 16px; }
+}
+
+/* reference global heading scale: h1 64/300/83 · h2 32/500/52.8 · h3 24/500/44 · h4 18/500/24 */
+.mg-site h1 { font-size: 64px; font-weight: 300; line-height: 83px; }
+.mg-site h2 { font-size: 32px; font-weight: 500; line-height: 52.8px; }
+.mg-site h3 { font-size: 24px; font-weight: 500; line-height: 44px; }
+.mg-site h4 { font-size: 18px; font-weight: 500; line-height: 24px; }
+
+/* section button */
+.mg-site .btn--arrow { transition: all 0.2s ease; }
+.mg-site .btn--arrow:after { content: ''; position: relative; right: 0; transition: all 0.2s ease; }
+.mg-site .btn--arrow:hover:after { margin: -5px 3px; right: 0; }
+
+/* hero slider: full width on mobile, 275px cards side by side from 991px */
+.mg-site .swiper-banner .swiper-slide { width: 100% !important; }
+@media only screen and (min-width: 991px) {
+  .mg-site .swiper-banner .swiper-slide { width: 275px !important; }
+}
+/* swiper-white: white pagination bullets on the gradient (Swiper defaults to blue) */
+.mg-site .swiper-white {
+  --swiper-pagination-color: #ffffff;
+  --swiper-pagination-bullet-inactive-color: #ffffff;
+  --swiper-pagination-bullet-inactive-opacity: 0.45;
+}
+
+/* swiper-tabs (reference main.css): carousel that may bleed to the right, 48px round prev / next buttons centred
+   below it. Changes: the buttons are a symmetric pair around the centre line (reference: left 50%-50px / 50%+50px),
+   real <button>s with a focus ring, and Swiper's default navigation offsets (margin-top, left / right) are reset. */
+.mg-site .swiper-tabs { overflow: visible !important; max-width: 100vw; position: relative; }
+.mg-site .swiper-tabs .swiper-button-next,
+.mg-site .swiper-tabs .swiper-button-prev {
+  position: absolute;
+  top: calc(100% + 50px);
+  right: auto;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  height: 48px;
+  width: 48px;
+  border-radius: 24px;
+  background-color: rgba(255, 255, 255, 0.4);
+  background-image: url(/site/icons/arrow_right.svg);
+  background-position: 50%;
+  background-size: 30px;
+  background-repeat: no-repeat;
+  transition: background-color 0.5s ease-in-out, opacity 0.3s ease;
+}
+.mg-site .swiper-tabs .swiper-button-prev { left: calc(50% - 58px); transform: rotate(180deg); }
+.mg-site .swiper-tabs .swiper-button-next { left: calc(50% + 10px); }
+.mg-site .swiper-tabs .swiper-button-next:hover,
+.mg-site .swiper-tabs .swiper-button-prev:hover { background-color: rgba(255, 255, 255, 0.8); }
+.mg-site .swiper-tabs .swiper-button-next:focus-visible,
+.mg-site .swiper-tabs .swiper-button-prev:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.mg-site .swiper-tabs .swiper-button-next::after,
+.mg-site .swiper-tabs .swiper-button-prev::after { content: ''; }
+.mg-site .swiper-tabs .swiper-button-disabled { opacity: 0.35; cursor: auto; pointer-events: none; }
+.mg-site .swiper-tabs .swiper-button-lock { display: none; }
+@media only screen and (max-width: 768px) {
+  .mg-site .swiper-tabs .swiper-button-next,
+  .mg-site .swiper-tabs .swiper-button-prev { display: none; }
+}
+
+/* Functional Centers staircase (Services.tsx): every tread spans its slide plus the Swiper gap, so --stair-gap
+   must equal spaceBetween at each Swiper breakpoint (40 / 60 from 640px / 100 from 991px). */
+.mg-site .centers-swiper { --stair-gap: 40px; }
+@media (min-width: 640px) {
+  .mg-site .centers-swiper { --stair-gap: 60px; }
+}
+@media (min-width: 991px) {
+  .mg-site .centers-swiper { --stair-gap: 100px; }
+}
+
+/* How it works (HowItWorks.tsx): body figure reacting to the active flow step (data-step on the svg).
+   0 acquire: pulse rings around the patch · 1 quality: electrodes blink in sequence · 3 model: signal arcs */
+@keyframes mg-how-ring {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+@keyframes mg-how-electrode {
+  0%, 100% { fill: #ffffff; }
+  50% { fill: #3e9e96; }
+}
+@keyframes mg-how-arc {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.mg-site .how-ring { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.mg-site .how-arc { opacity: 0; }
+.mg-site .how-lumbar { transition: fill 0.7s ease; }
+.mg-site .how-ok { transform-box: fill-box; transform-origin: center; transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mg-site .how-body[data-step='0'] .how-ring { animation: mg-how-ring 1.6s ease-out infinite; }
+.mg-site .how-body[data-step='0'] .how-ring + .how-ring { animation-delay: 0.55s; }
+.mg-site .how-body[data-step='1'] .how-electrode { animation: mg-how-electrode 0.9s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); }
+.mg-site .how-body[data-step='3'] .how-arc { animation: mg-how-arc 1.2s ease-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+
+/* Login (LoginScreen.tsx / ParticlePatch.tsx): the particle patch floats like the hero bubbles, its 12 electrodes
+   twinkle one after another */
+@keyframes mg-pp-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(1.5deg); }
+}
+@keyframes mg-pp-twinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.mg-site .pp-float { animation: mg-pp-float 9s ease-in-out infinite; transform-origin: 50% 50%; }
+.mg-site .pp-electrode { animation: mg-pp-twinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+/* workspace: no session running -> the patch rests (electrodes stop twinkling, dimmed) */
+.mg-site.pp-idle .pp-electrode { animation: none; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  .mg-site .pp-float,
+  .mg-site .pp-electrode { animation: none; }
+}
+
+/* swiper-full (reference main.css): slides may run to the viewport edge from 991px */
+@media only screen and (min-width: 639px) {
+  .mg-site .swiper-full { margin-left: 0; }
+}
+@media only screen and (min-width: 991px) {
+  .mg-site .swiper-full { overflow: visible !important; max-width: 100vw; }
+  .mg-site .swiper-full .swiper-pagination { display: none; }
+}
