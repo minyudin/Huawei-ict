@@ -27,7 +27,7 @@ myoguard/
 
 | 组件 | 实际配置 |
 |---|---|
-| MySQL | 本机原生 MySQL **8.0.42**，`127.0.0.1:3307`，库 `myoguard`，账号 `myoguard` / `123456`，数据目录 `C:\Users\lenovo\MyoGuardLocal\mysql`，脚本 `local_services/mysql/*.bat` |
+| MySQL | 本机原生 MySQL **8.0.42**，`127.0.0.1:3307`，库 `myoguard`，账号 `myoguard` / `123456`，数据目录 `%USERPROFILE%\MyoGuardLocal\mysql`，脚本 `local_services/mysql/*.bat` |
 | Redis | 本机原生 Redis **8.0.2**（`D:\code\Redis-8.0.2-Windows-x64-msys2-with-Service`），`127.0.0.1:6379`，密码 `123456`，database 0 |
 | JDK / Maven | JDK 21（编译级别 Java 17），Maven 3.9.10 |
 | Python | Python 3.12 venv：`myoguard/backend-ai/.venv`，MindSpore 2.10（CPU） |
@@ -144,7 +144,6 @@ riskScore = 100 × (0.50·P_fatigue + 0.20·MPR_norm + 0.15·Sitting_norm + 0.15
 |---|---|
 | 项目构想 | 主模型路线、工程目录、风险口径 |
 | 技术栈与系统架构设计 | Python 目录名、接口路径、WS 路径、Java 版本、知识服务 |
-| 开发计划与后端实施顺序 | 目录结构、接口示例、知识服务、范围 |
 | 解耦开发规范 | 预测接口示例、知识服务实现名 |
 | 完整接口文档 v1 | 服务地址、设备鉴权、预处理通路、模型信息、知识服务内部接口、勘误说明 |
 | 本地开发环境与联调文档 | 改为本机原生 MySQL 3307 / Redis 6379（带密码），以及目录、接口、启动顺序 |

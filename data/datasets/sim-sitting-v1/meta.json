@@ -1,7 +1,7 @@
 {
   "datasetVersion": "sim-sitting-v1",
   "dataSource": "SIMULATED",
-  "path": "C:\\Users\\lenovo\\Desktop\\华为cit建设\\myoguard\\data\\datasets\\sim-sitting-v1",
+  "path": "data/datasets/sim-sitting-v1",
   "subjects": 16,
   "windows": 8008,
   "labelDistribution": {

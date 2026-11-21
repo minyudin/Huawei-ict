@@ -6,7 +6,7 @@
 
 在风险中心和会话页显示「约 N 分钟后进入高风险」（风险分首次 ≥ 61）。预测由部署在 ModelArts Studio 上的盘古预测大模型 `Pangu-Predict-Reg-TS`（时序回归）给出：输入当前会话最近一段的逐窗口特征序列，输出未来若干个时间点的风险分，Java 网关取第一个 ≥ 61 的点换算成分钟数。
 
-为什么不用本地直线外推：已验证不可用（ROADMAP 7.7b），风险分在疲劳累积期是阶跃式上升。
+为什么不用本地直线外推：已验证不可用，风险分在疲劳累积期是阶跃式上升。
 
 为什么选回归、目标是风险分：官方时序回归要求目标列是连续数值；风险分（0–100）连续，「是否高风险」是离散的，更适合分类模型。用回归预测风险分，再在网关里换算时间，一个模型就能同时给出走势和到达时间。
 
@@ -92,7 +92,7 @@ analysis_result（逐窗口特征 + 风险分）
    PANGU_API_KEY=*** python backend-ai/scripts/forecast_eval.py forecast.csv --predictor pangu \
      --pangu-url <API URL> --test-sessions <留出的 session_id，逗号分隔> --max-anchors 300
    ```
-5. 误差 `maeMinutes` 不超过 5 分钟才写入 `MYOGUARD_FORECAST_MAE_MINUTES`，开启开关并重启 Java，再在风险中心检查显示。把训练任务、部署、评估截图和结果记入《华为云开发实践记录》，并把本文和 ROADMAP 的状态改为「已联调」。
+5. 误差 `maeMinutes` 不超过 5 分钟才写入 `MYOGUARD_FORECAST_MAE_MINUTES`，开启开关并重启 Java，再在风险中心检查显示。
 
 ## 8. 验收标准与当前结果
 

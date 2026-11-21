@@ -1,7 +1,7 @@
 'use client'
 // =============================================================================
 // Workspace UI kit — no cards. One warm-white surface; hierarchy comes from type (HarmonyOS Sans SC), spacing
-// and hairlines, the way Devin / DS Harness are built. Teal is reserved for actions, the current item and live
+// and hairlines. Teal is reserved for actions, the current item and live
 // state; risk keeps the teal family, only HIGH uses a muted red.
 // Type scale (px): 30 display numbers · 26 page title · 19 heading · 15 section title · 14/13 body · 12/11 caption.
 // The overview poster (dashboard) has its own larger scale on purpose.

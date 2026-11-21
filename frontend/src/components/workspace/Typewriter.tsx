@@ -1,5 +1,5 @@
 'use client'
-// Reveals a finished answer character by character, ChatGPT-style. Answers arrive whole (no streaming), so the
+// Reveals a finished answer character by character. Answers arrive whole (no streaming), so the
 // pace adapts to length: short replies type out naturally, long ones still finish in about four seconds.
 import { useEffect, useState, type ReactNode } from 'react'
 

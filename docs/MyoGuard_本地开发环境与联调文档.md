@@ -65,7 +65,7 @@ myoguard/
 | 项 | 值 |
 |---|---|
 | 版本 | MySQL 8.0.42（`C:\Program Files\MySQL\MySQL Server 8.0`） |
-| 配置 | `C:\Users\lenovo\MyoGuardLocal\mysql\my.ini`（副本：`local_services/mysql/my.ini`） |
+| 配置 | `%USERPROFILE%\MyoGuardLocal\mysql\my.ini`（副本：`local_services/mysql/my.ini`） |
 | 地址 | `127.0.0.1:3307` |
 | 数据库 | `myoguard`（utf8mb4 / utf8mb4_0900_ai_ci） |
 | 账号 | `myoguard` / `123456`（root 密码同为 `123456`，仅限本地开发） |

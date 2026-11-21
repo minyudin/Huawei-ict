@@ -1,4 +1,4 @@
-// Brand colours from docs/HANDOFF.md §3.1: risk uses the teal ramp, only HIGH uses the soft red.
+// Brand colours: risk uses the teal ramp, only HIGH uses the soft red.
 export const INK: string = '#141414';
 export const INK_MUTED: string = '#8A8780';
 export const PAPER: string = '#FBFAF7';

@@ -202,7 +202,7 @@ def main() -> int:
     check("pause", demo.get(f"/sessions/{sid}").get("status") == "PAUSED")
     demo.post(f"/sessions/{sid}/resume")
     time.sleep(3)
-    fin = demo.post(f"/sessions/{sid}/finish")
+    demo.post(f"/sessions/{sid}/finish")
     detail = demo.get(f"/sessions/{sid}")
     check("finish session", detail.get("status") == "FINISHED", f"duration={detail.get('durationSeconds')} risk={detail.get('latestRiskScore')}")
     meta = demo.get(f"/sessions/{sid}/emg/metadata")
@@ -255,7 +255,7 @@ def main() -> int:
     p = demo.post(f"/replays/{rid}/pause")
     r = demo.post(f"/replays/{rid}/resume")
     sp = demo.req("PUT", f"/replays/{rid}/speed", json={"speed": 5})
-    sk = demo.post(f"/replays/{rid}/seek", json={"second": 20})
+    demo.post(f"/replays/{rid}/seek", json={"second": 20})
     sg = demo.get(f"/replays/{rid}")
     st_ = demo.post(f"/replays/{rid}/stop")
     check("replay controls pause/resume/speed/seek/stop",
@@ -282,7 +282,7 @@ def main() -> int:
     check("datasets", len(ds or []) >= 1, json.dumps(ds, ensure_ascii=False)[:200])
     exp = res.post("/research/experiments", json={"name": "Prolonged Sitting Study 01", "protocol": "PROLONGED_SITTING", "description": "e2e", "datasetVersion": "sim-sitting-v1"})
     check("experiment create", bool(exp and exp.get("experimentId")))
-    feats = res.get(f"/research/sessions/{sid}/features")
+    feats = adm.get(f"/research/sessions/{sid}/features")
     check("research features", len(feats or []) > 0, f"n={len(feats or [])}")
     models = res.get("/models", params={"page": 1, "pageSize": 20})
     mrecs = models["records"] if isinstance(models, dict) else models

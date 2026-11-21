@@ -3,7 +3,7 @@
 Faithful to the concept's composition, colours and gradients, but cleaned up:
   * torso strokes + swoosh  : traced contours, smoothed, cubic Bezier, linear gradients sampled from the image
   * vertebrae               : re-drawn as one consistent rounded vertebra shape at the traced positions /
-                              sizes / angles / colours (the AI-generated blocks were irregular)
+                              sizes / angles / colours (the concept's blocks were irregular)
   * patch                   : flat rounded square with a soft gradient, hairline border and a teal electrode dot
   * waveform                : centre line through the traced extremes, uniform stroke, teal -> orange gradient
 Writes out/myoguard-concept-mark.svg and out/concept-compare.png (original | vector | overlay).

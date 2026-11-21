@@ -376,4 +376,5 @@ def list_datasets() -> list[dict]:
         m = json.loads(p.read_text(encoding="utf-8"))
         out.append({k: m.get(k) for k in ("datasetVersion", "path", "windows", "labelDistribution", "subjects",
                                           "dataSource", "protocol", "mode", "samplingRate", "featureVersion", "createdAt")})
+        out[-1]["path"] = str(p.parent)
     return out

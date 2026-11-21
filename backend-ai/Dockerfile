@@ -1,4 +1,4 @@
-# Build context: repository root (needs backend-ai/ and data/models/).
+# Build context: repository root (needs backend-ai/, data/models/ and data/datasets/).
 FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 MYOGUARD_AI_HOST=0.0.0.0 MYOGUARD_AI_PORT=8000 MYOGUARD_AI_DATA_DIR=/app/data
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
@@ -9,6 +9,7 @@ ARG PIP_INDEX_URL=
 RUN pip install --no-cache-dir --retries 10 --timeout 120 ${PIP_INDEX_URL:+-i $PIP_INDEX_URL} -r requirements.txt
 COPY backend-ai/ .
 COPY data/models /app/data/models
+COPY data/datasets /app/data/datasets
 # model_registry.json stores absolute paths from the training machine; point them at the image's models dir.
 RUN python - <<'PY'
 import json, pathlib, re

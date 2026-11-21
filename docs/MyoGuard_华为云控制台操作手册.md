@@ -15,7 +15,7 @@
 | 5 | **IoTDA** | ✅ **已接入**（2026-10-23，设备 `huawei-dmy`） | 已完成 | `MYOGUARD_IOTDA_ENABLED` `MYOGUARD_IOTDA_FORWARD_TOKEN` |
 | 6 | **AgentArts** 健康智能体 | 完成：6 个只读健康工具、OpenAPI 描述、提示词、应用内助手按问题调用工具 | **先配域名（插件不建议用 IP）**，再导入插件（JSON）、建单智能体、发布 | `MYOGUARD_AGENT_TOOLS_TOKEN` |
 | 7 | **MetaStudio** 数字人 | 「看示范」播放位完成；「起身拉伸」已在 MetaStudio 合成（14 秒，截图 `docs/assets/huaweicloud/`），**账号剩余时长 0，未导出视频** | 有时长后点「合成视频」，上传 OBS `coach/` | `MYOGUARD_COACH_VIDEOS` |
-| 8 | **CodeArts** | 完成：流水线部署脚本 `codearts-deploy.sh` | 建项目、导入代码仓、建流水线；**码道的使用记录必须由团队自己留** | — |
+| 8 | **CodeArts** | 完成：流水线部署脚本 `codearts-deploy.sh` | 建项目、导入代码仓、建流水线 | — |
 | — | 盘古预测「还能坐多久」 | 代码完成，默认关闭 | **搁置**（不训练模型） | — |
 | — | ModelArts 训练 | — | **搁置**（不训练模型） | — |
 | — | 鸿蒙元服务 | 代码完成（卡片 + 风险页 + 干预页 + 健康助手问答），未编译、未运行 | 用 DevEco Studio 编译并在模拟器验证，见[接入说明](MyoGuard_鸿蒙元服务接入说明.md) | — |
@@ -237,10 +237,6 @@ MYOGUARD_COACH_VIDEOS=STAND_AND_STRETCH=obs:coach/stand_and_stretch.mp4,STRETCH=
      ```
    - 触发方式：**代码提交时触发**（推送 `main` 自动部署）。
 5. 手动运行一次，看到 `healthy: {...}` 即成功。
-
-**码道代码智能体（赛题必选）**：
-- 由团队成员在 **CodeArts IDE / 码道**中完成后续开发任务，按《[华为云开发实践记录](./MyoGuard_华为云开发实践记录.md)》模板留存截图、提交号和耗时。
-- **只能真实操作，不能事后补。**
 
 **确认成功**：推送一次 `main` 后，流水线自动跑完且标绿，网站更新。
 

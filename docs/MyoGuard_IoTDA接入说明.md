@@ -6,7 +6,6 @@
 > - 注册设备时填的「设备标识码」是 `huawei-dmy`，所以 MyoGuard 里另建了编号为 `huawei-dmy` 的设备并绑定到 demo。**两边的编号必须一致**。
 > - 免费单元每天最多 1 万条消息，贴片每秒 4 条，单次演示请控制在 30 分钟以内。
 > - 早期本地测试用 Mosquitto 加 `simulator/iotda_local_bridge.py` 代替 IoTDA 平台。
-> 对应计划：《MyoGuard_华为云接入与新增开发计划》2.1。
 
 ## 1. 链路
 
