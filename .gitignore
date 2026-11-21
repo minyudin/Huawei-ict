@@ -36,3 +36,6 @@ data/obs-staging/
 # ECS deployment: filled-in settings and TLS private keys must never be committed
 .env.prod
 deploy/docker/certs/
+
+# backend session storage: in-progress raw chunks
+*.f32.part

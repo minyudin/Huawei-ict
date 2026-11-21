@@ -27,16 +27,40 @@ frontend  Next.js 14 :3000（11 个中心 + 回放 + 设备 / 档案 / 云架构
 | [frontend](frontend/) | 可视化平台 |
 | [simulator](simulator/) | 设备模拟器 |
 | [deploy](deploy/) | 一键启动 / 停止脚本、Nginx、可选的 docker-compose |
-| [docs](docs/) | 论文复现说明等 |
+| [docs](docs/) | 方案、接口、部署与华为云接入文档（《MyoGuard_文档统一基线.md》为最高口径） |
+| [提交材料](提交材料/) | 比赛提交材料：作品信息收集表、演示视频、系统截图、配图 |
 
-工作区根目录下的 `MyoGuard_*.md` 是方案与契约文档，其中《MyoGuard_文档统一基线.md》为最高口径。
+## 在线演示
+
+- 地址：http://123.249.39.176
+- 账号：`demo / demo123`（另有 `researcher / research123`、`admin / admin123`）
+- 演示视频：[提交材料/演示视频/MyoGuard-guide-1080p.mp4](提交材料/演示视频/MyoGuard-guide-1080p.mp4)
 
 ## 快速开始（Windows）
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File myoguard\deploy\scripts\start-all.ps1
+powershell -ExecutionPolicy Bypass -File deploy\scripts\start-all.ps1
 # 打开 http://localhost:3000，演示账号 demo/demo123（另有 researcher/research123、admin/admin123）
-powershell -ExecutionPolicy Bypass -File myoguard\deploy\scripts\stop-all.ps1
+powershell -ExecutionPolicy Bypass -File deploy\scripts\stop-all.ps1
 ```
 
 首次运行时，如果还没有模型，脚本会自动训练（CPU 约 70 分钟）。
+
+## 云上部署（华为云 ECS + RDS + DCS）
+
+```bash
+cp deploy/docker/.env.prod.example deploy/docker/.env.prod   # 填写 RDS、DCS、OBS、盘古等配置
+bash deploy/scripts/prod.sh up -d --build
+```
+
+完整步骤见 [docs/MyoGuard_ECS_RDS_DCS部署说明.md](docs/MyoGuard_ECS_RDS_DCS部署说明.md)，本地联调见 [docs/MyoGuard_本地开发环境与联调文档.md](docs/MyoGuard_本地开发环境与联调文档.md)。
+
+## 许可证
+
+本项目代码以 [MIT License](LICENSE) 开源。以下第三方素材沿用各自许可：
+
+- HarmonyOS Sans SC 字体：见 [frontend/public/fonts/harmonyos/LICENSE.md](frontend/public/fonts/harmonyos/LICENSE.md)
+- Source Sans 3 字体（logo）：SIL OFL 1.1，见 [brand/logo/fonts/LICENSE.md](brand/logo/fonts/LICENSE.md)
+- 人体图形数据：react-native-body-highlighter（MIT），见 [brand/body/](brand/body/)
+- 论文插图：Zhang M. et al., InfoMat, 2025（CC BY 4.0），见 `frontend/public/paper/`
+- 华为云服务图标版权归华为，仅用于标示所用服务
