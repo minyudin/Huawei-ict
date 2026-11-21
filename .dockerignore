@@ -5,6 +5,5 @@
 **/__pycache__
 .git
 data/sessions
-site
 frontend
 firmware
