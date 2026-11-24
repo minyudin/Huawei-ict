@@ -11,7 +11,7 @@
 | 1 | 账号与区域 | — | 实名认证，统一用**华北-北京四** | — |
 | 2 | **OBS** 对象存储 | ✅ **已接入**（2026-10-22 实测，桶 `huawei-ict-dmy`） | 已完成 | `OBS_ENDPOINT` `OBS_BUCKET` `OBS_ACCESS_KEY` `OBS_SECRET_KEY` |
 | 3 | **MaaS / 盘古** | ✅ **已接入**（2026-10-22 实测，模型 `openpangu-2.0-flash`） | 已完成 | `LLM_API_KEY`（`LLM_BASE_URL`、`LLM_MODEL` 已预填） |
-| 4 | **ECS + RDS + DCS** | ✅ **已接入**（2026-10-23，`http://123.249.39.176`） | 已完成 | `MYSQL_*` `REDIS_*` `PUBLIC_ORIGIN` 等 |
+| 4 | **ECS + RDS + DCS** | ✅ **已接入**（2026-10-23） | 已完成 | `MYSQL_*` `REDIS_*` `PUBLIC_ORIGIN` 等 |
 | 5 | **IoTDA** | ✅ **已接入**（2026-10-23，设备 `huawei-dmy`） | 已完成 | `MYOGUARD_IOTDA_ENABLED` `MYOGUARD_IOTDA_FORWARD_TOKEN` |
 | 6 | **AgentArts** 健康智能体 | 完成：6 个只读健康工具、OpenAPI 描述、提示词、应用内助手按问题调用工具 | **先配域名（插件不建议用 IP）**，再导入插件（JSON）、建单智能体、发布 | `MYOGUARD_AGENT_TOOLS_TOKEN` |
 | 7 | **MetaStudio** 数字人 | 「看示范」播放位完成；「起身拉伸」已在 MetaStudio 合成（14 秒，截图 `docs/assets/huaweicloud/`），**账号剩余时长 0，未导出视频** | 有时长后点「合成视频」，上传 OBS `coach/` | `MYOGUARD_COACH_VIDEOS` |
@@ -172,7 +172,7 @@ python simulator/simulator.py --transport iotda --iotda-host <MQTTS 接入地址
 
 **控制台操作**（2026-10-25 按华为云官方文档核对；文档链接附在每一步后面）：
 
-> **先决条件：要有一个能从公网访问的域名，最好是 HTTPS。** 官方 FAQ 说明插件 URL 用 IP 地址可能被拦截，建议改用域名（[FAQ](https://support.huaweicloud.com/agentarts_faq/agentarts_09_0030.html)）。网关的 REST API Target 明确要求 HTTPS（[REST API](https://support.huaweicloud.com/highcode-agentarts/agentarts_10_072.html)）。现在演示环境只有 `http://123.249.39.176`，所以要先按《ECS / RDS / DCS 部署说明》第 6 节配置域名和证书。中国大陆域名需要 ICP 备案。是否能用 APIG 分配的调试域名代替，还没核实。
+> **先决条件：要有一个能从公网访问的域名，最好是 HTTPS。** 官方 FAQ 说明插件 URL 用 IP 地址可能被拦截，建议改用域名（[FAQ](https://support.huaweicloud.com/agentarts_faq/agentarts_09_0030.html)）。网关的 REST API Target 明确要求 HTTPS（[REST API](https://support.huaweicloud.com/highcode-agentarts/agentarts_10_072.html)）。现在演示环境只有 IP 地址，所以要先按《ECS / RDS / DCS 部署说明》第 6 节配置域名和证书。中国大陆域名需要 ICP 备案。是否能用 APIG 分配的调试域名代替，还没核实。
 
 1. **开通服务**：开通 AgentArts。体验版免费，包含 20 CU 额度；首次开通 MaaS 赠送 200 万 tokens（[免费套餐](https://support.huaweicloud.com/price-agentarts/agentarts_08_0001.html)）。
 2. **生成工具令牌**：执行 `openssl rand -hex 24`，把结果写进 `.env.prod` 的 `MYOGUARD_AGENT_TOOLS_TOKEN=<令牌>`，再执行 `bash deploy/scripts/prod.sh up -d`。

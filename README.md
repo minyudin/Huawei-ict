@@ -32,9 +32,8 @@ frontend  Next.js 14 :3000（11 个中心 + 回放 + 设备 / 档案 / 云架构
 | [docs/screenshots](docs/screenshots/) | 工作台截图 7 张 |
 | [docs/figures](docs/figures/) | 架构图、流程图等配图（PNG / PDF / 可编辑 PPTX）与技术栈图标 |
 
-## 在线演示
+## 演示
 
-- 地址：http://123.249.39.176
 - 账号：`demo / demo123`（另有 `researcher / research123`、`admin / admin123`）
 - 演示视频：[提交材料/演示视频/MyoGuard-guide-1080p.mp4](提交材料/演示视频/MyoGuard-guide-1080p.mp4)
 

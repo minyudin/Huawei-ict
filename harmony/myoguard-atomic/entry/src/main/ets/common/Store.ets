@@ -9,7 +9,7 @@ const KEY_USER_ID: string = 'userId';
 const KEY_NICKNAME: string = 'nickname';
 const KEY_FORM_IDS: string = 'formIds';
 
-export const DEFAULT_BASE_URL: string = 'http://123.249.39.176/api/v1';
+export const DEFAULT_BASE_URL: string = 'http://192.168.1.100:8088/api/v1';
 
 export class Store {
   private prefs: preferences.Preferences;

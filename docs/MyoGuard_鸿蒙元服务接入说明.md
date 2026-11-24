@@ -68,7 +68,7 @@ ID 按字符串处理，因为网关的 `SafeLongSerializer` 把 `*Id` 字段序
 
 ### 2.1 配置网关地址和账号
 
-- 默认网关地址写在 `Store.ets` 的 `DEFAULT_BASE_URL` 里，当前值是 ECS 演示环境 `http://123.249.39.176/api/v1`。登录页可以直接修改，改后的地址保存在 Preferences 里。
+- 默认网关地址写在 `Store.ets` 的 `DEFAULT_BASE_URL` 里，默认是局域网示例地址 `http://192.168.1.100:8088/api/v1`，部署到云上后改成网关的公网地址或域名。登录页可以直接修改，改后的地址保存在 Preferences 里。
 - 本机后端：模拟器访问宿主机，不能用 `localhost`，要填宿主机的局域网 IP，例如 `http://192.168.x.x:8080/api/v1`（Nginx 网关是 `:8088`）。
 - 账号与工作台相同，例如演示账号 `demo` / `demo123`（见根目录 README）。JWT 只存在设备本地 Preferences 里，**代码里没有硬编码任何账号、密码或 Token**。
 - Token 过期时（网关返回 401），风险页会自动退出登录并提示重新登录。
