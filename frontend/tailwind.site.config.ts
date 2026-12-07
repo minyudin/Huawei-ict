@@ -74,8 +74,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif']
+        display: ['var(--font-site)', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
       maxWidth: {
         site: '1600px'
