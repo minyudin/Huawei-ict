@@ -39,3 +39,6 @@ deploy/docker/certs/
 
 # backend session storage: in-progress raw chunks
 *.f32.part
+
+# Demo audio is generated locally and intentionally not committed
+*.mp3
